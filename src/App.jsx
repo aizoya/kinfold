@@ -63,6 +63,7 @@ export default function App() {
   async function run(where) {
     setError(''); setReading(null); setEdits({}); setAddedIdx({}); setConsent(false);
     if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
+    if (where === 'device' && device !== 'available' && !configured) { setError(t.devMode); return; }
     setBusy(where);
     try {
       const r = await readDocument(file ? { file, text } : { text }, lang, where);

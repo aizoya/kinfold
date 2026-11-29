@@ -77,9 +77,30 @@ const CLOUD_JSON_HINT =
  * Read one document. where = 'device' (default, private) or 'cloud' (only after consent).
  * input = { text } or { file }.
  */
+// Developer mode only (no Firebase config): call Chrome's built-in model directly so the UI can be
+// exercised end to end. The submitted app always runs through Firebase AI Logic above.
+async function readDirect(input, lang) {
+  if (typeof LanguageModel === 'undefined') throw new Error('not-configured');
+  const started = performance.now();
+  const s = await LanguageModel.create({ expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }] });
+  let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
+  if (lang === 'es' && raw) {
+    const tr = parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA }));
+    if (tr) raw = { ...tr, actions: (tr.actions || []).map((a, i) => ({ ...a, due: raw.actions?.[i]?.due ?? null })) };
+  }
+  s.destroy();
+  const reading = verifyDates(normalizeReading(raw, 'on_device'), input.text);
+  reading.ms = Math.round(performance.now() - started);
+  reading.dev = true;
+  return reading;
+}
+
 export async function readDocument(input, lang, where = 'device') {
   const m = getModels();
-  if (!m) throw new Error('not-configured');
+  if (!m) {
+    if (where === 'device' && input.text && !input.file) return readDirect(input, lang);
+    throw new Error('not-configured');
+  }
   const model = where === 'cloud' ? m.cloudReader : m.privateReader;
   const hint = where === 'cloud' ? CLOUD_JSON_HINT : '';
   const prompt = readPrompt() + hint;

@@ -123,7 +123,7 @@ button:focus-visible, .consent:focus-visible { outline: 3px solid var(--gold); o
 .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 16px; }
 .zone { border-radius: 14px; padding: 16px; border: 1px solid var(--line); }
 .zone.here { background: var(--ok-bg); border-color: #BDE3D1; }
-.zone.you { background: #FBF5E8; border-color: #EAD6AE; }
+.zone.you { background: #FFFFFF; border: 2px solid var(--gold); }
 .zone.cloud { background: var(--cloud-bg); border-color: #BFD0F2; }
 .zone-head { display: flex; gap: 8px; align-items: center; font-weight: 800; margin-bottom: 8px; }
 .zone ul { margin: 0; padding-left: 18px; line-height: 1.55; color: var(--ink-2); font-size: 14px; }

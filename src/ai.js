@@ -54,6 +54,22 @@ export async function deviceStatus() {
   }
 }
 
+let warmSession = null;
+/**
+ * Wake the on-device model in the background as soon as the page opens. The first session in a
+ * browser takes ~40-70 s on a 2019 Intel Mac; once one is alive, Firebase AI Logic's own
+ * per-request sessions start in seconds. Only runs when the model is already downloaded.
+ */
+export async function warmDevice() {
+  if (warmSession || typeof LanguageModel === 'undefined') return !!warmSession;
+  if ((await deviceStatus()) !== 'available') return false;
+  warmSession = await LanguageModel.create({
+    expectedInputs: [{ type: 'text' }, { type: 'image' }],
+    expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }],
+  });
+  return true;
+}
+
 /** Download / warm the on-device model. Chrome requires this after a user click. */
 export async function prepareDevice(onProgress) {
   const m = getModels();
@@ -82,7 +98,8 @@ const CLOUD_JSON_HINT =
 async function readDirect(input, lang) {
   if (typeof LanguageModel === 'undefined') throw new Error('not-configured');
   const started = performance.now();
-  const s = await LanguageModel.create({ expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }] });
+  await warmDevice();
+  const s = await warmSession.clone();
   let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
   if (lang === 'es' && raw) {
     const tr = parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA }));

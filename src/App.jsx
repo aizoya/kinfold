@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { STRINGS } from './i18n.js';
 import { SAMPLES } from './samples.js';
 import { configured } from './firebase.js';
-import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate } from './ai.js';
+import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate, warmDevice } from './ai.js';
 import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
 import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle } from './store.js';
 import { Icon } from './icons.jsx';
@@ -45,7 +45,14 @@ export default function App() {
   useEffect(() => { localStorage.setItem('kinfold.lang', lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { localStorage.setItem('kinfold.me', me); }, [me]);
   useEffect(() => { localStorage.setItem('kinfold.parent', parent); }, [parent]);
-  useEffect(() => { deviceStatus().then(setDevice); }, []);
+  const [warm, setWarm] = useState('idle');
+  useEffect(() => {
+    deviceStatus().then((d) => {
+      setDevice(d);
+      if (d === 'available') { setWarm('waking'); warmDevice().then(() => setWarm('ready')).catch(() => setWarm('idle')); }
+    });
+  }, []);
+  const [dueEdits, setDueEdits] = useState({});
   useEffect(() => {
     if (circle) localStorage.setItem('kinfold.circle', circle);
     let off = () => {};
@@ -61,7 +68,7 @@ export default function App() {
   function onFile(f) { if (!f) return; setFile(f); setReading(null); setError(''); setEdits({}); setAddedIdx({}); }
 
   async function run(where) {
-    setError(''); setReading(null); setEdits({}); setAddedIdx({}); setConsent(false);
+    setError(''); setReading(null); setEdits({}); setDueEdits({}); setAddedIdx({}); setConsent(false);
     if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
     if (where === 'device' && device !== 'available' && !configured) { setError(t.devMode); return; }
     setBusy(where);
@@ -83,7 +90,7 @@ export default function App() {
   async function addAction(i, a) {
     const title = (edits[i] ?? a.title).trim();
     if (shareBlockReason(title)) return;
-    await addTask(circle, { ...a, title }, '');
+    await addTask(circle, { ...a, title, due: dueEdits[i] ?? a.due }, '');
     setAddedIdx((x) => ({ ...x, [i]: true }));
   }
 
@@ -115,7 +122,9 @@ export default function App() {
     try { setUpdate(await writeFamilyUpdate(sorted, lang, parent)); } catch { setUpdate({ error: t.errGeneric }); }
   }
 
-  const deviceBadge = !configured
+  const deviceBadge = warm === 'waking'
+    ? { cls: 'pill-warn', icon: 'lock', text: t.waking }
+    : !configured
     ? { cls: 'pill-warn', icon: 'alert', text: t.devMode }
     : device === 'available'
       ? { cls: 'pill-ok', icon: 'lock', text: t.devicePrivate }
@@ -224,17 +233,26 @@ export default function App() {
                 <ul className="actions">
                   {reading.actions.map((a, i) => {
                     const title = edits[i] ?? a.title;
+                    const due = dueEdits[i] ?? a.due;
                     const block = shareBlockReason(title);
                     return (
                       <li key={i} className="action">
                         <div className="action-top">
                           <span className="type">{t.types[a.type]}</span>
-                          <DueChip iso={a.due} t={t} lang={lang} />
+                          <DueChip iso={due} t={t} lang={lang} />
                         </div>
                         <input className="action-title" value={title} aria-label={t.actionsTitle}
                           onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value }))} disabled={addedIdx[i]} />
                         {a.dateCheck === 'verified' && <p className="note ok"><Icon name="check" />{t.dateVerified}</p>}
                         {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
+                        {!a.due && dates.length > 0 && !addedIdx[i] && (
+                          <div className="pick"><span className="label">{t.pickDate}</span>
+                            {dates.map((d) => (
+                              <button type="button" key={d} className={`chip-btn ${dueEdits[i] === d ? 'on' : ''}`}
+                                onClick={() => setDueEdits((x) => ({ ...x, [i]: x[i] === d ? undefined : d }))}>{fmtDate(d, lang)}</button>
+                            ))}
+                          </div>
+                        )}
                         {a.dateCheck === 'photo' && <p className="note warn"><Icon name="alert" />{t.datePhoto}</p>}
                         {block && !addedIdx[i] && <p className="note warn"><Icon name="alert" />{t.blocked[block]}</p>}
                         <button type="button" className="btn small" disabled={!!block || addedIdx[i]} onClick={() => addAction(i, a)}>

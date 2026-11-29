@@ -138,3 +138,7 @@ textarea:focus, input:focus { outline: 2px solid var(--gold); outline-offset: 1p
   .top { padding: 16px; }
   .summary { font-size: 17px; }
 }
+
+.pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; min-height: 32px; }
+.chip-btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }

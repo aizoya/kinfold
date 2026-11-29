@@ -30,14 +30,14 @@ Each result shows where it ran (`response.inferenceSource`) and how long it took
 - **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. Firestore rules enforce the same shape server-side (`firestore.rules`).
 - **Fixed task shape:** only `{title, due, type, owner, done}` ever reaches Firestore. Documents and readings are never stored.
 
-Other Firebase products: **App Check** (reCAPTCHA Enterprise, plus debug token for judging), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
+Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic enforces it), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
 
 ## What it does
 
 1. **Read a letter:** paste a portal message or email, add a photo of a paper letter, or try a fictional sample.
 2. **See what it means:** a plain summary, "What to do" cards with verified due dates, and questions to ask the care team. Read aloud uses the browser's own speech, on the device.
 3. **Share tasks, not documents:** edit a task, add it to the family plan, then invite siblings with a private link. Anyone can tap "I'll do it" and tick it off.
-4. **Family update:** one tap, and Gemini in the cloud writes a warm group-chat message from the task lines only.
+4. **Family update:** one tap, and Gemini in the cloud writes a short group-chat message from the task lines only: what's done, what's open, who can take it.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise, plus debug token f
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 10 unit tests, no network
+npm test                     # 13 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.
@@ -56,6 +56,7 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
   - Each read took 6–9 s once the model was warm. The first wake-up took about 40–70 s, so the app warms the model in the background when the page opens.
   - All key tasks were found.
   - The model invented a date on 2 of 5 documents. The code check removed both.
+- Hosted app, full Firebase path (Nov 29, owner's Mac): the patient-portal sample was read through Firebase AI Logic on the device (first read after a cold start: 79.3 s); the model again proposed a date not in the letter and the check removed it; the task synced to Firestore through a family link; the family update came back from cloud Gemini through App Check.
 - All sample documents are **fictional** (555 phone numbers, invented people and clinics). No real patient data is in this repo.
 - Kinfold explains paperwork. It does **not** give medical advice.
 

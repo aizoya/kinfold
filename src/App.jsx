@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { STRINGS } from './i18n.js';
+import { SAMPLES } from './samples.js';
+import { configured } from './firebase.js';
+import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate } from './ai.js';
+import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
+import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle } from './store.js';
+import { Icon } from './icons.jsx';
+
+const fmtDate = (iso, lang) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+function DueChip({ iso, t, lang }) {
+  if (!iso) return <span className="chip chip-muted">{t.noDate}</span>;
+  const n = daysUntil(iso);
+  const cls = n < 0 ? 'chip-danger' : n <= 3 ? 'chip-warn' : 'chip-soft';
+  const rel = n < 0 ? t.overdue : n === 0 ? t.today : t.inDays(n);
+  return <span className={`chip ${cls}`}>{fmtDate(iso, lang)} · {rel}</span>;
+}
+
+export default function App() {
+  const [lang, setLang] = useState(() => localStorage.getItem('kinfold.lang') || (navigator.language?.startsWith('es') ? 'es' : 'en'));
+  const t = STRINGS[lang];
+  const [tab, setTab] = useState('read');
+  const [device, setDevice] = useState('checking');
+  const [prepping, setPrepping] = useState(null);
+  const [text, setText] = useState('');
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [reading, setReading] = useState(null);
+  const [error, setError] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [edits, setEdits] = useState({});
+  const [addedIdx, setAddedIdx] = useState({});
+  const [speaking, setSpeaking] = useState(false);
+  const [circle, setCircle] = useState(() => circleIdFromUrl() || localStorage.getItem('kinfold.circle'));
+  const [tasks, setTasks] = useState([]);
+  const [mode, setMode] = useState('local');
+  const [me, setMe] = useState(() => localStorage.getItem('kinfold.me') || '');
+  const [parent, setParent] = useState(() => localStorage.getItem('kinfold.parent') || '');
+  const [update, setUpdate] = useState(null);
+  const [copied, setCopied] = useState('');
+  const fileRef = useRef(null);
+
+  useEffect(() => { localStorage.setItem('kinfold.lang', lang); document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { localStorage.setItem('kinfold.me', me); }, [me]);
+  useEffect(() => { localStorage.setItem('kinfold.parent', parent); }, [parent]);
+  useEffect(() => { deviceStatus().then(setDevice); }, []);
+  useEffect(() => {
+    if (circle) localStorage.setItem('kinfold.circle', circle);
+    let off = () => {};
+    watchTasks(circle, (list, m) => { setTasks(list); setMode(m); }).then((u) => { off = u; });
+    return () => off();
+  }, [circle]);
+
+  const dates = useMemo(() => findDates(text), [text]);
+  const sorted = useMemo(() => sortTasks(tasks), [tasks]);
+  const openCount = tasks.filter((x) => !x.done).length;
+
+  function pickSample(s) { setText(s.text); setFile(null); setReading(null); setError(''); setEdits({}); setAddedIdx({}); }
+  function onFile(f) { if (!f) return; setFile(f); setReading(null); setError(''); setEdits({}); setAddedIdx({}); }
+
+  async function run(where) {
+    setError(''); setReading(null); setEdits({}); setAddedIdx({}); setConsent(false);
+    if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
+    setBusy(where);
+    try {
+      const r = await readDocument(file ? { file, text } : { text }, lang, where);
+      if (!r.ok) setError(t.errEmpty); else setReading(r);
+    } catch (e) {
+      setError(String(e?.message || e).includes('not-configured') ? t.devMode : t.errGeneric);
+    } finally { setBusy(null); }
+  }
+
+  async function prepare() {
+    setPrepping(0);
+    try { await prepareDevice((p) => setPrepping(Math.round(p * 100))); } catch { /* status below tells the truth */ }
+    setDevice(await deviceStatus());
+    setPrepping(null);
+  }
+
+  async function addAction(i, a) {
+    const title = (edits[i] ?? a.title).trim();
+    if (shareBlockReason(title)) return;
+    await addTask(circle, { ...a, title }, '');
+    setAddedIdx((x) => ({ ...x, [i]: true }));
+  }
+
+  async function makeLink() {
+    const id = circle || newCircleId();
+    if (configured) await ensureCircle(id).catch(() => {});
+    for (const task of mode === 'local' ? tasks : []) await addTask(id, task, task.owner).catch(() => {});
+    if (mode === 'local') localStorage.removeItem('kinfold.tasks.v1');
+    setCircle(id);
+    location.hash = `circle=${id}`;
+    copy(`${location.origin}${location.pathname}#circle=${id}`, 'link');
+  }
+
+  function copy(s, key) { navigator.clipboard?.writeText(s); setCopied(key); setTimeout(() => setCopied(''), 1600); }
+
+  function speak() {
+    if (speaking) { speechSynthesis.cancel(); setSpeaking(false); return; }
+    if (!reading) return;
+    const u = new SpeechSynthesisUtterance([reading.summary, ...reading.actions.map((a) => a.title)].join('. '));
+    u.lang = lang === 'es' ? 'es-US' : 'en-US';
+    u.rate = 0.95;
+    u.onend = () => setSpeaking(false);
+    setSpeaking(true);
+    speechSynthesis.speak(u);
+  }
+
+  async function familyUpdate() {
+    setUpdate({ busy: true });
+    try { setUpdate(await writeFamilyUpdate(sorted, lang, parent)); } catch { setUpdate({ error: t.errGeneric }); }
+  }
+
+  const deviceBadge = !configured
+    ? { cls: 'pill-warn', icon: 'alert', text: t.devMode }
+    : device === 'available'
+      ? { cls: 'pill-ok', icon: 'lock', text: t.devicePrivate }
+      : device === 'downloadable' || device === 'downloading'
+        ? { cls: 'pill-warn', icon: 'download', text: t.deviceDownload }
+        : device === 'checking' ? { cls: 'pill-muted', icon: 'lock', text: '…' } : { cls: 'pill-muted', icon: 'cloud', text: t.deviceNone };
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="brand">
+          <div className="mark" aria-hidden="true"><Icon name="fold" /></div>
+          <div>
+            <div className="name">Kinfold</div>
+            <div className="tag">{t.tagline}</div>
+          </div>
+        </div>
+        <div className="top-right">
+          <span className={`pill ${deviceBadge.cls}`}><Icon name={deviceBadge.icon} />{deviceBadge.text}</span>
+          <div className="lang" role="group" aria-label="Language">
+            <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
+            <button type="button" className={lang === 'es' ? 'on' : ''} onClick={() => setLang('es')}>ES</button>
+          </div>
+        </div>
+      </header>
+
+      <nav className="tabs" aria-label="Sections">
+        <button type="button" className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}><Icon name="doc" />{t.tabRead}</button>
+        <button type="button" className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
+          <Icon name="people" />{t.tabPlan}{openCount > 0 && <span className="count">{openCount}</span>}
+        </button>
+        <button type="button" className={tab === 'privacy' ? 'on' : ''} onClick={() => setTab('privacy')}><Icon name="shield" />{t.tabPrivacy}</button>
+      </nav>
+
+      {tab === 'read' && (
+        <main className="grid">
+          <section className="card">
+            <h2>{t.inputTitle}</h2>
+            <p className="muted">{t.inputHint}</p>
+            <div className="samples" aria-label={t.samples}>
+              <span className="label">{t.samples}</span>
+              {SAMPLES.map((s) => (
+                <button type="button" key={s.id} className="sample" onClick={() => pickSample(s)}>{s.label[lang]}</button>
+              ))}
+            </div>
+            <label className="sr" htmlFor="doc">{t.pastePlaceholder}</label>
+            <textarea id="doc" value={text} placeholder={t.pastePlaceholder} onChange={(e) => { setText(e.target.value); setReading(null); }} rows={12} />
+            {file && (
+              <div className="file"><Icon name="image" /><span>{file.name}</span>
+                <button type="button" className="link" onClick={() => setFile(null)}>{t.clear}</button></div>
+            )}
+            {dates.length > 0 && (
+              <div className="dates"><span className="label">{t.datesFound}</span>
+                {dates.map((d) => <span className="chip chip-soft" key={d}>{fmtDate(d, lang)}</span>)}</div>
+            )}
+            <div className="row">
+              <button type="button" className="btn primary" disabled={busy || (!text.trim() && !file)} onClick={() => run('device')}>
+                <Icon name="lock" />{busy === 'device' ? t.reading : t.read}
+              </button>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+              <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="image" />{t.addPhoto}</button>
+              {configured && (device === 'downloadable' || device === 'downloading') && (
+                <button type="button" className="btn ghost" onClick={prepare} disabled={prepping !== null}>
+                  <Icon name="download" />{prepping !== null ? `${t.preparing} ${prepping}%` : t.prepare}
+                </button>
+              )}
+            </div>
+            {consent && (
+              <div className="consent" role="dialog" aria-labelledby="consent-title">
+                <h3 id="consent-title"><Icon name="cloud" />{t.consentTitle}</h3>
+                <p>{t.consentBody}</p>
+                <div className="row">
+                  <button type="button" className="btn primary" onClick={() => run('cloud')}>{busy === 'cloud' ? t.readingCloud : t.consentYes}</button>
+                  <button type="button" className="btn ghost" onClick={() => setConsent(false)}>{t.consentNo}</button>
+                </div>
+              </div>
+            )}
+            {error && <p className="error" role="alert">{error}</p>}
+          </section>
+
+          <section className="card result" aria-live="polite">
+            {!reading && !busy && (
+              <div className="empty">
+                <div className="empty-icon"><Icon name="fold" /></div>
+                <p>{t.inputHint}</p>
+              </div>
+            )}
+            {busy && (
+              <div className="empty"><div className="spinner" aria-hidden="true" /><p>{busy === 'cloud' ? t.readingCloud : t.reading}</p></div>
+            )}
+            {reading && (
+              <>
+                <div className="result-head">
+                  <span className="chip chip-navy">{t.kinds[reading.kind]}</span>
+                  <span className={`chip ${reading.source === 'in_cloud' ? 'chip-cloud' : 'chip-ok'}`}>
+                    <Icon name={reading.source === 'in_cloud' ? 'cloud' : 'lock'} />
+                    {reading.source === 'in_cloud' ? t.sourceCloud : t.sourceDevice} · {(reading.ms / 1000).toFixed(1)}s
+                  </span>
+                  <button type="button" className="btn small ghost" onClick={speak}><Icon name="speaker" />{speaking ? t.stop : t.readAloud}</button>
+                </div>
+                <h2>{t.resultTitle}</h2>
+                <p className="summary">{reading.summary}</p>
+
+                <h3>{t.actionsTitle}</h3>
+                {reading.actions.length === 0 && <p className="muted">{t.noActions}</p>}
+                <ul className="actions">
+                  {reading.actions.map((a, i) => {
+                    const title = edits[i] ?? a.title;
+                    const block = shareBlockReason(title);
+                    return (
+                      <li key={i} className="action">
+                        <div className="action-top">
+                          <span className="type">{t.types[a.type]}</span>
+                          <DueChip iso={a.due} t={t} lang={lang} />
+                        </div>
+                        <input className="action-title" value={title} aria-label={t.actionsTitle}
+                          onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value }))} disabled={addedIdx[i]} />
+                        {a.dateCheck === 'verified' && <p className="note ok"><Icon name="check" />{t.dateVerified}</p>}
+                        {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
+                        {a.dateCheck === 'photo' && <p className="note warn"><Icon name="alert" />{t.datePhoto}</p>}
+                        {block && !addedIdx[i] && <p className="note warn"><Icon name="alert" />{t.blocked[block]}</p>}
+                        <button type="button" className="btn small" disabled={!!block || addedIdx[i]} onClick={() => addAction(i, a)}>
+                          <Icon name={addedIdx[i] ? 'check' : 'plus'} />{addedIdx[i] ? t.added : t.addToPlan}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {reading.questions.length > 0 && (
+                  <>
+                    <h3>{t.questionsTitle}</h3>
+                    <ul className="questions">
+                      {reading.questions.map((q, i) => <li key={i}>{q}</li>)}
+                    </ul>
+                    <button type="button" className="btn small ghost" onClick={() => copy(reading.questions.join('\n'), 'q')}>
+                      <Icon name="copy" />{copied === 'q' ? t.copied : t.copy}
+                    </button>
+                  </>
+                )}
+                <p className="safety"><Icon name="shield" />{t.safety}</p>
+              </>
+            )}
+          </section>
+        </main>
+      )}
+
+      {tab === 'plan' && (
+        <main className="grid">
+          <section className="card">
+            <h2>{t.planTitle}</h2>
+            <p className="muted">{t.planHint}</p>
+            <div className="plan-meta">
+              <span className={`pill ${mode === 'cloud' ? 'pill-ok' : 'pill-muted'}`}>
+                <Icon name={mode === 'cloud' ? 'people' : 'device'} />{mode === 'cloud' ? t.shared : t.localOnly}
+              </span>
+            </div>
+            {sorted.length === 0 && <p className="empty-line">{t.planEmpty}</p>}
+            <ul className="tasks">
+              {sorted.map((task) => (
+                <li key={task.id} className={`task ${task.done ? 'is-done' : ''}`}>
+                  <label className="check">
+                    <input type="checkbox" checked={!!task.done} onChange={(e) => patchTask(circle, task.id, { done: e.target.checked })} />
+                    <span className="sr">{t.done}</span>
+                  </label>
+                  <div className="task-body">
+                    <div className="task-title">{task.title}</div>
+                    <div className="task-meta">
+                      <span className="type">{t.types[task.type]}</span>
+                      <DueChip iso={task.due} t={t} lang={lang} />
+                      {task.owner ? <span className="chip chip-navy"><Icon name="person" />{task.owner}</span>
+                        : <button type="button" className="link" disabled={!me.trim()} onClick={() => patchTask(circle, task.id, { owner: me.trim().slice(0, 40) })}>{t.iWill}</button>}
+                    </div>
+                  </div>
+                  <button type="button" className="icon-btn" aria-label={t.remove} onClick={() => removeTask(circle, task.id)}><Icon name="x" /></button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="card">
+            <h2>{t.invite}</h2>
+            <p className="muted">{t.inviteHint}</p>
+            <div className="field"><label htmlFor="me">{t.who}</label>
+              <input id="me" value={me} onChange={(e) => setMe(e.target.value)} placeholder="Ana" /></div>
+            <button type="button" className="btn primary" onClick={makeLink}>
+              <Icon name="link" />{copied === 'link' ? t.linkCopied : t.makeLink}
+            </button>
+
+            <div className="divider" />
+            <h2>{t.updateTitle}</h2>
+            <p className="muted">{t.updateHint}</p>
+            <div className="field"><label htmlFor="parent">{t.parentName}</label>
+              <input id="parent" value={parent} onChange={(e) => setParent(e.target.value)} placeholder={t.parentPh} /></div>
+            <button type="button" className="btn primary" disabled={!tasks.length || update?.busy} onClick={familyUpdate}>
+              <Icon name="cloud" />{update?.busy ? t.writing : t.writeUpdate}
+            </button>
+            {update?.text && (
+              <div className="update">
+                <p>{update.text}</p>
+                <button type="button" className="btn small ghost" onClick={() => copy(update.text, 'u')}><Icon name="copy" />{copied === 'u' ? t.copied : t.copy}</button>
+              </div>
+            )}
+            {update?.error && <p className="error">{update.error}</p>}
+          </section>
+        </main>
+      )}
+
+      {tab === 'privacy' && (
+        <main className="grid one">
+          <section className="card">
+            <h2>{t.privacyTitle}</h2>
+            <div className="flow">
+              <div className="zone here">
+                <div className="zone-head"><Icon name="device" />{lang === 'es' ? 'En esta computadora' : 'On this computer'}</div>
+                <ul>
+                  <li>{lang === 'es' ? 'La carta completa: nombres, diagnósticos, números de miembro' : 'The whole letter: names, diagnoses, member numbers'}</li>
+                  <li>{lang === 'es' ? 'La lectura de Gemini Nano (Firebase AI Logic, ONLY_ON_DEVICE)' : 'Gemini Nano’s reading (Firebase AI Logic, ONLY_ON_DEVICE)'}</li>
+                  <li>{lang === 'es' ? 'La revisión de fechas (código, no IA)' : 'The date check (code, not AI)'}</li>
+                  <li>{lang === 'es' ? 'La lectura en voz alta' : 'Read aloud'}</li>
+                </ul>
+              </div>
+              <div className="arrow" aria-hidden="true"><Icon name="arrow" /></div>
+              <div className="zone you">
+                <div className="zone-head"><Icon name="person" />{lang === 'es' ? 'Usted aprueba' : 'You approve'}</div>
+                <ul>
+                  <li>{lang === 'es' ? 'Cada tarea, línea por línea' : 'Each task, line by line'}</li>
+                  <li>{lang === 'es' ? 'Se bloquean números largos y correos' : 'Long numbers and emails are blocked'}</li>
+                </ul>
+              </div>
+              <div className="arrow" aria-hidden="true"><Icon name="arrow" /></div>
+              <div className="zone cloud">
+                <div className="zone-head"><Icon name="cloud" />{lang === 'es' ? 'En la nube (Firebase)' : 'In the cloud (Firebase)'}</div>
+                <ul>
+                  <li>{lang === 'es' ? 'Solo las tareas aprobadas (Firestore)' : 'Only the approved task lines (Firestore)'}</li>
+                  <li>{lang === 'es' ? 'El mensaje familiar de Gemini (ONLY_IN_CLOUD)' : 'Gemini’s family update (ONLY_IN_CLOUD)'}</li>
+                  <li>{lang === 'es' ? 'Cartas solo si usted lo permite, en equipos sin IA privada' : 'Letters only with your OK, on devices without private AI'}</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
+
+      <footer className="foot">
+        <img src="/aizoya-circle.png" alt="AIZOYA logo" width="28" height="28" />
+        <img src="/aizoya-wordmark-navy.png" alt="AIZOYA" height="14" />
+        <span>{t.footer}</span>
+      </footer>
+    </div>
+  );
+}

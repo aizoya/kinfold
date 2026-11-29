@@ -1,0 +1,91 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseModelJson, cleanDate, normalizeReading, shareBlockReason, toFamilyTask, daysUntil, sortTasks, readPrompt,
+  dateAppearsIn, verifyDates, findDates,
+} from '../src/logic.js';
+
+test('parses fenced JSON and rejects junk', () => {
+  assert.deepEqual(parseModelJson('```json\n{"a":1}\n```'), { a: 1 });
+  assert.equal(parseModelJson('nope'), null);
+  assert.equal(parseModelJson('{bad'), null);
+});
+
+test('dates are kept only when real', () => {
+  assert.equal(cleanDate('2026-12-04'), '2026-12-04');
+  assert.equal(cleanDate('2026-02-30'), null);
+  assert.equal(cleanDate('Dec 4'), null);
+  assert.equal(cleanDate(null), null);
+});
+
+test('reading drops bad actions and caps lists, never invents', () => {
+  const r = normalizeReading({
+    kind: 'prescription',
+    summary: 'Refill is ready.',
+    actions: [{ title: 'Pick up refill', due: '2026-12-04', type: 'refill' }, { title: 'x', due: null, type: 'call' }, { title: 'Call pharmacy', due: 'soon', type: 'weird' }],
+    questions: ['a', 'b', 'c', 'd'],
+  }, 'on_device');
+  assert.equal(r.ok, true);
+  assert.equal(r.actions.length, 2);
+  assert.deepEqual(r.actions[1], { title: 'Call pharmacy', due: null, type: 'other' });
+  assert.equal(r.questions.length, 3);
+  assert.equal(r.source, 'on_device');
+  assert.equal(normalizeReading(null).ok, false);
+});
+
+test('share guard blocks identifiers, allows plain tasks', () => {
+  assert.equal(shareBlockReason('Pick up Mom\'s refill Friday'), null);
+  assert.equal(shareBlockReason('Call about member 4471 2290 18'), 'number');
+  assert.equal(shareBlockReason('Email billing@sunrise.example'), 'email');
+  assert.equal(shareBlockReason('Send her DOB to the clinic'), 'identifier');
+  assert.equal(shareBlockReason('Pay $182.40 by Dec 15'), null);
+});
+
+test('family task has a fixed, minimal shape', () => {
+  const t = toFamilyTask({ title: '  Book  follow-up ', due: '2026-12-12', type: 'appointment', secret: 'x' }, 'Ana');
+  assert.deepEqual(Object.keys(t).sort(), ['done', 'due', 'owner', 'title', 'type']);
+  assert.equal(t.title, 'Book follow-up');
+});
+
+test('tasks sort by urgency, done last', () => {
+  const today = new Date('2026-11-30T10:00:00');
+  assert.equal(daysUntil('2026-12-02', today), 2);
+  const s = sortTasks([
+    { title: 'c', due: null, done: false },
+    { title: 'a', due: '2026-12-10', done: false },
+    { title: 'd', due: '2026-12-01', done: true },
+    { title: 'b', due: '2026-12-01', done: false },
+  ], today);
+  assert.deepEqual(s.map((t) => t.title), ['b', 'a', 'c', 'd']);
+});
+
+test('prompt forbids diagnosis', () => {
+  assert.match(readPrompt(), /Never diagnose/);
+});
+
+// Real failure seen on Franklyn's Mac (Nov 29): Gemini Nano turned "call by December 12" into 2027-02-12.
+test('dates the document never mentions are removed and flagged', () => {
+  const doc = 'Please call by December 12 so we can hold a February spot. Pick up by Dec 4, 2026.';
+  assert.equal(dateAppearsIn(doc, '2026-12-12'), true);
+  assert.equal(dateAppearsIn(doc, '2027-02-12'), false);
+  assert.equal(dateAppearsIn(doc, '2026-12-04'), true);
+  const r = verifyDates(normalizeReading({ kind: 'other', summary: 's', actions: [
+    { title: 'Call to schedule follow-up', due: '2027-02-12', type: 'appointment' },
+    { title: 'Pick up refill', due: '2026-12-04', type: 'refill' },
+  ], questions: [] }), doc);
+  assert.equal(r.actions[0].due, null);
+  assert.equal(r.actions[0].dateCheck, 'removed');
+  assert.equal(r.actions[1].dateCheck, 'verified');
+  assert.equal(r.datesRemoved, 1);
+});
+
+test('dates match in numeric and Spanish forms', () => {
+  assert.equal(dateAppearsIn('Please pay by: 12/15/2026', '2026-12-15'), true);
+  assert.equal(dateAppearsIn('el martes 8 de diciembre de 2026', '2026-12-08'), true);
+  assert.equal(dateAppearsIn('el martes 18 de diciembre de 2026', '2026-12-08'), false);
+});
+
+test('code finds every written date without AI', () => {
+  const t = 'Sent: Nov 27, 2026. Call by December 12. Pay by: 12/15/2026. Cita el 8 de diciembre de 2026.';
+  assert.deepEqual(findDates(t), ['2026-11-27', '2026-12-08', '2026-12-12', '2026-12-15']);
+});

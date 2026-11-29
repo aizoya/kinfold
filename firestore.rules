@@ -1,0 +1,26 @@
+rules_version = '2';
+// Kinfold: the cloud stores ONLY family task lines. Documents and readings never reach Firestore.
+// A circle id is a 16-character random link (capability URL) shared by the caregiver.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validTask(d) {
+      return d.keys().hasOnly(['title', 'due', 'type', 'owner', 'done', 'createdAt'])
+        && d.title is string && d.title.size() >= 3 && d.title.size() <= 140
+        && !d.title.matches('.*[0-9][0-9 -]{6,}[0-9].*')
+        && (d.due == null || (d.due is string && d.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && d.type in ['appointment', 'refill', 'payment', 'call', 'form', 'other']
+        && d.owner is string && d.owner.size() <= 40
+        && d.done is bool;
+    }
+    match /circles/{circleId} {
+      allow read, create, update: if signedIn() && circleId.size() >= 12;
+      match /tasks/{taskId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && validTask(request.resource.data);
+        allow delete: if signedIn();
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

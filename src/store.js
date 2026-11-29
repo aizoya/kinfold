@@ -3,10 +3,10 @@
 // Without it: this browser only (localStorage), so the app still works end to end.
 import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
-  getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, setDoc,
+  getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, setDoc, getDoc,
 } from 'firebase/firestore';
 import { firebaseApp } from './firebase.js';
-import { toFamilyTask, shareBlockReason } from './logic.js';
+import { toFamilyTask, shareBlockReason, cleanName } from './logic.js';
 
 const LS = 'kinfold.tasks.v1';
 
@@ -30,7 +30,7 @@ async function cloud() {
 }
 
 /** Subscribe to the family plan. Returns an unsubscribe function. */
-export async function watchTasks(circleId, onChange, isCancelled = () => false) {
+export async function watchTasks(circleId, onChange, isCancelled = () => false, onError = () => {}) {
   const c = circleId ? await cloud().catch(() => null) : null;
   if (isCancelled()) return () => {};
   if (!c) {
@@ -42,13 +42,15 @@ export async function watchTasks(circleId, onChange, isCancelled = () => false) 
   }
   return onSnapshot(collection(c.db, 'circles', circleId, 'tasks'), (snap) => {
     onChange(snap.docs.map((d) => ({ id: d.id, ...d.data() })), 'cloud');
-  });
+  }, onError);
 }
 
 export async function ensureCircle(circleId) {
   const c = await cloud();
   if (!c) return false;
-  await setDoc(doc(c.db, 'circles', circleId), { createdAt: serverTimestamp() }, { merge: true });
+  const ref = doc(c.db, 'circles', circleId);
+  // Rules allow creating a circle once, never rewriting it: re-sharing an existing link must not write.
+  if (!(await getDoc(ref)).exists()) await setDoc(ref, { createdAt: serverTimestamp() });
   return true;
 }
 
@@ -58,7 +60,7 @@ export function clearLocalTasks() { localStorage.removeItem(LS); }
 export async function addTask(circleId, action, who) {
   const reason = shareBlockReason(action.title) || shareBlockReason(who || 'ok-name');
   if (reason) throw new Error(`blocked:${reason}`);
-  const task = toFamilyTask(action, who);
+  const task = toFamilyTask(action, cleanName(who));
   const c = circleId ? await cloud() : null;
   if (!c) {
     const all = JSON.parse(localStorage.getItem(LS) || '[]');

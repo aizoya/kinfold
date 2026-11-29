@@ -218,12 +218,17 @@ export function normalizeReading(raw, source = 'unknown') {
  */
 export function shareBlockReason(text) {
   const t = String(text || '');
-  const noPhones = t.replace(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|\(\d{3}\)\s?\d{4}\b/g, '');
+  const noPhones = t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '').replace(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|\(\d{3}\)\s?\d{4}\b/g, '');
   if (/\d[\d\s-]{6,}\d/.test(noPhones)) return 'number'; // member IDs, account numbers, MRNs
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) return 'email';
   if (/\b(ssn|social security|member id|account (no|number)|mrn|dob|date of birth)\b/i.test(t)) return 'identifier';
   if (t.trim().length < 3) return 'empty';
   return null;
+}
+
+/** A helper's name as the Firestore rules accept it: no digits or @, at most 40 characters. */
+export function cleanName(name) {
+  return String(name || '').replace(/[0-9@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
 
 /** The ONLY shape a family task may have when it is stored or sent to the cloud. */

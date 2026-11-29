@@ -3,7 +3,8 @@
 //  privateReader  ONLY_ON_DEVICE  raw paperwork (names, diagnoses, member IDs). Never leaves the device.
 //  cloudReader    ONLY_IN_CLOUD   used ONLY after the caregiver taps "Read it in the cloud" on a device
 //                                 without an on-device model (phones, older laptops). Explicit consent.
-//  familyWriter   ONLY_IN_CLOUD   sees only the short task lines the caregiver approved for the family.
+//  familyWriter   PREFER_IN_CLOUD sees only the short task lines the caregiver approved for the family.
+//                                 Gemini in the cloud writes it; offline it falls back to Gemini Nano on the device.
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
@@ -35,8 +36,9 @@ function getModels() {
       inCloudParams: { model: CLOUD_MODEL, generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } },
     }),
     familyWriter: getGenerativeModel(ai, {
-      mode: InferenceMode.ONLY_IN_CLOUD,
-      inCloudParams: { model: CLOUD_MODEL, generationConfig: { temperature: 0.6 } },
+      mode: InferenceMode.PREFER_IN_CLOUD,
+      inCloudParams: { model: CLOUD_MODEL, generationConfig: { temperature: 0.4 } },
+      onDeviceParams: { createOptions: { expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }] } },
     }),
   };
   return models;
@@ -66,6 +68,12 @@ export function warmDevice() {
   if (warming) return warming; // one shared promise: never two cold starts on a slow laptop
   warming = (async () => {
     if (typeof LanguageModel === 'undefined' || (await deviceStatus()) !== 'available') return false;
+    const m = getModels();
+    if (m) {
+      // Warm through Firebase AI Logic itself, so the caregiver's first real read is a warm one.
+      await m.privateReader.generateContent('Return an empty reading: kind other, empty summary, no actions, no questions.');
+      return true;
+    }
     warmSession = await LanguageModel.create({
       expectedInputs: [{ type: 'text' }, { type: 'image' }],
       expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }],
@@ -82,7 +90,17 @@ export async function prepareDevice(onProgress) {
   await m.privateReader.initializeDeviceModel?.(onProgress);
 }
 
-async function filePart(file) {
+// The on-device model takes PNG or JPEG; other browser-readable images (WebP, GIF) are converted here.
+async function toPngOrJpeg(file) {
+  if (file.type === 'image/png' || file.type === 'image/jpeg') return file;
+  const bmp = await createImageBitmap(file); // throws for formats the browser can't decode (e.g. HEIC)
+  const c = new OffscreenCanvas(bmp.width, bmp.height);
+  c.getContext('2d').drawImage(bmp, 0, 0);
+  return c.convertToBlob({ type: 'image/png' });
+}
+
+async function filePart(original) {
+  const file = await toPngOrJpeg(original);
   const buf = new Uint8Array(await file.arrayBuffer());
   let bin = '';
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));

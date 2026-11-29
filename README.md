@@ -21,13 +21,13 @@ Three models, three privacy rules (`src/ai.js`):
 | Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
 | Translate the reading to Spanish | Same model, same device (second on-device step) | The reading only |
 | Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
-| Write the family update | `ONLY_IN_CLOUD` (Gemini 3.1 Flash-Lite) | Only the task lines the caregiver approved |
+| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud, Gemini Nano on the device when offline | Only the task lines the caregiver approved; helper names swapped for placeholders |
 
-Each result shows where it ran (`response.inferenceSource`) and how long it took.
+Each result shows where it ran (`response.inferenceSource`) and how long it took. When the page opens, the app wakes the on-device model with a tiny request through Firebase AI Logic, so the caregiver's first read is a warm one.
 
 **Code, not AI, has the final say** (`src/logic.js`, unit-tested):
 - **Date check:** every date the model proposes must appear in the document's text, in English or Spanish formats. If it doesn't, the date is removed, flagged, and the caregiver picks the real date from the dates the code found in the letter. On the owner's 2019 Mac, Gemini Nano turned "call by December 12" into Feb 12, 2027, and the check caught it.
-- **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. Firestore rules enforce the same shape server-side (`firestore.rules`).
+- **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. Firestore rules enforce the core of it server-side (`firestore.rules`): a fixed task shape, no 8+ digit runs, no email addresses.
 - **Fixed task shape:** only `{title, due, type, owner, done}` ever reaches Firestore. Documents and readings are never stored.
 
 Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic enforces it), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
@@ -45,7 +45,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 13 unit tests, no network
+npm test                     # 15 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.
@@ -62,7 +62,7 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
 
 ## Research and prep (done before and during the event)
 
-- Surveyed 391 public competitor repos for this event. "Redact on device, reason in cloud" and letter explainers are crowded. No entry targets family caregivers.
+- Surveyed 391 public competitor repos for this event. "Redact on device, reason in cloud" and letter explainers are crowded. We found no entry aimed at family caregivers.
 - Market: Carly, Caring Village, CaringBridge, ianacare, Medisafe. None of them says it reads documents on your own device.
 - Built during the submission period by AIZOYA, with Claude (Anthropic) as the coding assistant (allowed by the rules).
 

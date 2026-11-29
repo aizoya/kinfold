@@ -4,6 +4,7 @@ import { SAMPLES } from './samples.js';
 import { configured } from './firebase.js';
 import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate, warmDevice } from './ai.js';
 import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
+import { cleanName } from './logic.js';
 import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle, localTasks, clearLocalTasks } from './store.js';
 import { Icon } from './icons.jsx';
 
@@ -53,11 +54,16 @@ export default function App() {
     });
   }, []);
   const [dueEdits, setDueEdits] = useState({});
+  const [planMsg, setPlanMsg] = useState('');
+  async function safe(fn) { setPlanMsg(''); try { await fn(); } catch { setPlanMsg(t.errSave); } }
+  const consentRef = useRef(null);
+  useEffect(() => { if (consent) consentRef.current?.focus(); }, [consent]);
   useEffect(() => {
     if (circle) localStorage.setItem('kinfold.circle', circle);
     let off = () => {};
     let cancelled = false;
-    watchTasks(circle, (list, m) => { if (!cancelled) { setTasks(list); setMode(m); } }, () => cancelled)
+    watchTasks(circle, (list, m) => { if (!cancelled) { setTasks(list); setMode(m); setPlanMsg(''); } }, () => cancelled,
+      () => { if (!cancelled) setPlanMsg(t.errSync); })
       .then((u) => { if (cancelled) u(); else off = u; });
     return () => { cancelled = true; off(); };
   }, [circle]);
@@ -92,8 +98,10 @@ export default function App() {
   async function addAction(i, a) {
     const title = (edits[i] ?? a.title).trim();
     if (shareBlockReason(title)) return;
-    await addTask(circle, { ...a, title, due: dueEdits[i] ?? a.due }, '');
-    setAddedIdx((x) => ({ ...x, [i]: true }));
+    try {
+      await addTask(circle, { ...a, title, due: dueEdits[i] ?? a.due }, '');
+      setAddedIdx((x) => ({ ...x, [i]: true }));
+    } catch { setError(t.errSave); }
   }
 
   const [linkMsg, setLinkMsg] = useState('');
@@ -194,7 +202,7 @@ export default function App() {
               <button type="button" className="btn primary" disabled={busy || (!text.trim() && !file)} onClick={() => run('device')}>
                 <Icon name="lock" />{busy === 'device' ? t.reading : t.read}
               </button>
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
               <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="image" />{t.addPhoto}</button>
               {configured && (device === 'downloadable' || device === 'downloading') && (
                 <button type="button" className="btn ghost" onClick={prepare} disabled={prepping !== null}>
@@ -203,12 +211,12 @@ export default function App() {
               )}
             </div>
             {consent && (
-              <div className="consent" role="dialog" aria-labelledby="consent-title" tabIndex={-1} ref={(el) => el?.focus()}>
+              <div className="consent" role="dialog" aria-labelledby="consent-title" tabIndex={-1} ref={consentRef}>
                 <h3 id="consent-title"><Icon name="cloud" />{t.consentTitle}</h3>
-                <p>{t.consentBody}</p>
+                <p>{device === 'downloadable' || device === 'downloading' ? t.consentBodyDownload : t.consentBody}</p>
                 <p className="fine">{t.consentTerms}</p>
                 <div className="row">
-                  <button type="button" className="btn primary" onClick={() => run('cloud')}>{busy === 'cloud' ? t.readingCloud : t.consentYes}</button>
+                  <button type="button" className="btn primary" onClick={() => run('cloud')}>{t.consentYes}</button>
                   <button type="button" className="btn ghost" onClick={() => setConsent(false)}>{t.consentNo}</button>
                 </div>
               </div>
@@ -302,12 +310,13 @@ export default function App() {
                 <Icon name={mode === 'cloud' ? 'people' : 'device'} />{mode === 'cloud' ? t.shared : t.localOnly}
               </span>
             </div>
+            {planMsg && <p className="error" role="alert">{planMsg}</p>}
             {sorted.length === 0 && <p className="empty-line">{t.planEmpty}</p>}
             <ul className="tasks">
               {sorted.map((task) => (
                 <li key={task.id} className={`task ${task.done ? 'is-done' : ''}`}>
                   <label className="check">
-                    <input type="checkbox" checked={!!task.done} onChange={(e) => patchTask(circle, task.id, { done: e.target.checked })} />
+                    <input type="checkbox" checked={!!task.done} onChange={(e) => { const done = e.target.checked; safe(() => patchTask(circle, task.id, { done })); }} />
                     <span className="sr">{t.done}: {task.title}</span>
                   </label>
                   <div className="task-body">
@@ -316,10 +325,10 @@ export default function App() {
                       <span className="type">{t.types[task.type]}</span>
                       <DueChip iso={task.due} t={t} lang={lang} />
                       {task.owner ? <span className="chip chip-navy"><Icon name="person" />{task.owner}</span>
-                        : <button type="button" className="link" disabled={!me.trim()} onClick={() => patchTask(circle, task.id, { owner: me.trim().slice(0, 40) })}>{t.iWill}</button>}
+                        : <button type="button" className="link" disabled={!cleanName(me)} onClick={() => safe(() => patchTask(circle, task.id, { owner: cleanName(me) }))}>{t.iWill}</button>}
                     </div>
                   </div>
-                  <button type="button" className="icon-btn" aria-label={t.remove} onClick={() => removeTask(circle, task.id)}><Icon name="x" /></button>
+                  <button type="button" className="icon-btn" aria-label={t.remove} onClick={() => safe(() => removeTask(circle, task.id))}><Icon name="x" /></button>
                 </li>
               ))}
             </ul>
@@ -346,6 +355,7 @@ export default function App() {
             {update?.text && (
               <div className="update">
                 <p>{update.text}</p>
+                <span className="chip chip-soft"><Icon name={update.source === 'on_device' ? 'lock' : 'cloud'} />{update.source === 'on_device' ? t.updateDevice : t.updateCloud}</span>
                 <button type="button" className="btn small ghost" onClick={() => copy(update.text, 'u')}><Icon name="copy" />{copied === 'u' ? t.copied : t.copy}</button>
               </div>
             )}
@@ -381,7 +391,7 @@ export default function App() {
                 <div className="zone-head"><Icon name="cloud" />{lang === 'es' ? 'En la nube (Firebase)' : 'In the cloud (Firebase)'}</div>
                 <ul>
                   <li>{lang === 'es' ? 'Solo las tareas aprobadas, tal como usted las escribe (Firestore)' : 'Only the approved task lines, as you wrote them (Firestore)'}</li>
-                  <li>{lang === 'es' ? 'El mensaje familiar de Gemini (ONLY_IN_CLOUD), con nombres reemplazados por marcadores' : 'Gemini’s family update (ONLY_IN_CLOUD), with names swapped for placeholders'}</li>
+                  <li>{lang === 'es' ? 'El mensaje familiar (PREFER_IN_CLOUD; sin conexión, en el equipo). Los nombres de quienes ayudan se cambian por marcadores; las tareas van tal como usted las escribió' : 'The family update (PREFER_IN_CLOUD; offline, on this device). Helper names are swapped for placeholders; task lines go as you wrote them'}</li>
                   <li>{lang === 'es' ? 'Cartas solo si usted lo permite, en equipos sin IA privada' : 'Letters only with your OK, on devices without private AI'}</li>
                 </ul>
               </div>

@@ -26,17 +26,17 @@ Status: **draft, not submitted.**
 2. Gemini Nano reads it on the caregiver's own computer through Firebase AI Logic and returns a plain summary, "What to do" cards with due dates, and questions to ask the care team. English and Spanish. Read aloud uses the browser's own speech.
 3. Code checks every date the AI proposes against the letter itself. A date that isn't in the letter is removed and flagged, and the caregiver picks the real one from the dates the code found.
 4. The caregiver adds tasks (not documents) to a family plan and invites siblings with a private link. Anyone can tap "I'll do it" and tick it off.
-5. One tap and Gemini in the cloud writes a short group-chat update from the task lines only. Names are swapped for placeholders before the cloud call and restored on the device.
+5. One tap and Gemini writes a short group-chat update from the task lines only (in the cloud, or on the device when offline). Helper names are swapped for placeholders before the cloud call and restored on the device.
 
 **How we built it: Firebase AI Logic hybrid inference**
 - Three models with three privacy rules (`src/ai.js`):
   - Reader: `InferenceMode.ONLY_ON_DEVICE`, with text and image input and a JSON `responseConstraint` schema.
   - Cloud reader: `ONLY_IN_CLOUD` (Gemini 3.1 Flash-Lite). It is used only on devices with no local model, and only after an explicit consent screen for that one document.
-  - Family writer: `ONLY_IN_CLOUD`. It sees only approved task lines, with names replaced by placeholders.
+  - Family writer: `PREFER_IN_CLOUD`. Gemini in the cloud writes it; with no connection, Gemini Nano writes it on the device, and the result says which. It sees only approved task lines; helper names are swapped for placeholders.
 - Every result shows where it ran (`inferenceSource`) and how many seconds it took.
 - The model is woken in the background when the page opens, so the slow first load happens before the caregiver needs it.
 - Firebase App Check (reCAPTCHA Enterprise) is enforced on AI Logic. Anonymous Auth and Cloud Firestore hold the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit IDs and email addresses, so a member ID can't be shared by accident.
-- React + Vite on Vercel. 14 unit tests cover the date check, the share guard, translation merging and name handling.
+- React + Vite on Vercel. 15 unit tests cover the date check, the share guard, translation merging and name handling.
 
 **Challenges we ran into**
 - **Invented dates.** On our 2019 Intel MacBook (CPU-only inference), Gemini Nano turned "call by December 12" into a date in February 2027. We stopped trusting model dates: code verifies each one against the document text (English and Spanish date formats, year-aware).
@@ -59,7 +59,7 @@ iPhone and Android apps (Expo) on the same Firebase AI Logic SDK: Apple Foundati
 **Platform:** Web (desktop Chrome for on-device; any browser for the cloud path)
 
 **Testing instructions for judges**
-Open https://kinfold-rose.vercel.app in desktop Chrome. Pick a fictional sample, then "Read it privately". The first read can take about a minute while the on-device model wakes; later reads are much faster. Then add a task, create a family link, open it in a second window and tick the task off. On a phone, the same app offers cloud reading after a consent screen. All samples are fictional.
+Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloaded Gemini Nano yet, tap "Get private reading ready" (a one-time download of a few GB; see Chrome's built-in AI hardware requirements), or use the cloud option, which asks first. Once the model is on the computer, the app wakes it on page load; give it about a minute on an older laptop, then pick a fictional sample and tap "Read it privately" (about 5 s per read on our 2019 Intel Mac once warm). Then add a task, create a family link, open it in a second window and tick the task off. On a phone, the same app offers cloud reading after a consent screen. All samples are fictional.
 
 **Built during the submission period:** all code was written Nov 29, 2026 (first commit to final), after submissions opened on Nov 11. Earlier work was research only (competitor repos, rules, a Prompt API speed test on the same Mac). No pre-existing code was reused.
 
@@ -74,8 +74,8 @@ Open https://kinfold-rose.vercel.app in desktop Chrome. Pick a fictional sample,
 | 0:30–1:10 | Read a letter → patient portal sample → "Read it privately". Header pill: "Private mode: letters are read on this computer". Result chip: "Read on this computer · 7s" | "Kinfold reads it with Gemini Nano, on my own computer, through Firebase AI Logic. The letter never leaves this laptop." |
 | 1:10–1:35 | Zoom on the amber note "The AI suggested a date that isn't in the letter, so we removed it" → tap "Sat, Dec 12" | "On-device models make mistakes with dates. So code checks every date against the letter. If it isn't there, it's gone, and I pick the right one." |
 | 1:35–1:50 | Switch to ES → read "Letter in Spanish" | "It works in Spanish too." |
-| 1:50–2:10 | "Add to family plan" → Family plan → Create private family link | "I share tasks, not documents. Member IDs and emails can't be shared, and Firestore rules enforce it." |
-| 2:10–2:35 | "Write the family update" → cloud result appears | "Then Gemini in the cloud writes our group text, from the task lines only. Names are swapped out before anything leaves." |
+| 1:50–2:10 | "Add to family plan" → Family plan → Create private family link | "I share tasks, not documents. Long ID numbers and emails can't be shared, and Firestore rules enforce it." |
+| 2:10–2:35 | "Write the family update" → cloud result appears | "Then Gemini in the cloud writes our group text, from the task lines only. Helper names are swapped out before anything leaves." |
 | 2:35–2:52 | iPhone screen recording: same URL, consent screen → "Read in the cloud" → result chip shows cloud | "On a phone with no on-device model, the same app asks first, then reads in the cloud. One SDK, every device." |
 | 2:52–3:00 | AIZOYA lockup + kinfold-rose.vercel.app | "Kinfold. Built by AIZOYA." |
 

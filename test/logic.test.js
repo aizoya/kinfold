@@ -121,3 +121,11 @@ test('family update prompt separates done from open and forbids invented progres
   assert.ok(p.includes('Nothing is done yet'));
   assert.ok(p.includes('DONE: [] OPEN: [{"task":"Book visit","due":"Sat, Dec 12","who":null}]'));
 });
+
+test('share guard allows ISO dates; helper names match the Firestore rules', async () => {
+  const { shareBlockReason, cleanName } = await import('../src/logic.js');
+  assert.equal(shareBlockReason('Call by 2026-12-12'), null);
+  assert.equal(shareBlockReason('Member 1234-5678-90'), 'number');
+  assert.equal(cleanName(' Ana 2 '), 'Ana');
+  assert.equal(cleanName('luis@x.com'), 'luisx.com');
+});

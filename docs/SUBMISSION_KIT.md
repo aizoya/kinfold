@@ -10,7 +10,7 @@ Status: **draft, not submitted.**
 | Live app | https://kinfold-rose.vercel.app | Works. Still behind Vercel login (needs Franklyn's OK to make public) |
 | Repo | https://github.com/aizoya/kinfold | Apache-2.0. Check it is public before submitting |
 | Devpost | https://firebasehybridaihackathon.devpost.com/ | Franklyn: click "Join hackathon", then "Start a submission" |
-| Video | YouTube, Public, 3:00 max | To record |
+| Video | YouTube, Public, 3:00 max | Captioned draft ready (2:38, real screens, no voice). Franklyn uploads; optional voice-over or iPhone clip |
 
 ## Devpost text (paste-ready)
 

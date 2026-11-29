@@ -11,6 +11,9 @@ Status: **draft, not submitted.**
 | Repo | https://github.com/aizoya/kinfold | Apache-2.0. Check it is public before submitting |
 | Devpost | https://firebasehybridaihackathon.devpost.com/ | Franklyn: click "Join hackathon", then "Start a submission" |
 | Video | YouTube, Public, 3:00 max | Captioned draft ready (2:38, real screens, no voice). Franklyn uploads; optional voice-over or iPhone clip |
+| One-pager | https://claude.ai/artifact/5tVjj1AyXxV8oUAegTLYmQ | Draft |
+| Flyer | https://claude.ai/artifact/Bk1GqXconNPKKtifkBzfRH | Draft |
+| Investor deck (Bay Angels order, 15 slides) | https://claude.ai/artifact/89Qy3U9H7CfezcNWLZi26f | Draft; amounts, advisor names and market size are placeholders |
 
 ## Devpost text (paste-ready)
 

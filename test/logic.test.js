@@ -89,3 +89,28 @@ test('code finds every written date without AI', () => {
   const t = 'Sent: Nov 27, 2026. Call by December 12. Pay by: 12/15/2026. Cita el 8 de diciembre de 2026.';
   assert.deepEqual(findDates(t), ['2026-11-27', '2026-12-08', '2026-12-12', '2026-12-15']);
 });
+
+test('names never reach the cloud prompt and come back on the device', async () => {
+  const { pseudonymize, restoreNames, familyUpdatePrompt } = await import('../src/logic.js');
+  const { lines, names } = pseudonymize([{ title: 'Pick up refill', due: null, done: false, owner: 'Ana' }, { title: 'Book visit', due: null, done: true, owner: 'Luis' }]);
+  const prompt = familyUpdatePrompt(lines, 'en');
+  assert.ok(!prompt.includes('Ana') && !prompt.includes('Luis'));
+  assert.equal(restoreNames('HELPER_1 picks up; HELPER_2 booked it for PARENT.', names, 'Abuela', 'en'), 'Ana picks up; Luis booked it for Abuela.');
+});
+
+test('a wrong year fails the date check; phones are allowed, IDs are not', () => {
+  assert.equal(dateAppearsIn('Pick up by Dec 4, 2026.', '2027-12-04'), false);
+  assert.equal(dateAppearsIn('Sept 12, 2026', '2026-09-12'), true);
+  assert.equal(shareBlockReason('Call (555) 0142 to book'), null);
+  assert.equal(shareBlockReason('Call 555-123-4567'), null);
+  assert.equal(shareBlockReason('Member 4471 2290 18'), 'number');
+});
+
+test('translation keeps original dates; mismatched lists fall back to English tasks', async () => {
+  const { mergeTranslation } = await import('../src/logic.js');
+  const orig = { kind: 'bill', summary: 'Pay', actions: [{ title: 'Pay bill', due: '2026-12-15', type: 'payment' }], questions: ['Q'] };
+  const ok = mergeTranslation(orig, { summary: 'Pagar', actions: [{ title: 'Pagar la factura', due: '2099-01-01', type: 'other' }], questions: ['P'] });
+  assert.deepEqual(ok.actions[0], { title: 'Pagar la factura', due: '2026-12-15', type: 'payment' });
+  const off = mergeTranslation(orig, { summary: 'Pagar', actions: [], questions: [] });
+  assert.equal(off.actions[0].title, 'Pay bill');
+});

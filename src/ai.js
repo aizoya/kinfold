@@ -7,6 +7,7 @@
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
+  mergeTranslation, pseudonymize, restoreNames,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -55,19 +56,23 @@ export async function deviceStatus() {
 }
 
 let warmSession = null;
+let warming = null;
 /**
  * Wake the on-device model in the background as soon as the page opens. The first session in a
  * browser takes ~40-70 s on a 2019 Intel Mac; once one is alive, Firebase AI Logic's own
  * per-request sessions start in seconds. Only runs when the model is already downloaded.
  */
-export async function warmDevice() {
-  if (warmSession || typeof LanguageModel === 'undefined') return !!warmSession;
-  if ((await deviceStatus()) !== 'available') return false;
-  warmSession = await LanguageModel.create({
-    expectedInputs: [{ type: 'text' }, { type: 'image' }],
-    expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }],
-  });
-  return true;
+export function warmDevice() {
+  if (warming) return warming; // one shared promise: never two cold starts on a slow laptop
+  warming = (async () => {
+    if (typeof LanguageModel === 'undefined' || (await deviceStatus()) !== 'available') return false;
+    warmSession = await LanguageModel.create({
+      expectedInputs: [{ type: 'text' }, { type: 'image' }],
+      expectedOutputs: [{ type: 'text', languages: ['en', 'es'] }],
+    });
+    return true;
+  })().catch(() => { warming = null; return false; });
+  return warming;
 }
 
 /** Download / warm the on-device model. Chrome requires this after a user click. */
@@ -101,10 +106,7 @@ async function readDirect(input, lang) {
   await warmDevice();
   const s = await warmSession.clone();
   let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
-  if (lang === 'es' && raw) {
-    const tr = parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA }));
-    if (tr) raw = { ...tr, actions: (tr.actions || []).map((a, i) => ({ ...a, due: raw.actions?.[i]?.due ?? null })) };
-  }
+  if (lang === 'es' && raw) raw = mergeTranslation(raw, parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA })));
   s.destroy();
   const reading = verifyDates(normalizeReading(raw, 'on_device'), input.text);
   reading.ms = Math.round(performance.now() - started);
@@ -130,8 +132,7 @@ export async function readDocument(input, lang, where = 'device') {
   // Spanish is a second step on the SAME side (device stays device, cloud stays cloud).
   if (lang === 'es' && raw) {
     const tr = await model.generateContent(translatePrompt(raw) + hint);
-    const translated = parseModelJson(tr.response.text());
-    if (translated) raw = { ...translated, actions: (translated.actions || []).map((a, i) => ({ ...a, due: raw.actions?.[i]?.due ?? null })) };
+    raw = mergeTranslation(raw, parseModelJson(tr.response.text()));
   }
 
   // Code, not AI, decides whether each date is real: it must appear in the document's text.
@@ -146,7 +147,7 @@ export async function readDocument(input, lang, where = 'device') {
 export async function writeFamilyUpdate(tasks, lang, parentName) {
   const m = getModels();
   if (!m) throw new Error('not-configured');
-  const lines = tasks.map((t) => ({ task: t.title, due: t.due, done: t.done, who: t.owner || null }));
-  const res = await m.familyWriter.generateContent(familyUpdatePrompt(lines, lang, parentName));
-  return { text: res.response.text().trim(), source: res.response.inferenceSource || 'in_cloud' };
+  const { lines, names } = pseudonymize(tasks); // names stay on this device
+  const res = await m.familyWriter.generateContent(familyUpdatePrompt(lines, lang));
+  return { text: restoreNames(res.response.text().trim(), names, parentName, lang), source: res.response.inferenceSource || 'in_cloud' };
 }

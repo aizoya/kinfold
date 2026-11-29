@@ -30,8 +30,9 @@ async function cloud() {
 }
 
 /** Subscribe to the family plan. Returns an unsubscribe function. */
-export async function watchTasks(circleId, onChange) {
+export async function watchTasks(circleId, onChange, isCancelled = () => false) {
   const c = circleId ? await cloud().catch(() => null) : null;
+  if (isCancelled()) return () => {};
   if (!c) {
     const read = () => onChange(JSON.parse(localStorage.getItem(LS) || '[]'), 'local');
     read();
@@ -51,8 +52,11 @@ export async function ensureCircle(circleId) {
   return true;
 }
 
+export function localTasks() { return JSON.parse(localStorage.getItem(LS) || '[]'); }
+export function clearLocalTasks() { localStorage.removeItem(LS); }
+
 export async function addTask(circleId, action, who) {
-  const reason = shareBlockReason(action.title);
+  const reason = shareBlockReason(action.title) || shareBlockReason(who || 'ok-name');
   if (reason) throw new Error(`blocked:${reason}`);
   const task = toFamilyTask(action, who);
   const c = circleId ? await cloud() : null;

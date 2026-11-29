@@ -33,7 +33,7 @@ export const READ_SCHEMA = {
 export function readPrompt() {
   return (
     'You read health paperwork for a family caregiver. Use only facts written in the document. ' +
-    'summary: 2 or 3 short plain sentences: what this is, and the one thing that matters most. ' +
+    'summary: 2 or 3 short plain sentences: what this is, and the main thing it asks the family to do. ' +
     'Do not interpret test results beyond the words in the document. ' +
     'actions: every task the family must do: appointments to attend or book, things to pick up, pay, call about, bring or send. ' +
     'Start each with a verb and keep it under 10 words. ' +
@@ -52,6 +52,7 @@ export function translatePrompt(json) {
 
 const MONTHS = {
   en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
+  short: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sept?', 'oct', 'nov', 'dec'],
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
 };
 
@@ -65,16 +66,21 @@ export function dateAppearsIn(text, iso) {
   if (!d || typeof text !== 'string') return false;
   const [y, m, day] = d.split('-').map(Number);
   const t = text.toLowerCase();
-  const en = MONTHS.en[m - 1];
-  const es = MONTHS.es[m - 1];
+  const years = [...t.matchAll(/\b(20\d\d)\b/g)].map((x) => Number(x[1]));
+  // A date written without a year counts only for a year the document mentions (or any year if none).
+  const yearOk = (written) => (written ? Number(written) === y : years.length === 0 || years.includes(y));
+  const yr = '(?:,?\\s+(20\\d\\d))?';
   const pats = [
-    `${en}\\s+${day}(?!\\d)`,
-    `${en.slice(0, 3)}\\.?\\s+${day}(?!\\d)`,
-    `(?<!\\d)${day}\\s+de\\s+${es}`,
-    `(?<!\\d)0?${m}/0?${day}(?:/(?:${y}|${String(y).slice(2)}))?(?!\\d)`,
-    `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    `\\b${MONTHS.en[m - 1]}\\s+${day}(?!\\d)${yr}`,
+    `\\b${MONTHS.short[m - 1]}\\.?\\s+${day}(?!\\d)${yr}`,
+    `(?<!\\d)${day}\\s+de\\s+${MONTHS.es[m - 1]}(?:\\s+de\\s+(20\\d\\d))?`,
+    `(?<!\\d)0?${m}/0?${day}(?:/(\\d{4}|\\d{2}))?(?!\\d)`,
   ];
-  return pats.some((p) => new RegExp(p).test(t));
+  if (t.includes(d)) return true;
+  return pats.some((p) => [...t.matchAll(new RegExp(p, 'g'))].some((mm) => {
+    const w = mm[1] && mm[1].length === 2 ? `20${mm[1]}` : mm[1];
+    return yearOk(w);
+  }));
 }
 
 /** Apply the date check to a reading: unverified dates are removed and flagged, never shown as fact. */
@@ -113,14 +119,39 @@ export function findDates(text) {
   return [...out].sort();
 }
 
-export function familyUpdatePrompt(lines, lang, parentName) {
+// Names never go to the cloud: the parent is "PARENT" and helpers are "HELPER_1", "HELPER_2"...
+// The app swaps the real names back in on the device (see restoreNames).
+export function familyUpdatePrompt(lines, lang) {
   const out = lang === 'es' ? 'Spanish' : 'English';
   return (
-    `Write a short, warm family group-chat update in ${out} (under 90 words) about caring for ${parentName || 'our parent'}. ` +
+    `Write a short, warm family group-chat update in ${out} (under 90 words) about caring for PARENT. ` +
+    'Write the placeholders PARENT and HELPER_n exactly as given. ' +
     'Use ONLY these task lines, do not add medical details or guesses. ' +
     'Group what is done and what still needs a volunteer, and end by asking who can take one open task. Tasks: ' +
     JSON.stringify(lines)
   );
+}
+
+/** Replace helper names with placeholders before the cloud call. */
+export function pseudonymize(tasks) {
+  const names = [];
+  const lines = tasks.map((t) => {
+    let who = null;
+    if (t.owner) {
+      let i = names.indexOf(t.owner);
+      if (i === -1) { names.push(t.owner); i = names.length - 1; }
+      who = `HELPER_${i + 1}`;
+    }
+    return { task: t.title, due: t.due, done: !!t.done, who };
+  });
+  return { lines, names };
+}
+
+/** Put the real names back, on the device, after the cloud answers. */
+export function restoreNames(text, names, parentName, lang) {
+  let out = String(text || '');
+  names.forEach((n, i) => { out = out.split(`HELPER_${i + 1}`).join(n); });
+  return out.split('PARENT').join(parentName || (lang === 'es' ? 'mamá' : 'Mom'));
 }
 
 /** Pull the first JSON object out of model output (models sometimes wrap it in ``` fences). */
@@ -173,7 +204,8 @@ export function normalizeReading(raw, source = 'unknown') {
  */
 export function shareBlockReason(text) {
   const t = String(text || '');
-  if (/\d[\d\s-]{6,}\d/.test(t)) return 'number'; // 8+ digit runs: member IDs, account numbers, MRNs
+  const noPhones = t.replace(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|\(\d{3}\)\s?\d{4}\b/g, '');
+  if (/\d[\d\s-]{6,}\d/.test(noPhones)) return 'number'; // member IDs, account numbers, MRNs
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) return 'email';
   if (/\b(ssn|social security|member id|account (no|number)|mrn|dob|date of birth)\b/i.test(t)) return 'identifier';
   if (t.trim().length < 3) return 'empty';
@@ -187,7 +219,21 @@ export function toFamilyTask(action, who = '') {
     due: cleanDate(action.due),
     type: ACTION_TYPES.includes(action.type) ? action.type : 'other',
     owner: str(who, 40),
-    done: false,
+    done: action.done === true,
+  };
+}
+
+/** Spanish step: keep translated words, but dates and types always come from the original reading. */
+export function mergeTranslation(original, translated) {
+  if (!translated || !original) return original;
+  const same = Array.isArray(translated.actions) && translated.actions.length === (original.actions || []).length;
+  return {
+    ...original,
+    summary: typeof translated.summary === 'string' && translated.summary ? translated.summary : original.summary,
+    questions: Array.isArray(translated.questions) && translated.questions.length ? translated.questions : original.questions,
+    actions: same
+      ? original.actions.map((a, i) => ({ ...a, title: translated.actions[i]?.title || a.title }))
+      : original.actions,
   };
 }
 

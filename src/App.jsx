@@ -4,7 +4,7 @@ import { SAMPLES } from './samples.js';
 import { configured } from './firebase.js';
 import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate, warmDevice } from './ai.js';
 import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
-import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle } from './store.js';
+import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle, localTasks, clearLocalTasks } from './store.js';
 import { Icon } from './icons.jsx';
 
 const fmtDate = (iso, lang) =>
@@ -56,8 +56,10 @@ export default function App() {
   useEffect(() => {
     if (circle) localStorage.setItem('kinfold.circle', circle);
     let off = () => {};
-    watchTasks(circle, (list, m) => { setTasks(list); setMode(m); }).then((u) => { off = u; });
-    return () => off();
+    let cancelled = false;
+    watchTasks(circle, (list, m) => { if (!cancelled) { setTasks(list); setMode(m); } }, () => cancelled)
+      .then((u) => { if (cancelled) u(); else off = u; });
+    return () => { cancelled = true; off(); };
   }, [circle]);
 
   const dates = useMemo(() => findDates(text), [text]);
@@ -94,14 +96,22 @@ export default function App() {
     setAddedIdx((x) => ({ ...x, [i]: true }));
   }
 
+  const [linkMsg, setLinkMsg] = useState('');
   async function makeLink() {
+    setLinkMsg('');
+    if (!configured) { setLinkMsg(t.needsFirebase); return; } // never wipe the local plan
     const id = circle || newCircleId();
-    if (configured) await ensureCircle(id).catch(() => {});
-    for (const task of mode === 'local' ? tasks : []) await addTask(id, task, task.owner).catch(() => {});
-    if (mode === 'local') localStorage.removeItem('kinfold.tasks.v1');
-    setCircle(id);
-    location.hash = `circle=${id}`;
-    copy(`${location.origin}${location.pathname}#circle=${id}`, 'link');
+    try {
+      await ensureCircle(id);
+      const pending = mode === 'local' ? localTasks() : [];
+      for (const task of pending) await addTask(id, task, task.owner); // keeps done + owner
+      if (pending.length) clearLocalTasks(); // only after every task made it
+      setCircle(id);
+      location.hash = `circle=${id}`;
+      copy(`${location.origin}${location.pathname}#circle=${id}`, 'link');
+    } catch {
+      setLinkMsg(t.errGeneric); // local plan is untouched
+    }
   }
 
   function copy(s, key) { navigator.clipboard?.writeText(s); setCopied(key); setTimeout(() => setCopied(''), 1600); }
@@ -145,18 +155,18 @@ export default function App() {
         <div className="top-right">
           <span className={`pill ${deviceBadge.cls}`}><Icon name={deviceBadge.icon} />{deviceBadge.text}</span>
           <div className="lang" role="group" aria-label="Language">
-            <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
-            <button type="button" className={lang === 'es' ? 'on' : ''} onClick={() => setLang('es')}>ES</button>
+            <button type="button" aria-pressed={lang === 'en'} aria-label="English" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
+            <button type="button" aria-pressed={lang === 'es'} aria-label="Español" className={lang === 'es' ? 'on' : ''} onClick={() => setLang('es')}>ES</button>
           </div>
         </div>
       </header>
 
-      <nav className="tabs" aria-label="Sections">
-        <button type="button" className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}><Icon name="doc" />{t.tabRead}</button>
-        <button type="button" className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
+      <nav className="tabs" aria-label="Sections" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'read'} className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}><Icon name="doc" />{t.tabRead}</button>
+        <button type="button" role="tab" aria-selected={tab === 'plan'} className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
           <Icon name="people" />{t.tabPlan}{openCount > 0 && <span className="count">{openCount}</span>}
         </button>
-        <button type="button" className={tab === 'privacy' ? 'on' : ''} onClick={() => setTab('privacy')}><Icon name="shield" />{t.tabPrivacy}</button>
+        <button type="button" role="tab" aria-selected={tab === 'privacy'} className={tab === 'privacy' ? 'on' : ''} onClick={() => setTab('privacy')}><Icon name="shield" />{t.tabPrivacy}</button>
       </nav>
 
       {tab === 'read' && (
@@ -193,9 +203,10 @@ export default function App() {
               )}
             </div>
             {consent && (
-              <div className="consent" role="dialog" aria-labelledby="consent-title">
+              <div className="consent" role="dialog" aria-labelledby="consent-title" tabIndex={-1} ref={(el) => el?.focus()}>
                 <h3 id="consent-title"><Icon name="cloud" />{t.consentTitle}</h3>
                 <p>{t.consentBody}</p>
+                <p className="fine">{t.consentTerms}</p>
                 <div className="row">
                   <button type="button" className="btn primary" onClick={() => run('cloud')}>{busy === 'cloud' ? t.readingCloud : t.consentYes}</button>
                   <button type="button" className="btn ghost" onClick={() => setConsent(false)}>{t.consentNo}</button>
@@ -241,7 +252,7 @@ export default function App() {
                           <span className="type">{t.types[a.type]}</span>
                           <DueChip iso={due} t={t} lang={lang} />
                         </div>
-                        <input className="action-title" value={title} aria-label={t.actionsTitle}
+                        <input className="action-title" value={title} aria-label={`${t.actionsTitle} ${i + 1}`}
                           onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value }))} disabled={addedIdx[i]} />
                         {a.dateCheck === 'verified' && <p className="note ok"><Icon name="check" />{t.dateVerified}</p>}
                         {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
@@ -297,7 +308,7 @@ export default function App() {
                 <li key={task.id} className={`task ${task.done ? 'is-done' : ''}`}>
                   <label className="check">
                     <input type="checkbox" checked={!!task.done} onChange={(e) => patchTask(circle, task.id, { done: e.target.checked })} />
-                    <span className="sr">{t.done}</span>
+                    <span className="sr">{t.done}: {task.title}</span>
                   </label>
                   <div className="task-body">
                     <div className="task-title">{task.title}</div>
@@ -322,6 +333,7 @@ export default function App() {
             <button type="button" className="btn primary" onClick={makeLink}>
               <Icon name="link" />{copied === 'link' ? t.linkCopied : t.makeLink}
             </button>
+            {linkMsg && <p className="note warn" role="status"><Icon name="alert" />{linkMsg}</p>}
 
             <div className="divider" />
             <h2>{t.updateTitle}</h2>
@@ -337,7 +349,7 @@ export default function App() {
                 <button type="button" className="btn small ghost" onClick={() => copy(update.text, 'u')}><Icon name="copy" />{copied === 'u' ? t.copied : t.copy}</button>
               </div>
             )}
-            {update?.error && <p className="error">{update.error}</p>}
+            {update?.error && <p className="error" role="alert">{update.error}</p>}
           </section>
         </main>
       )}
@@ -351,7 +363,7 @@ export default function App() {
                 <div className="zone-head"><Icon name="device" />{lang === 'es' ? 'En esta computadora' : 'On this computer'}</div>
                 <ul>
                   <li>{lang === 'es' ? 'La carta completa: nombres, diagnósticos, números de miembro' : 'The whole letter: names, diagnoses, member numbers'}</li>
-                  <li>{lang === 'es' ? 'La lectura de Gemini Nano (Firebase AI Logic, ONLY_ON_DEVICE)' : 'Gemini Nano’s reading (Firebase AI Logic, ONLY_ON_DEVICE)'}</li>
+                  <li>{lang === 'es' ? 'La lectura de Gemini Nano (Firebase AI Logic, ONLY_ON_DEVICE)' : 'Gemini Nano’s reading (Firebase AI Logic, ONLY_ON_DEVICE)'}{!configured && ' *'}</li>
                   <li>{lang === 'es' ? 'La revisión de fechas (código, no IA)' : 'The date check (code, not AI)'}</li>
                   <li>{lang === 'es' ? 'La lectura en voz alta' : 'Read aloud'}</li>
                 </ul>
@@ -368,12 +380,14 @@ export default function App() {
               <div className="zone cloud">
                 <div className="zone-head"><Icon name="cloud" />{lang === 'es' ? 'En la nube (Firebase)' : 'In the cloud (Firebase)'}</div>
                 <ul>
-                  <li>{lang === 'es' ? 'Solo las tareas aprobadas (Firestore)' : 'Only the approved task lines (Firestore)'}</li>
-                  <li>{lang === 'es' ? 'El mensaje familiar de Gemini (ONLY_IN_CLOUD)' : 'Gemini’s family update (ONLY_IN_CLOUD)'}</li>
+                  <li>{lang === 'es' ? 'Solo las tareas aprobadas, tal como usted las escribe (Firestore)' : 'Only the approved task lines, as you wrote them (Firestore)'}</li>
+                  <li>{lang === 'es' ? 'El mensaje familiar de Gemini (ONLY_IN_CLOUD), con nombres reemplazados por marcadores' : 'Gemini’s family update (ONLY_IN_CLOUD), with names swapped for placeholders'}</li>
                   <li>{lang === 'es' ? 'Cartas solo si usted lo permite, en equipos sin IA privada' : 'Letters only with your OK, on devices without private AI'}</li>
                 </ul>
               </div>
             </div>
+            <p className="muted fine-gap">{t.privacyNote}</p>
+            {!configured && <p className="muted">* {t.devMode}</p>}
           </section>
         </main>
       )}

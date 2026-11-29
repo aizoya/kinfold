@@ -49,6 +49,7 @@ h3 { font-size: 15px; margin: 20px 0 10px; text-transform: uppercase; letter-spa
 .sample:hover { border-color: var(--navy); }
 textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 14px; line-height: 1.5; font-size: 15px; resize: vertical; background: #FBFCFE; }
 textarea:focus, input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+button:focus-visible, .consent:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .file { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .dates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -142,3 +143,5 @@ textarea:focus, input:focus { outline: 2px solid var(--gold); outline-offset: 1p
 .pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; min-height: 32px; }
 .chip-btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.fine { font-size: 13px; margin-top: 8px !important; }
+.fine-gap { margin-top: 16px; }

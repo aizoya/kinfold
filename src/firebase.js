@@ -15,8 +15,10 @@ export function firebaseApp() {
     projectId: env.VITE_FIREBASE_PROJECT_ID,
     appId: env.VITE_FIREBASE_APP_ID,
   });
-  // Firebase AI Logic requires App Check. Debug tokens are allowed by the contest rules for judging.
-  if (env.VITE_APPCHECK_DEBUG === 'true') self.FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN || true;
+  // Firebase AI Logic requires App Check. Local development only: `true` makes the SDK print a
+  // debug token in the console, which the owner registers in the Firebase console. A token value
+  // is never baked into a build (it would let anyone bypass App Check).
+  if (env.DEV && env.VITE_APPCHECK_DEBUG === 'true') self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
   if (env.VITE_RECAPTCHA_SITE_KEY) {
     initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),

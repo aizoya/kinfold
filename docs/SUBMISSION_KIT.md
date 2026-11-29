@@ -36,7 +36,7 @@ Status: **draft, not submitted.**
 - Every result shows where it ran (`inferenceSource`) and how many seconds it took.
 - The model is woken in the background when the page opens, so the slow first load happens before the caregiver needs it.
 - Firebase App Check (reCAPTCHA Enterprise) is enforced on AI Logic. Anonymous Auth and Cloud Firestore hold the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit IDs and email addresses, so a member ID can't be shared by accident.
-- React + Vite on Vercel. 15 unit tests cover the date check, the share guard, translation merging and name handling.
+- React + Vite on Vercel. 16 unit tests cover the date check, the share guard, translation merging and name handling.
 
 **Challenges we ran into**
 - **Invented dates.** On our 2019 Intel MacBook (CPU-only inference), Gemini Nano turned "call by December 12" into a date in February 2027. We stopped trusting model dates: code verifies each one against the document text (English and Spanish date formats, year-aware).

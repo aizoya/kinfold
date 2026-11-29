@@ -129,3 +129,11 @@ test('share guard allows ISO dates; helper names match the Firestore rules', asy
   assert.equal(cleanName(' Ana 2 '), 'Ana');
   assert.equal(cleanName('luis@x.com'), 'luisx.com');
 });
+
+test('the volunteer question is written by code and never asks about done or claimed tasks', async () => {
+  const { finishUpdate } = await import('../src/logic.js');
+  const tasks = [{ title: 'Schedule follow-up visit', done: true, owner: '' }, { title: 'Get blood test', done: false, owner: 'Ana' }];
+  assert.equal(finishUpdate('Visit is booked for Dec 12. Ana has the blood test. Who can take the follow-up visit?', tasks, 'en'), 'Visit is booked for Dec 12. Ana has the blood test.');
+  const open = [{ title: 'Pick up refill', done: false, owner: '' }];
+  assert.equal(finishUpdate('Refill is due Friday.', open, 'en'), 'Refill is due Friday. Who can take "Pick up refill"?');
+});

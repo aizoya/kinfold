@@ -45,7 +45,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 15 unit tests, no network
+npm test                     # 16 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.

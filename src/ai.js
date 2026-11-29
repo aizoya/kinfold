@@ -8,7 +8,7 @@
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
-  mergeTranslation, pseudonymize, restoreNames,
+  mergeTranslation, pseudonymize, restoreNames, finishUpdate,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -167,5 +167,6 @@ export async function writeFamilyUpdate(tasks, lang, parentName) {
   if (!m) throw new Error('not-configured');
   const { lines, names } = pseudonymize(tasks); // names stay on this device
   const res = await m.familyWriter.generateContent(familyUpdatePrompt(lines, lang));
-  return { text: restoreNames(res.response.text().trim(), names, parentName, lang), source: res.response.inferenceSource || 'in_cloud' };
+  const text = finishUpdate(restoreNames(res.response.text().trim(), names, parentName, lang), tasks, lang);
+  return { text, source: res.response.inferenceSource || 'in_cloud' };
 }

@@ -138,12 +138,29 @@ export function familyUpdatePrompt(lines, lang) {
     'Write the placeholders PARENT and HELPER_n exactly as given. ' +
     'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no greeting filler, no thanks. ' +
     'STRICT: mention only the tasks in the two lists below, with their exact dates. Never invent chores, errands, events or progress. ' +
-    (done.length ? 'Say briefly what is done. ' : 'Nothing is done yet, so do not say anything was done or finished. ') +
+    (done.length ? 'Say briefly what is done; if who is null, do not say who did it (never "I"). ' : 'Nothing is done yet, so do not say anything was done or finished. ') +
     'Then say what is still open, with its date and who has it. ' +
     'Never add medical details, feelings or guesses. ' +
-    'If an open task has no one assigned (who is null), end with one short question asking who can take it. ' +
+    'Do not ask any question and do not ask for volunteers; the app adds that line itself. ' +
     `DONE: ${JSON.stringify(done)} OPEN: ${JSON.stringify(open)}`
   );
+}
+
+/**
+ * The closing question is written by code, not the model: it asks only about an OPEN task nobody has
+ * claimed, so the update can never ask for help with something already done.
+ */
+export function volunteerAsk(tasks, lang) {
+  const t = tasks.find((x) => !x.done && !x.owner);
+  if (!t) return '';
+  return lang === 'es' ? `¿Quién puede encargarse de: ${t.title}?` : `Who can take "${t.title}"?`;
+}
+
+/** Strip any question the model added anyway, then append the code-written one. */
+export function finishUpdate(text, tasks, lang) {
+  const kept = String(text || '').trim().split(/(?<=[.!?])\s+/).filter((s) => !s.trim().endsWith('?') && !s.trim().startsWith('¿')).join(' ');
+  const ask = volunteerAsk(tasks, lang);
+  return ask ? `${kept} ${ask}`.trim() : kept;
 }
 
 /** Replace helper names with placeholders before the cloud call. */

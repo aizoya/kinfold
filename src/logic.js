@@ -124,10 +124,11 @@ export function findDates(text) {
 export function familyUpdatePrompt(lines, lang) {
   const out = lang === 'es' ? 'Spanish' : 'English';
   return (
-    `Write a short, warm family group-chat update in ${out} (under 90 words) about caring for PARENT. ` +
+    `Write a family group-chat update in ${out} about caring for PARENT, under 70 words. ` +
     'Write the placeholders PARENT and HELPER_n exactly as given. ' +
-    'Use ONLY these task lines, do not add medical details or guesses. ' +
-    'Group what is done and what still needs a volunteer, and end by asking who can take one open task. Tasks: ' +
+    'Start directly with the first task, no greeting filler, no thanks, no "things are going smoothly". ' +
+    'Use ONLY these task lines with their dates; do not add medical details, feelings or guesses. ' +
+    'List what is done, then what is open with its date and who has it, then end with one question asking who can take an unassigned task. Tasks: ' +
     JSON.stringify(lines)
   );
 }

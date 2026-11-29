@@ -2,8 +2,69 @@
 
 **Health paperwork, understood. Shared with family, privately.**
 
-Kinfold helps a family caregiver handle the letters, portal messages, pharmacy emails and bills that come with caring for a parent. It reads each document on the caregiver's own computer with Gemini Nano through **Firebase AI Logic hybrid inference**. Then it shares only the task lines the caregiver approves with the rest of the family.
+Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, real tasks with verified dates, and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
 
-> Status: work in progress for #BuildHybridAI 2026. The full README, demo link and video are coming before submission.
+- Live demo: https://kinfold-rose.vercel.app (desktop Chrome for private on-device reading; any browser for the cloud path)
+- Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish
+- License: Apache-2.0
 
-License: Apache-2.0
+## Why
+
+63 million Americans are family caregivers ([AARP/NAC, Caregiving in the US 2025](https://www.aarp.org/caregiving/basics/caregiving-in-us-survey-2025/)), and about 6 in 10 also have a job. A caregiver's day is paperwork: a refill that expires, an appointment to book by a deadline, a bill to hold until insurance is fixed. The documents are full of the most private data a family has: diagnoses, member IDs, account numbers. Today the choices are to read everything yourself, or upload it all to a cloud AI.
+
+## How Firebase AI Logic is used
+
+Three models, three privacy rules (`src/ai.js`):
+
+| Job | Inference mode | What it sees |
+|---|---|---|
+| Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
+| Translate the reading to Spanish | Same model, same device (second on-device step) | The reading only |
+| Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
+| Write the family update | `ONLY_IN_CLOUD` (Gemini 3.1 Flash-Lite) | Only the task lines the caregiver approved |
+
+Each result shows where it ran (`response.inferenceSource`) and how long it took.
+
+**Code, not AI, has the final say** (`src/logic.js`, unit-tested):
+- **Date check:** every date the model proposes must appear in the document's text, in English or Spanish formats. If it doesn't, the date is removed, flagged, and the caregiver picks the real date from the dates the code found in the letter. On the owner's 2019 Mac, Gemini Nano turned "call by December 12" into Feb 12, 2027, and the check caught it.
+- **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. Firestore rules enforce the same shape server-side (`firestore.rules`).
+- **Fixed task shape:** only `{title, due, type, owner, done}` ever reaches Firestore. Documents and readings are never stored.
+
+Other Firebase products: **App Check** (reCAPTCHA Enterprise, plus debug token for judging), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
+
+## What it does
+
+1. **Read a letter:** paste a portal message or email, add a photo of a paper letter, or try a fictional sample.
+2. **See what it means:** a plain summary, "What to do" cards with verified due dates, and questions to ask the care team. Read aloud uses the browser's own speech, on the device.
+3. **Share tasks, not documents:** edit a task, add it to the family plan, then invite siblings with a private link. Anyone can tap "I'll do it" and tick it off.
+4. **Family update:** one tap, and Gemini in the cloud writes a warm group-chat message from the task lines only.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
+npm run dev                  # open in desktop Chrome
+npm test                     # 10 unit tests, no network
+```
+
+Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.
+
+## Evidence (honest)
+
+- On-device test on a 2019 Intel MacBook Pro (CPU inference, Chrome 157), 5 fictional documents:
+  - Each read took 6–9 s once the model was warm. The first wake-up took about 40–70 s, so the app warms the model in the background when the page opens.
+  - All key tasks were found.
+  - The model invented a date on 2 of 5 documents. The code check removed both.
+- All sample documents are **fictional** (555 phone numbers, invented people and clinics). No real patient data is in this repo.
+- Kinfold explains paperwork. It does **not** give medical advice.
+
+## Research and prep (done before and during the event)
+
+- Surveyed 391 public competitor repos for this event. "Redact on device, reason in cloud" and letter explainers are crowded. No entry targets family caregivers.
+- Market: Carly, Caring Village, CaringBridge, ianacare, Medisafe. None of them says it reads documents on your own device.
+- Built during the submission period by AIZOYA, with Claude (Anthropic) as the coding assistant (allowed by the rules).
+
+## Roadmap
+
+iPhone and Android apps (Expo), using Apple Foundation Models and Gemini Nano on Android through the same Firebase AI Logic SDK. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.

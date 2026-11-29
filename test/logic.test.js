@@ -114,3 +114,10 @@ test('translation keeps original dates; mismatched lists fall back to English ta
   const off = mergeTranslation(orig, { summary: 'Pagar', actions: [], questions: [] });
   assert.equal(off.actions[0].title, 'Pay bill');
 });
+
+test('family update prompt separates done from open and forbids invented progress', async () => {
+  const { familyUpdatePrompt } = await import('../src/logic.js');
+  const p = familyUpdatePrompt([{ task: 'Book visit', due: '2026-12-12', done: false, who: null }], 'en');
+  assert.ok(p.includes('Nothing is done yet'));
+  assert.ok(p.includes('DONE: [] OPEN: [{"task":"Book visit","due":"Sat, Dec 12","who":null}]'));
+});

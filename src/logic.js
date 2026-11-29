@@ -124,20 +124,25 @@ export function findDates(text) {
 export function familyUpdatePrompt(lines, lang) {
   const es = lang === 'es';
   const out = es ? 'Spanish' : 'English';
-  const friendly = lines.map((l) => ({
-    ...l,
+  const fmt = (l) => ({
+    task: l.task,
     due: l.due
       ? new Date(l.due + 'T12:00:00').toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })
       : null,
-  }));
+    who: l.who,
+  });
+  const done = lines.filter((l) => l.done).map(fmt);
+  const open = lines.filter((l) => !l.done).map(fmt);
   return (
     `Write a group-chat text in ${out} from one family member to siblings about caring for PARENT, under 60 words, 2 to 4 short sentences. ` +
     'Write the placeholders PARENT and HELPER_n exactly as given. ' +
-    'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no labels like "open tasks", no greeting filler, no thanks. ' +
-    'Mention what is done (if anything), then what is still open with its date and who has it. Skip any group that is empty. ' +
-    'Use ONLY these task lines and their dates; never add medical details, feelings or guesses. ' +
-    'If a task has no one assigned, end with one short question asking who can take it. Tasks: ' +
-    JSON.stringify(friendly)
+    'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no greeting filler, no thanks. ' +
+    'STRICT: mention only the tasks in the two lists below, with their exact dates. Never invent chores, errands, events or progress. ' +
+    (done.length ? 'Say briefly what is done. ' : 'Nothing is done yet, so do not say anything was done or finished. ') +
+    'Then say what is still open, with its date and who has it. ' +
+    'Never add medical details, feelings or guesses. ' +
+    'If an open task has no one assigned (who is null), end with one short question asking who can take it. ' +
+    `DONE: ${JSON.stringify(done)} OPEN: ${JSON.stringify(open)}`
   );
 }
 

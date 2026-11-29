@@ -61,6 +61,8 @@ iPhone and Android apps (Expo) on the same Firebase AI Logic SDK: Apple Foundati
 **Testing instructions for judges**
 Open https://kinfold-rose.vercel.app in desktop Chrome. Pick a fictional sample, then "Read it privately". The first read can take about a minute while the on-device model wakes; later reads are much faster. Then add a task, create a family link, open it in a second window and tick the task off. On a phone, the same app offers cloud reading after a consent screen. All samples are fictional.
 
+**Built during the submission period:** all code was written Nov 29, 2026 (first commit to final), after submissions opened on Nov 11. Earlier work was research only (competitor repos, rules, a Prompt API speed test on the same Mac). No pre-existing code was reused.
+
 **AI-use disclosure:** Built during the submission period by AIZOYA (Franklyn Rosario), with Claude (Anthropic) as the coding assistant.
 
 ## Demo video script (3:00 max)
@@ -83,9 +85,10 @@ Record before taping: open the app once so the model is warm (keeps the read nea
 
 - [x] Code imports `firebase/ai` and calls it at runtime (`src/ai.js`)
 - [x] Hybrid path verified on the hosted app: on-device read, Firestore sync, cloud family update through App Check (Nov 29)
-- [x] No secrets or real patient data in the repo (Firebase web config is public; samples are fictional)
+- [x] No keys or real patient data in the repo (checked Nov 29: Firebase config lives only in Vercel env vars; samples are fictional)
+- [x] Rules re-read Nov 29: deadline Nov 30 2:00 PM PT; App Check required (done); English supported; AI coding tools allowed with disclosure
 - [ ] iPhone cloud-read path tested end to end
-- [ ] Live app public (Vercel protection off), opened signed-out
+- [ ] Live app public (Vercel protection off), opened signed-out (rules: testing access must be free and unrestricted through Dec 16)
 - [ ] Repo public, Apache-2.0 visible
 - [ ] Video ≤ 3:00, public on YouTube, plays signed-out
 - [ ] Devpost: Join hackathon, fill fields above, add video + links, Franklyn accepts terms and submits

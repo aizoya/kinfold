@@ -122,14 +122,22 @@ export function findDates(text) {
 // Names never go to the cloud: the parent is "PARENT" and helpers are "HELPER_1", "HELPER_2"...
 // The app swaps the real names back in on the device (see restoreNames).
 export function familyUpdatePrompt(lines, lang) {
-  const out = lang === 'es' ? 'Spanish' : 'English';
+  const es = lang === 'es';
+  const out = es ? 'Spanish' : 'English';
+  const friendly = lines.map((l) => ({
+    ...l,
+    due: l.due
+      ? new Date(l.due + 'T12:00:00').toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+      : null,
+  }));
   return (
-    `Write a family group-chat update in ${out} about caring for PARENT, under 70 words. ` +
+    `Write a group-chat text in ${out} from one family member to siblings about caring for PARENT, under 60 words, 2 to 4 short sentences. ` +
     'Write the placeholders PARENT and HELPER_n exactly as given. ' +
-    'Start directly with the first task, no greeting filler, no thanks, no "things are going smoothly". ' +
-    'Use ONLY these task lines with their dates; do not add medical details, feelings or guesses. ' +
-    'List what is done, then what is open with its date and who has it, then end with one question asking who can take an unassigned task. Tasks: ' +
-    JSON.stringify(lines)
+    'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no labels like "open tasks", no greeting filler, no thanks. ' +
+    'Mention what is done (if anything), then what is still open with its date and who has it. Skip any group that is empty. ' +
+    'Use ONLY these task lines and their dates; never add medical details, feelings or guesses. ' +
+    'If a task has no one assigned, end with one short question asking who can take it. Tasks: ' +
+    JSON.stringify(friendly)
   );
 }
 

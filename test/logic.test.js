@@ -206,3 +206,14 @@ test('deadline copy: neighbouring deadlines do not cancel, and "reviewed by" is 
   const dl = 'Aviso, 27 de noviembre de 2026\nFecha límite: 8 de diciembre para enviar el formulario.';
   assert.equal(deadlinesFromLetter({ actions: [{ title: 'Enviar el formulario', due: null, type: 'form' }] }, dl).actions[0].due, '2026-12-08');
 });
+
+test('a deadline goes to the one task it is about, not to every task that shares a verb (Nov 30 live bug)', async () => {
+  const { deadlinesFromLetter } = await import('../src/logic.js');
+  const { SAMPLES } = await import('../src/samples.js');
+  const portal = SAMPLES.find((x) => x.id === 'portal').text;
+  const r = deadlinesFromLetter({ actions: [
+    { title: 'Schedule follow-up visit', due: null, type: 'appointment' },
+    { title: 'Schedule fasting blood test', due: null, type: 'appointment' }] }, portal);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+});

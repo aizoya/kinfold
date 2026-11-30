@@ -118,16 +118,24 @@ export function deadlinesFromLetter(reading, text) {
     if (dates.length !== 1) return null;
     return { iso: dates[0], line: line.toLowerCase(), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
+  // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
+  // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
+  // a wrong one is not.
+  const score = (a, d) => {
+    const own = stems(a.title);
+    const s1 = own.filter((w) => d.line.includes(w)).length * 2 + own.filter((w) => d.prev.includes(w)).length;
+    return s1 + (VERBS[a.type] && VERBS[a.type].test(d.line) ? 1 : 0);
+  };
+  const assigned = new Map();
+  for (const d of deadlines) {
+    const ranked = reading.actions.map((a, i) => ({ i, s: a.due || assigned.has(i) ? -1 : score(a, d) })).sort((x, y) => y.s - x.s);
+    if (ranked.length && ranked[0].s >= 1 && (ranked.length === 1 || ranked[0].s > ranked[1].s)) assigned.set(ranked[0].i, d.iso);
+  }
   let filled = 0;
-  const matches = (a, text2) => { const own = stems(a.title); return own.some((w) => text2.includes(w)) || Boolean(VERBS[a.type] && VERBS[a.type].test(text2)); };
-  const actions = reading.actions.map((a) => {
-    if (a.due) return a;
-    // the deadline's own line first; the line above only when the line itself names no task
-    let hit = deadlines.filter((d) => matches(a, d.line));
-    if (hit.length === 0) hit = deadlines.filter((d) => matches(a, d.prev));
-    if (hit.length !== 1) return a;
+  const actions = reading.actions.map((a, i) => {
+    if (!assigned.has(i)) return a;
     filled += 1;
-    return { ...a, due: hit[0].iso, dateCheck: 'verified', dateFrom: 'letter' };
+    return { ...a, due: assigned.get(i), dateCheck: 'verified', dateFrom: 'letter' };
   });
   return { ...reading, actions, datesFilled: filled };
 }

@@ -363,7 +363,7 @@ export default function App() {
             {update?.text && (
               <div className="update">
                 <p>{update.text}</p>
-                <span className="chip chip-soft"><Icon name={update.source === 'on_device' ? 'lock' : 'cloud'} />{update.source === 'on_device' ? t.updateDevice : t.updateCloud}</span>
+                <span className="chip chip-soft"><Icon name={update.source === 'on_device' ? 'lock' : 'cloud'} />{update.byCode ? (update.source === 'on_device' ? t.updateCodeOffline : t.updateCode) : (update.source === 'on_device' ? t.updateDevice : t.updateCloud)}</span>
                 <button type="button" className="btn small ghost" onClick={() => copy(update.text, 'u')}><Icon name="copy" />{copied === 'u' ? t.copied : t.copy}</button>
               </div>
             )}

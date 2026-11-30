@@ -25,9 +25,9 @@ Three models, three privacy rules (`src/ai.js`):
 | Job | Inference mode | What it sees |
 |---|---|---|
 | Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
-| Translate the reading to Spanish | Same model, same device (second on-device step) | The reading only |
+| Translate the reading to Spanish | Same model, same side it was read on (a second step) | The reading only |
 | Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
-| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud, offline, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
+| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud; offline, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
 
 Each result shows where it ran (`response.inferenceSource`) and how long it took. When the page opens, the app wakes the on-device model with a tiny request through Firebase AI Logic, so the caregiver's first read is a warm one.
 
@@ -52,7 +52,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 18 unit tests, no network
+npm test                     # 19 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.

@@ -159,3 +159,12 @@ test('family update: real offline Gemini Nano drafts with invented chores and da
   assert.equal(updateDatesOk('Cita el 12 de diciembre.', tasks), true);
   assert.equal(updateDatesOk('Cita el 10 de diciembre.', tasks), false);
 });
+
+test('family update date check ignores ordinary words that start like months', async () => {
+  const { updateDatesOk } = await import('../src/logic.js');
+  const tasks = [{ due: '2026-12-12' }];
+  for (const ok of ['We need to decide 2 things before Dec 12.', 'Read 2 novels.', 'Send 1 separate copy.', '3 marked boxes are done.', 'Visit on December 12 at 10 am.', 'Cita el 12 de diciembre.', 'vie, 12 dic'])
+    assert.equal(updateDatesOk(ok, tasks), true, ok);
+  assert.equal(updateDatesOk('Groceries by Dec 10.', tasks), false);
+  assert.equal(updateDatesOk('Compras el 10 de dic.', tasks), false);
+});

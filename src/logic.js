@@ -175,8 +175,10 @@ export function updateDatesOk(text, tasks) {
   const allowed = new Set((tasks || []).map((t) => cleanDate(t.due)).filter(Boolean).map((d) => `${Number(d.slice(5, 7))}-${Number(d.slice(8, 10))}`));
   const t = String(text || '').toLowerCase();
   const seen = [];
-  for (const m of t.matchAll(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?!\d)/g)) { const i = MON.indexOf(m[1]); if (i >= 0) seen.push(`${i + 1}-${Number(m[2])}`); }
-  for (const m of t.matchAll(/(\d{1,2})\s+(?:de\s+)?([a-z]{3})[a-z]*/g)) { const i = MON_ES.indexOf(m[2]); if (i >= 0) seen.push(`${i + 1}-${Number(m[1])}`); }
+  const EN_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?!\d)/g;
+  for (const m of t.matchAll(EN_RE)) seen.push(`${MON.indexOf(m[1].slice(0, 3)) + 1}-${Number(m[2])}`);
+  const ES_RE = /(?<!\d)(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b/g;
+  for (const m of t.matchAll(ES_RE)) seen.push(`${MON_ES.indexOf(m[2].slice(0, 3)) + 1}-${Number(m[1])}`);
   return seen.every((k) => allowed.has(k));
 }
 

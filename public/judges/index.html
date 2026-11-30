@@ -64,7 +64,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="lockup" href="/" aria-label="Kinfold app"><img class="c" src="/aizoya-circle.png" alt=""><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></a>
+  <a class="lockup" href="/" aria-label="Kinfold app" target="_blank" rel="noopener"><img class="c" src="/aizoya-circle.png" alt=""><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></a>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="t-overview" aria-controls="overview" aria-selected="true">Overview</button>
     <button role="tab" id="t-judges" aria-controls="judges" aria-selected="false">How to test</button>
@@ -78,10 +78,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <h1>Kinfold: Mom’s health paperwork, understood privately.</h1>
   <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks the dates against the letter, and only the tasks you approve are shared with your family.</p>
   <div class="btns">
-    <a class="btn gold" href="/">Open the live app</a>
+    <a class="btn gold" href="/" target="_blank" rel="noopener">Open the live app</a>
     <a class="btn ghost" href="#video" data-go="overview">Watch the 2-minute demo</a>
-    <a class="btn ghost" href="https://youtu.be/qJtXs5qxlhw">Demo on YouTube</a>
-    <a class="btn ghost" href="https://github.com/aizoya/kinfold">Source code (Apache-2.0)</a>
+    <a class="btn ghost" href="https://youtu.be/qJtXs5qxlhw" target="_blank" rel="noopener">Demo on YouTube</a>
+    <a class="btn ghost" href="https://github.com/aizoya/kinfold" target="_blank" rel="noopener">Source code (Apache-2.0)</a>
   </div>
 </div></div>
 
@@ -100,14 +100,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <figure><img src="/judges/date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
     <figure><img src="/judges/plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
-  <div class="note"><b>Coming soon to the App Store and Google Play: Kinfold for iPhone and Android.</b> In development now with Expo, so one codebase serves both (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. Android follows from the same code. <a href="https://github.com/aizoya/kinfold/tree/claude/ios">See the work in progress</a>.</div>
+  <div class="note"><b>Coming soon to the App Store and Google Play: Kinfold for iPhone and Android.</b> In development now with Expo, so one codebase serves both (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. Android follows from the same code. <a href="https://github.com/aizoya/kinfold/tree/claude/ios" target="_blank" rel="noopener">See the work in progress</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
   <h2>How to test Kinfold</h2>
   <p class="muted">Free, no account. All sample letters are fictional, and their dates are in December 2026 (after those dates the tasks show as overdue). No Gemini Nano on your machine? Step 2’s cloud option works in any browser.</p>
   <ol class="steps">
-    <li>Open <a href="/">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
+    <li>Open <a href="/" target="_blank" rel="noopener">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
     <li>If Chrome hasn’t downloaded Gemini Nano yet, click <b>Get private reading ready</b> (a one-time download of a few GB; Chrome’s built-in AI has hardware requirements). You can also use the cloud option, which asks before sending that one letter.</li>
     <li>Pick a sample (for example <b>Patient portal message</b>) and click <b>Read it privately</b>. The result chip shows where it ran and how long it took.</li>
     <li>Pick a date from the letter if the app removed one, then <b>Add to family plan</b>.</li>
@@ -131,7 +131,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 <section class="panel" id="tech" role="tabpanel" aria-labelledby="t-tech">
   <h2>How it uses Firebase AI Logic hybrid inference</h2>
-  <p class="muted">Three models, three privacy rules, all from <code>firebase/ai</code> (<a href="https://github.com/aizoya/kinfold/blob/main/src/ai.js">src/ai.js</a>).</p>
+  <p class="muted">Three models, three privacy rules, all from <code>firebase/ai</code> (<a href="https://github.com/aizoya/kinfold/blob/main/src/ai.js" target="_blank" rel="noopener">src/ai.js</a>).</p>
   <div class="tablewrap"><table>
     <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
     <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
@@ -145,7 +145,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
   <h2>Next: the same rules on iPhone and Android</h2>
-  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the mobile app (in development with Expo; coming soon to the App Store, with Android on Google Play from the same code) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios">work in progress</a>, not yet built or tested on a device).</p>
+  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the mobile app (in development with Expo; coming soon to the App Store, with Android on Google Play from the same code) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios" target="_blank" rel="noopener">work in progress</a>, not yet built or tested on a device).</p>
   <figure style="max-width:880px"><img src="/judges/privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
   <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
 </section>

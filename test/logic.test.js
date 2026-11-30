@@ -137,3 +137,15 @@ test('the volunteer question is written by code and never asks about done or cla
   const open = [{ title: 'Pick up refill', done: false, owner: '' }];
   assert.equal(finishUpdate('Refill is due Friday.', open, 'en'), 'Refill is due Friday. Who can take "Pick up refill"?');
 });
+
+test('family update: code rejects what Gemini Nano wrote offline on Nov 30 and keeps good text', async () => {
+  const { cleanUpdate, codeUpdate } = await import('../src/logic.js');
+  const nano = "Okay, here's a group chat message adhering to your strict rules:\n\nRENT needs help. I’m delegating tasks regarding the following: Schedule follow-up visit - Dec 12. [YOUR NAME] has Schedule follow-up visit.";
+  assert.equal(cleanUpdate(nano), null);
+  assert.equal(cleanUpdate("Here's the update:\nPARENT's follow-up visit is still open for Sat, Dec 12. HELPER_1 has the blood test."),
+    "PARENT's follow-up visit is still open for Sat, Dec 12. HELPER_1 has the blood test.");
+  assert.equal(cleanUpdate('Booked PARENT a visit. HELPER_ has it.'), null);
+  const tasks = [{ title: 'Get blood test', done: true, owner: '' }, { title: 'Schedule follow-up visit', due: '2026-12-12', done: false, owner: 'Ana' }];
+  assert.equal(codeUpdate(tasks, 'Mom', 'en'), 'Update on Mom. Done: Get blood test. Still open: Schedule follow-up visit, by Sat, Dec 12, Ana has it.');
+  assert.ok(codeUpdate(tasks, '', 'es').startsWith('Novedades sobre mamá. Hecho: Get blood test. Pendiente: Schedule follow-up visit, para el '));
+});

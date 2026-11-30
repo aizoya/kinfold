@@ -406,7 +406,7 @@ export default function App() {
         <img src="/aizoya-circle.png" alt="AIZOYA logo" width="28" height="28" />
         <img src="/aizoya-wordmark-navy.png" alt="AIZOYA" height="14" />
         <span>{t.footer}</span>
-        <a href="/judges/">{t.judgesLink}</a>
+        <a href="/judges/" target="_blank" rel="noopener">{t.judgesLink}</a>
       </footer>
     </div>
   );

@@ -163,6 +163,36 @@ export function finishUpdate(text, tasks, lang) {
   return ask ? `${kept} ${ask}`.trim() : kept;
 }
 
+/**
+ * Code checks the family update the same way it checks dates. Small on-device models sometimes add a
+ * chatty preamble, break the PARENT / HELPER_n placeholders or invent "[YOUR NAME]". Clean what can be
+ * cleaned; if the text still fails, return null so the app writes a plain update from the task lines.
+ */
+export function cleanUpdate(text) {
+  let t = String(text || '').replace(/[*`#>]/g, '').trim();
+  const lines = t.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  while (lines.length > 1 && (/:\s*$/.test(lines[0]) || /^(ok(ay)?|sure|here('s| is| are))\b/i.test(lines[0]))) lines.shift();
+  t = lines.join(' ').replace(/^"|"$/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(ok(ay)?|sure)[,!.]?\s+here('s| is)[^:]*:\s*/i, '');
+  // Exact placeholders (PARENT, HELPER_1) are fine here; names are restored after this check.
+  const broken = /\[[^\]]*\]|\{|\}|HELPER_(?!\d)|\b(?!PARENT\b)[A-Z]*ARENT\b|\bRENT\b|\bparent\b/.test(t);
+  if (broken || t.length < 15 || t.length > 600) return null;
+  return t;
+}
+
+/** The plain update code writes when the model's text fails cleanUpdate. Uses only the task lines. */
+export function codeUpdate(tasks, parentName, lang) {
+  const es = lang === 'es';
+  const who = parentName || (es ? 'mamá' : 'Mom');
+  const day = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+  const done = tasks.filter((t) => t.done).map((t) => t.title);
+  const open = tasks.filter((t) => !t.done).map((t) => [t.title, day(t.due) && (es ? `para el ${day(t.due)}` : `by ${day(t.due)}`), t.owner && (es ? `lo tiene ${t.owner}` : `${t.owner} has it`)].filter(Boolean).join(', '));
+  const parts = [es ? `Novedades sobre ${who}.` : `Update on ${who}.`];
+  if (done.length) parts.push((es ? 'Hecho: ' : 'Done: ') + done.join('; ') + '.');
+  if (open.length) parts.push((es ? 'Pendiente: ' : 'Still open: ') + open.join('; ') + '.');
+  return parts.join(' ');
+}
+
 /** Replace helper names with placeholders before the cloud call. */
 export function pseudonymize(tasks) {
   const names = [];

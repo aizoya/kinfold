@@ -103,11 +103,45 @@ const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filt
 // Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
 // through the type verb (+1), never as identifying words.
 const GENERIC = new Set(['call', 'calli', 'phone', 'sched', 'book', 'make', 'need', 'pay', 'payin', 'send', 'retur', 'submi', 'pick', 'refil', 'compl', 'fill', 'check', 'updat', 'llama', 'llame', 'progr', 'pagar', 'pague', 'envia', 'envie', 'recog', 'hacer']);
-const idStems = (t) => stems(t).filter((w) => !GENERIC.has(w));
+const STOP3 = new Set(['the', 'and', 'for', 'you', 'our', 'are', 'has', 'can', 'may', 'not', 'due', 'day', 'per', 'any', 'its', 'own', 'new', 'all', 'one', 'two', 'una', 'los', 'las', 'del', 'por', 'con', 'que', 'sus', 'get', 'set', 'see']);
+// Identifying words of a task title: 4+ letter stems plus short names like "lab" (never action verbs).
+const idStems = (t) => {
+  const short = String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length === 3 && !STOP3.has(w) && !GENERIC.has(w));
+  return [...stems(t).filter((w) => !GENERIC.has(w)), ...short];
+};
+const has = (text, w) => (w.length <= 3 ? new RegExp(`(^|[^a-zà-ü0-9])${w}([^a-zà-ü0-9]|$)`).test(text) : text.includes(w));
 /** Identifying words of the task (not its action verb) found in a line. */
 export function taskWordHits(a, line) {
   const l = String(line || '').toLowerCase();
-  return idStems(a.title).filter((w) => l.includes(w)).length;
+  return idStems(a.title).filter((w) => has(l, w)).length;
+}
+const DEADLINE_WORD = /\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\b/i;
+/** Split a line into clauses: sentences, semicolons, and ", but" / ", and" / "; pero" joins. */
+export function clausesOf(line) {
+  return String(line || '').split(/;|(?<=[a-z0-9)])\.\s+|,\s*(?:but|and|while|y|pero|mientras)\s+|\s+but\s+|\s+pero\s+|\s+(?:and|then|also|y|luego|tambi[eé]n)\s+(?=(?:please\s+|por favor\s+)?(?:call|phone|pay|send|return|submit|schedule|book|pick|bring|get|llame|llamar|pague|pagar|env[ií]e|enviar|programe|programar|recoja|traiga)\b)/i).map((c) => c.trim()).filter(Boolean);
+}
+/**
+ * The text a date belongs to: its own clause. Only when the words before the date name nothing
+ * ("Please call by December 12 …") does the whole line count, so the task named earlier in it can match.
+ */
+function dateContext(line, clause) {
+  const c = clause.toLowerCase();
+  const cut = c.search(DEADLINE_WORD);
+  const head = (cut >= 0 ? c.slice(0, cut) : c.split(/\d/)[0]);
+  const named = stems(head).some((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
+  return (named ? clause : line).toLowerCase();
+}
+/**
+ * Score a task against the text a date belongs to. If that text names the task only partly while a word
+ * that names it ("lab") sits elsewhere in the letter, the date is about something else: score 0.
+ */
+function contextScore(a, ctx, text) {
+  const s = taskLineScore(a, ctx);
+  if (!s) return 0;
+  const t = String(text || '').toLowerCase();
+  // only when the context names the task partly ("the clinic BILL" for "Pay the LAB bill"); a bare "pay by" stays fine
+  if (taskWordHits(a, ctx) && idStems(a.title).some((w) => !has(ctx, w) && has(t, w))) return 0;
+  return s;
 }
 const MONTH_STEMS = /^(janu|febr|marc|apri|june|july|augu|sept|octo|nove|dece|ener|abri|mayo|juni|juli|agos|octu|novi|dici)/;
 /** Words that follow the action verb up to the deadline word: "call THE CLINIC by", "pay by" (none). */
@@ -145,7 +179,9 @@ export function taskLineScore(a, line) {
 export function tieDatesToTasks(reading, text) {
   if (!reading || typeof text !== 'string') return reading;
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  const best = (a) => Math.max(0, ...lines.filter((l) => dateAppearsIn(l, a.due)).map((l) => taskLineScore(a, l)));
+  // Judge each date by the clause it sits in, not the whole line.
+  const contexts = (iso) => lines.flatMap((l) => clausesOf(l).filter((c) => dateAppearsIn(c, iso)).map((c) => dateContext(l, c)));
+  const best = (a) => Math.max(0, ...contexts(a.due).map((ctx) => contextScore(a, ctx, text)));
   const scores = reading.actions.map((a) => (a.due && a.dateCheck === 'verified' ? best(a) : null));
   let removed = reading.datesRemoved || 0;
   const actions = reading.actions.map((a, i) => {
@@ -174,12 +210,13 @@ export function deadlinesFromLetter(reading, text) {
     if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
     const dates = findDates(`${line} ${year}`);
     if (dates.length !== 1) return null;
-    return { iso: dates[0], line: line.toLowerCase(), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
+    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(`${c} ${year}`).length) || line;
+    return { iso: dates[0], line: dateContext(line, clause), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
   // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
   // a wrong one is not.
-  const score = (a, d) => taskLineScore(a, d.line) + idStems(a.title).filter((w) => d.prev.includes(w)).length;
+  const score = (a, d) => { const s = contextScore(a, d.line, text); return s ? s + idStems(a.title).filter((w) => has(d.prev, w)).length : 0; };
   // Rank blank tasks together with tasks that already have this deadline's date: a blank is filled only
   // when it is the clear best match. If the task that already owns the date matches as well or better, nothing is copied
   // (Grace round 3: "call to schedule your follow-up by Dec 12" must not date the insurance call).

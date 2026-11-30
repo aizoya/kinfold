@@ -266,3 +266,18 @@ test('Grace round 3b: a call date needs words that name the task, and update yea
   for (const good of ['Visit on Dec 12.', 'Visit on 2026-12-12.', 'Visit on 12/12/2026.', 'Visit on December 12, 2026.', 'Cita el 12 de diciembre de 2026.', 'Visit 12/12.'])
     assert.equal(updateDatesOk(good, tasks), true, good);
 });
+
+test('Grace round 4: a date belongs to its own clause, not the whole line', async () => {
+  const { verifyDates, tieDatesToTasks, deadlinesFromLetter } = await import('../src/logic.js');
+  const chain = (L, acts) => deadlinesFromLetter(tieDatesToTasks(verifyDates({ actions: acts }, L), L), L).actions.map((a) => a.due);
+  const en = 'Statement, Nov 27, 2026\nPlease pay the clinic bill by December 15, but the lab bill is on hold until insurance reviews it.';
+  assert.deepEqual(chain(en, [{ title: 'Pay the lab bill', due: '2026-12-15', type: 'payment' }]), [null]);
+  assert.deepEqual(chain(en, [{ title: 'Pay the clinic bill', due: null, type: 'payment' }, { title: 'Pay the lab bill', due: null, type: 'payment' }]), ['2026-12-15', null]);
+  for (const join of ['; ', ' y ']) {
+    const es = `Clínica, 27 de noviembre de 2026\nLlame a la clínica antes del 12 de diciembre${join}llame a su seguro cuando pueda.`;
+    assert.deepEqual(chain(es, [{ title: 'Llamar al seguro', due: '2026-12-12', type: 'call' }]), [null], join);
+    assert.deepEqual(chain(es, [{ title: 'Llamar a la clínica', due: '2026-12-12', type: 'call' }, { title: 'Llamar al seguro', due: '2026-12-12', type: 'call' }]), ['2026-12-12', null], join);
+  }
+  const sep = 'Notice, Nov 27, 2026\nReturn the form by December 8.\nCall the clinic before December 19.';
+  assert.deepEqual(chain(sep, [{ title: 'Return the form', due: '2026-12-08', type: 'form' }, { title: 'Call the clinic', due: '2026-12-19', type: 'call' }]), ['2026-12-08', '2026-12-19']);
+});

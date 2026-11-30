@@ -8,7 +8,7 @@ Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's 
 
 - **Live app:** https://kinfold.aizoya.com (no account)
 - **Judges page** (video, test steps, what we tested): https://kinfold.aizoya.com/judges/
-- **Demo video (2:04):** https://youtu.be/qJtXs5qxlhw
+- **Demo video (2:04):** https://youtu.be/AL-aFeVAdcU
 - **Quick test:** in desktop Chrome, pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
 - Built during the submission period (all commits Nov 29–30, 2026).
 - Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish

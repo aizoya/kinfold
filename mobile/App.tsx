@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
@@ -27,6 +27,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState<Record<number, string>>({});
   const [finishing, setFinishing] = useState(false); // a timed-out private read still running on the phone
+  const finishId = useRef(0);
 
   useEffect(() => { setStatus(deviceStatus()); }, []);
 
@@ -65,7 +66,8 @@ export default function App() {
     } catch (e) {
       if (e instanceof DeviceTimeout) {
         setError(t.errTimeout); setFinishing(true);
-        const done = () => setFinishing(false);
+        const id = ++finishId.current; // only the newest timed-out read may re-enable Read
+        const done = () => { if (finishId.current === id) setFinishing(false); };
         e.pending.then(done, done); setTimeout(done, 300000);
       } else setError(t.errRead);
     } finally { setBusy(null); }

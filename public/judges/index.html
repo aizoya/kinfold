@@ -76,14 +76,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks the dates against the letter, and only the tasks you approve are shared with your family.</p>
   <div class="btns">
     <a class="btn gold" href="/">Open the live app</a>
-    <a class="btn ghost" href="#video" data-go="overview">Watch the 2:38 demo</a>
+    <a class="btn ghost" href="#video" data-go="overview">Watch the 2-minute demo</a>
     <a class="btn ghost" href="https://github.com/aizoya/kinfold">Source code (Apache-2.0)</a>
   </div>
 </div></div>
 
 <main class="wrap">
 <section class="panel on" id="overview" role="tabpanel" aria-labelledby="t-overview">
-  <div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" src="kinfold-demo.mp4" aria-label="Kinfold demo video, 2 minutes 38 seconds, captioned"></video></div>
+  <div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" src="kinfold-demo.mp4" aria-label="Kinfold demo video with voice-over, 2 minutes 4 seconds"></video></div>
   <h2>Who it’s for</h2>
   <p class="muted">63 million Americans care for a family member, and about 6 in 10 also hold a job (AARP and NAC, Caregiving in the US 2025). Much of that care is paperwork, and that paperwork holds a family’s most private data.</p>
   <div class="grid">
@@ -96,6 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <figure><img src="date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
     <figure><img src="plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
+  <div class="note"><b>Coming soon to the App Store: Kinfold for iPhone.</b> In development now (not yet released or tested on a device). Apple Vision reads the photo on the iPhone, Apple’s on-device model pulls out the tasks through Firebase AI Logic hybrid inference, and on iPhones without Apple Intelligence only the text goes to Gemini, after the caregiver says yes. <a href="https://github.com/aizoya/kinfold/tree/claude/ios/ios">See the iPhone source</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
@@ -139,6 +140,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
+  <h2>Next: the same rules on iPhone</h2>
+  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the iPhone app (in development; coming soon to the App Store) reads the photo with Apple Vision on the phone first, runs the on-device model where Apple Intelligence is on, and asks before sending text to Gemini everywhere else. The same date check is ported to Swift with unit tests (<a href="https://github.com/aizoya/kinfold/tree/claude/ios/ios">ios/</a>, not yet built or tested on a device).</p>
   <figure style="max-width:880px"><img src="privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
   <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
 </section>

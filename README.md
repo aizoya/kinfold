@@ -68,4 +68,4 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
 
 ## Roadmap
 
-iPhone and Android apps (Expo), using Apple Foundation Models and Gemini Nano on Android through the same Firebase AI Logic SDK. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.
+**Kinfold for iPhone: in development, coming soon to the App Store** (not yet released or tested on a device). Native SwiftUI, because Firebase AI Logic hybrid inference on iOS (Apple Foundation Models) needs the Swift SDK. Apple Vision reads the photo on the phone, the on-device model extracts tasks where Apple Intelligence is on, and only text goes to Gemini, with consent, elsewhere. Source: [`ios/` on the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios/ios). An Android app is planned after that. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.

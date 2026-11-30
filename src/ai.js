@@ -145,14 +145,14 @@ export async function readDocument(input, lang, where = 'device') {
   const prompt = readPrompt() + hint;
   const parts = input.file ? [prompt, await filePart(input.file)] : [`${prompt}\n\nDOCUMENT:\n${input.text}`];
   const started = performance.now();
+  // A private read gets 90 s in total (reading AND the Spanish step), then a clear "try again".
+  // It never falls back to the cloud.
+  const deviceLimit = (call) => (where === 'cloud' ? call : Promise.race([call, new Promise((_, reject) => {
+    setTimeout(() => reject(new Error('device-timeout')), Math.max(1000, 90000 - (performance.now() - started)));
+  })]));
   let res;
   try {
-    if (where === 'cloud') res = await model.generateContent(parts);
-    else {
-      // A private read gets 90 s, then a clear "try again". It never falls back to the cloud.
-      const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('device-timeout')), 90000); });
-      res = await Promise.race([model.generateContent(parts), limit]);
-    }
+    res = await deviceLimit(model.generateContent(parts));
   } catch (e) {
     if (where !== 'cloud') throw e; // a private read never retries or falls back
     await new Promise((r) => { setTimeout(r, 800); }); // cloud "high demand" errors are usually brief
@@ -171,7 +171,7 @@ export async function readDocument(input, lang, where = 'device') {
   // Spanish is a second step on the SAME side (device stays device, cloud stays cloud); dates stay as checked.
   if (lang === 'es' && raw) {
     const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions, actions: reading.actions.map((a) => ({ title: a.title, due: a.due, type: a.type })) };
-    const tr = await model.generateContent(translatePrompt(plain) + hint);
+    const tr = await deviceLimit(model.generateContent(translatePrompt(plain) + hint));
     reading = { ...mergeTranslation(reading, parseModelJson(tr.response.text())), lang: 'es', en: reading };
   }
   reading.ms = Math.round(performance.now() - started);
@@ -192,7 +192,8 @@ export async function translateReading(reading, lang) {
   const cloud = reading.source === 'in_cloud';
   const model = cloud ? m.cloudReader : m.privateReader;
   const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions, actions: reading.actions.map((a) => ({ title: a.title, due: a.due, type: a.type })) };
-  const tr = await model.generateContent(translatePrompt(plain) + (cloud ? CLOUD_JSON_HINT : ''));
+  const call = model.generateContent(translatePrompt(plain) + (cloud ? CLOUD_JSON_HINT : ''));
+  const tr = await (cloud ? call : Promise.race([call, new Promise((_, reject) => { setTimeout(() => reject(new Error('device-timeout')), 90000); })]));
   return { ...mergeTranslation(reading, parseModelJson(tr.response.text())), lang: 'es', en: reading };
 }
 

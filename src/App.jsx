@@ -47,14 +47,16 @@ export default function App() {
   useEffect(() => { localStorage.setItem('kinfold.me', me); }, [me]);
   useEffect(() => { localStorage.setItem('kinfold.parent', parent); }, [parent]);
   const [warm, setWarm] = useState('idle');
+  // Wake the on-device model before the first read: on page load, and again right after "Get private reading ready".
+  const startWarm = () => {
+    setWarm('waking');
+    warmDevice().then(() => setWarm('ready')).catch(() => setWarm('idle'));
+    setTimeout(() => setWarm((w) => (w === 'waking' ? 'ready' : w)), 240000); // never lock Read for good
+  };
   useEffect(() => {
     deviceStatus().then((d) => {
       setDevice(d);
-      if (d === 'available') {
-        setWarm('waking');
-        warmDevice().then(() => setWarm('ready')).catch(() => setWarm('idle'));
-        setTimeout(() => setWarm((w) => (w === 'waking' ? 'ready' : w)), 240000); // never lock Read for good
-      }
+      if (d === 'available') startWarm();
     });
   }, []);
   const [dueEdits, setDueEdits] = useState({});
@@ -104,8 +106,10 @@ export default function App() {
   async function prepare() {
     setPrepping(0);
     try { await prepareDevice((p) => setPrepping(Math.round(p * 100))); } catch { /* status below tells the truth */ }
-    setDevice(await deviceStatus());
+    const d = await deviceStatus();
+    setDevice(d);
     setPrepping(null);
+    if (d === 'available') startWarm();
   }
 
   async function addAction(i, a) {

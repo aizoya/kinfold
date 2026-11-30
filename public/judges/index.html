@@ -110,7 +110,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <li>Click <b>Write the family update</b>. The chip says whether Gemini in the cloud or the on-device model wrote it.</li>
     <li>Switch to <b>ES</b> and try <b>Letter in Spanish</b>.</li>
   </ol>
-  <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; give it about a minute on an older laptop. After that, reads took 5–13 s in our tests. Faster machines with a supported GPU should be quicker.</div>
+  <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; on an older laptop that can take 1–3 minutes after Chrome starts. After that, reads took 5–13 s in our tests. The very first cloud call on a new visit can take longer while App Check starts. Faster machines with a supported GPU should be quicker.</div>
   <h2>What we tested, and what we didn’t</h2>
   <div class="tablewrap"><table>
     <tr><th>Check (Nov 29, 2026)</th><th>Result</th></tr>

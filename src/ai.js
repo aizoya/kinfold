@@ -147,8 +147,14 @@ export async function readDocument(input, lang, where = 'device') {
   const started = performance.now();
   // A private read gets 90 s in total (reading AND the Spanish step), then a clear "try again".
   // It never falls back to the cloud.
+  // The on-device model can't be cancelled, so a timed-out read keeps running: the error carries it as
+  // `pending`, and the app waits for it before allowing a new private read (no retry queued behind it).
   const deviceLimit = (call) => (where === 'cloud' ? call : Promise.race([call, new Promise((_, reject) => {
-    setTimeout(() => reject(new Error('device-timeout')), Math.max(1000, 90000 - (performance.now() - started)));
+    setTimeout(() => {
+      const e = new Error('device-timeout');
+      e.pending = call.then(() => {}, () => {});
+      reject(e);
+    }, Math.max(1000, 90000 - (performance.now() - started)));
   })]));
   let res;
   try {

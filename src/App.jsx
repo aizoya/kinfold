@@ -47,6 +47,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem('kinfold.me', me); }, [me]);
   useEffect(() => { localStorage.setItem('kinfold.parent', parent); }, [parent]);
   const [warm, setWarm] = useState('idle');
+  const [finishing, setFinishing] = useState(false); // a timed-out private read still running on this computer
   // Wake the on-device model before the first read: on page load, and again right after "Get private reading ready".
   const startWarm = () => {
     setWarm('waking');
@@ -90,7 +91,7 @@ export default function App() {
 
   async function run(where) {
     setError(''); setReading(null); setEdits({}); setDueEdits({}); setAddedIdx({}); setConsent(false);
-    if (where === 'device' && (device === 'checking' || warm === 'waking')) return; // never offer the cloud, never queue behind the warm-up
+    if (where === 'device' && (device === 'checking' || warm === 'waking' || finishing)) return; // never offer the cloud, never queue behind the warm-up
     if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
     if (where === 'device' && device !== 'available' && !configured) { setError(t.devMode); return; }
     setBusy(where);
@@ -99,6 +100,12 @@ export default function App() {
       if (!r.ok) setError(t.errEmpty); else setReading(r);
     } catch (e) {
       const msg = String(e?.message || e);
+      if (e?.pending) {
+        setFinishing(true);
+        const done = () => setFinishing(false);
+        e.pending.then(done, done);
+        setTimeout(done, 300000); // never lock Read for good
+      }
       setError(msg.includes('not-configured') ? t.devMode : msg.includes('device-timeout') ? t.errDeviceTimeout : t.errGeneric);
     } finally { setBusy(null); }
   }
@@ -216,10 +223,11 @@ export default function App() {
                 {dates.map((d) => <span className="chip chip-soft" key={d}>{fmtDate(d, lang)}</span>)}</div>
             )}
             <div className="row">
-              <button type="button" className="btn primary" disabled={busy || device === 'checking' || warm === 'waking' || (!text.trim() && !file)} onClick={() => run('device')}>
+              <button type="button" className="btn primary" disabled={busy || device === 'checking' || warm === 'waking' || finishing || (!text.trim() && !file)} onClick={() => run('device')}>
                 <Icon name="lock" />{busy === 'device' ? t.reading : t.read}
               </button>
               {warm === 'waking' && <span className="muted small" role="status">{t.waking}</span>}
+              {finishing && <span className="muted small" role="status">{t.finishing}</span>}
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
               <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="image" />{t.addPhoto}</button>
               {configured && (device === 'downloadable' || device === 'downloading') && (

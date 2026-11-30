@@ -101,6 +101,35 @@ const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about',
 const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
 const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
 
+/** How clearly a line of the letter is about this task: its words count double, a matching action verb adds one. */
+export function taskLineScore(a, line) {
+  const l = String(line || '').toLowerCase();
+  return stems(a.title).filter((w) => l.includes(w)).length * 2 + (VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0);
+}
+
+/**
+ * A date the model proposes must not only be in the letter: it must sit on a line about THAT task.
+ * If no line carrying the date is about the task, or another task matches those lines better, the date is
+ * removed and flagged so the caregiver picks it ("Call your insurance (no deadline)" must not inherit the
+ * visit's December 12). A missing date is safe; a wrong one is not.
+ */
+export function tieDatesToTasks(reading, text) {
+  if (!reading || typeof text !== 'string') return reading;
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const best = (a) => Math.max(0, ...lines.filter((l) => dateAppearsIn(l, a.due)).map((l) => taskLineScore(a, l)));
+  const scores = reading.actions.map((a) => (a.due && a.dateCheck === 'verified' ? best(a) : null));
+  let removed = reading.datesRemoved || 0;
+  const actions = reading.actions.map((a, i) => {
+    if (scores[i] == null) return a;
+    const rivals = reading.actions.map((b, j) => (j !== i && b.due === a.due ? scores[j] ?? 0 : -1));
+    const beaten = rivals.some((r) => r > scores[i]);
+    if (scores[i] >= 1 && !beaten) return a;
+    removed += 1;
+    return { ...a, due: null, dateCheck: 'removed' };
+  });
+  return { ...reading, actions, datesRemoved: removed };
+}
+
 /**
  * The model sometimes leaves a task without its deadline (or proposes a wrong date that verifyDates removes).
  * Code then looks for a deadline line in the letter ("call by December 12", "pay by 12/15/2026",
@@ -121,11 +150,7 @@ export function deadlinesFromLetter(reading, text) {
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
   // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
   // a wrong one is not.
-  const score = (a, d) => {
-    const own = stems(a.title);
-    const s1 = own.filter((w) => d.line.includes(w)).length * 2 + own.filter((w) => d.prev.includes(w)).length;
-    return s1 + (VERBS[a.type] && VERBS[a.type].test(d.line) ? 1 : 0);
-  };
+  const score = (a, d) => taskLineScore(a, d.line) + stems(a.title).filter((w) => d.prev.includes(w)).length;
   const assigned = new Map();
   for (const d of deadlines) {
     const ranked = reading.actions.map((a, i) => ({ i, s: a.due || assigned.has(i) ? -1 : score(a, d) })).sort((x, y) => y.s - x.s);
@@ -222,6 +247,8 @@ export function updateDatesOk(text, tasks) {
   for (const m of t.matchAll(EN_RE)) seen.push(`${MON.indexOf(m[1].slice(0, 3)) + 1}-${Number(m[2])}`);
   const ES_RE = /(?<!\d)(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b/g;
   for (const m of t.matchAll(ES_RE)) seen.push(`${MON_ES.indexOf(m[2].slice(0, 3)) + 1}-${Number(m[1])}`);
+  for (const m of t.matchAll(/\b20\d\d-(\d\d)-(\d\d)\b/g)) seen.push(`${Number(m[1])}-${Number(m[2])}`);
+  for (const m of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/g)) seen.push(`${Number(m[1])}-${Number(m[2])}`);
   return seen.every((k) => allowed.has(k));
 }
 

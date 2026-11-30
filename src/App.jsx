@@ -50,7 +50,11 @@ export default function App() {
   useEffect(() => {
     deviceStatus().then((d) => {
       setDevice(d);
-      if (d === 'available') { setWarm('waking'); warmDevice().then(() => setWarm('ready')).catch(() => setWarm('idle')); }
+      if (d === 'available') {
+        setWarm('waking');
+        warmDevice().then(() => setWarm('ready')).catch(() => setWarm('idle'));
+        setTimeout(() => setWarm((w) => (w === 'waking' ? 'ready' : w)), 240000); // never lock Read for good
+      }
     });
   }, []);
   const [dueEdits, setDueEdits] = useState({});
@@ -84,7 +88,7 @@ export default function App() {
 
   async function run(where) {
     setError(''); setReading(null); setEdits({}); setDueEdits({}); setAddedIdx({}); setConsent(false);
-    if (where === 'device' && device === 'checking') return; // still checking this device: never offer the cloud yet
+    if (where === 'device' && (device === 'checking' || warm === 'waking')) return; // never offer the cloud, never queue behind the warm-up
     if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
     if (where === 'device' && device !== 'available' && !configured) { setError(t.devMode); return; }
     setBusy(where);
@@ -92,7 +96,8 @@ export default function App() {
       const r = await readDocument(file ? { file, text } : { text }, lang, where);
       if (!r.ok) setError(t.errEmpty); else setReading(r);
     } catch (e) {
-      setError(String(e?.message || e).includes('not-configured') ? t.devMode : t.errGeneric);
+      const msg = String(e?.message || e);
+      setError(msg.includes('not-configured') ? t.devMode : msg.includes('device-timeout') ? t.errDeviceTimeout : t.errGeneric);
     } finally { setBusy(null); }
   }
 
@@ -207,9 +212,10 @@ export default function App() {
                 {dates.map((d) => <span className="chip chip-soft" key={d}>{fmtDate(d, lang)}</span>)}</div>
             )}
             <div className="row">
-              <button type="button" className="btn primary" disabled={busy || device === 'checking' || (!text.trim() && !file)} onClick={() => run('device')}>
+              <button type="button" className="btn primary" disabled={busy || device === 'checking' || warm === 'waking' || (!text.trim() && !file)} onClick={() => run('device')}>
                 <Icon name="lock" />{busy === 'device' ? t.reading : t.read}
               </button>
+              {warm === 'waking' && <span className="muted small" role="status">{t.waking}</span>}
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
               <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="image" />{t.addPhoto}</button>
               {configured && (device === 'downloadable' || device === 'downloading') && (

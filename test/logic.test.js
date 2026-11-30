@@ -217,3 +217,17 @@ test('a deadline goes to the one task it is about, not to every task that shares
   assert.equal(r.actions[0].due, '2026-12-12');
   assert.equal(r.actions[1].due, null);
 });
+
+test('an AI date tied to another task is removed (Grace round 2: insurance call inherited the visit date)', async () => {
+  const { verifyDates, tieDatesToTasks, deadlinesFromLetter, updateDatesOk } = await import('../src/logic.js');
+  const letter = 'Valley Heart Clinic, Nov 27, 2026\n1. Please schedule your follow-up visit by December 12.\n2. Call your insurance to update your coverage. There is no deadline for this.';
+  const r = deadlinesFromLetter(tieDatesToTasks(verifyDates({ actions: [
+    { title: 'Schedule follow-up visit', due: '2026-12-12', type: 'appointment' },
+    { title: 'Call insurance to update coverage', due: '2026-12-12', type: 'call' }] }, letter), letter), letter);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+  assert.equal(r.actions[1].dateCheck, 'removed');
+  // the family update may not slip in dates in other formats either
+  assert.equal(updateDatesOk('Bring the form by 2026-12-20.', [{ due: '2026-12-12' }]), false);
+  assert.equal(updateDatesOk('Visit on 12/12.', [{ due: '2026-12-12' }]), true);
+});

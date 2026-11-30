@@ -8,7 +8,7 @@
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
-  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter,
+  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter, tieDatesToTasks,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -128,7 +128,7 @@ async function readDirect(input, lang) {
   let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
   if (lang === 'es' && raw) raw = mergeTranslation(raw, parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA })));
   s.destroy();
-  const reading = deadlinesFromLetter(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text);
+  const reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text), input.text);
   reading.ms = Math.round(performance.now() - started);
   reading.dev = true;
   return reading;
@@ -147,27 +147,34 @@ export async function readDocument(input, lang, where = 'device') {
   const started = performance.now();
   let res;
   try {
-    res = await model.generateContent(parts);
+    if (where === 'cloud') res = await model.generateContent(parts);
+    else {
+      // A private read gets 90 s, then a clear "try again". It never falls back to the cloud.
+      const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('device-timeout')), 90000); });
+      res = await Promise.race([model.generateContent(parts), limit]);
+    }
   } catch (e) {
     if (where !== 'cloud') throw e; // a private read never retries or falls back
     await new Promise((r) => { setTimeout(r, 800); }); // cloud "high demand" errors are usually brief
     res = await model.generateContent(parts);
   }
   const source = res.response.inferenceSource || (where === 'cloud' ? 'in_cloud' : 'on_device');
-  let raw = parseModelJson(res.response.text());
+  const raw = parseModelJson(res.response.text());
 
-  // Spanish is a second step on the SAME side (device stays device, cloud stays cloud).
-  if (lang === 'es' && raw) {
-    const tr = await model.generateContent(translatePrompt(raw) + hint);
-    raw = mergeTranslation(raw, parseModelJson(tr.response.text()));
-  }
-
-  // Code, not AI, decides whether each date is real: it must appear in the document's text.
+  // Code, not AI, decides whether each date is real: it must appear in the document's text, on a line
+  // about that task. These checks run on the reading in the letter's own words, BEFORE any translation.
   let reading = normalizeReading(raw, source);
-  if (input.text && !input.file) reading = deadlinesFromLetter(verifyDates(reading, input.text), input.text);
+  if (input.text && !input.file) reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(reading, input.text), input.text), input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
+  reading.lang = 'en';
+
+  // Spanish is a second step on the SAME side (device stays device, cloud stays cloud); dates stay as checked.
+  if (lang === 'es' && raw) {
+    const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions, actions: reading.actions.map((a) => ({ title: a.title, due: a.due, type: a.type })) };
+    const tr = await model.generateContent(translatePrompt(plain) + hint);
+    reading = { ...mergeTranslation(reading, parseModelJson(tr.response.text())), lang: 'es', en: reading };
+  }
   reading.ms = Math.round(performance.now() - started);
-  reading.lang = lang === 'es' && raw ? 'es' : 'en';
   return reading;
 }
 

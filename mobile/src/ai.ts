@@ -50,10 +50,21 @@ function finish(raw: string, text: string, source: Reading['source'], t0: number
   return { ...checked, ms: Date.now() - t0 };
 }
 
+/**
+ * A private read gets 90 s, then a clear "try again". It never falls back to the cloud. The on-device
+ * model can't be cancelled, so the error carries the running call as `pending` and the app waits for it.
+ */
+export class DeviceTimeout extends Error { constructor(public pending: Promise<void>) { super('device-timeout'); } }
+function within90s<T>(call: Promise<T>, t0: number): Promise<T> {
+  return Promise.race([call, new Promise<T>((_, reject) => {
+    setTimeout(() => reject(new DeviceTimeout(call.then(() => {}, () => {}))), Math.max(1000, 90000 - (Date.now() - t0)));
+  })]);
+}
+
 /** On the phone only. Never falls back to the cloud by itself. */
 export async function readPrivately(text: string): Promise<Reading> {
   const t0 = Date.now();
-  const raw = await readOnDevice(readPrompt() + SHAPE, `DOCUMENT:\n${text}`);
+  const raw = await within90s(readOnDevice(readPrompt() + SHAPE, `DOCUMENT:\n${text}`), t0);
   return finish(raw, text, 'on_device', t0);
 }
 

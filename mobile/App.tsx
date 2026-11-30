@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import { getLocales } from 'expo-localization';
 import { recognizeText, hasNativeReader } from './modules/kinfold-ai';
-import { deviceStatus, readInCloud, readPrivately, toSpanish, type Reading } from './src/ai';
+import { deviceStatus, readInCloud, readPrivately, toSpanish, DeviceTimeout, type Reading } from './src/ai';
 import { STRINGS, type Lang } from './src/strings';
 // @ts-ignore: shared plain-JS file
 import { SAMPLES } from './src/samples';
@@ -26,6 +26,7 @@ export default function App() {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState<Record<number, string>>({});
+  const [finishing, setFinishing] = useState(false); // a timed-out private read still running on the phone
 
   useEffect(() => { setStatus(deviceStatus()); }, []);
 
@@ -54,13 +55,20 @@ export default function App() {
 
   async function run(where: 'device' | 'cloud') {
     setError(''); setReading(null); setConsent(false); setConfirmed({});
+    if (where === 'device' && finishing) return;
     if (where === 'device' && status !== 'available') { setConsent(true); return; } // never send without a tap
     setBusy(where);
     try {
       let r = where === 'device' ? await readPrivately(text) : await readInCloud(text);
       if (r.ok && lang === 'es') r = await toSpanish(r);
       if (!r.ok) setError(t.errRead); else setReading(r);
-    } catch { setError(t.errRead); } finally { setBusy(null); }
+    } catch (e) {
+      if (e instanceof DeviceTimeout) {
+        setError(t.errTimeout); setFinishing(true);
+        const done = () => setFinishing(false);
+        e.pending.then(done, done); setTimeout(done, 300000);
+      } else setError(t.errRead);
+    } finally { setBusy(null); }
   }
 
   return (
@@ -97,7 +105,8 @@ export default function App() {
           <View style={s.card}>
             <Text style={s.cardTitle}>{t.textTitle}</Text>
             <Text style={s.preview} numberOfLines={8}>{text}</Text>
-            <Btn label={t.read} onPress={() => run('device')} gold disabled={!!busy} />
+            <Btn label={t.read} onPress={() => run('device')} gold disabled={!!busy || finishing} />
+            {finishing && <Text style={s.p}>{t.finishing}</Text>}
           </View>
         )}
 

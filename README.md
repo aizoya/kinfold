@@ -9,7 +9,7 @@ Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's 
 - **Live app:** https://kinfold.aizoya.com (no account)
 - **Judges page** (video, test steps, what we tested): https://kinfold.aizoya.com/judges/
 - **Demo video (2:04):** https://youtu.be/qJtXs5qxlhw
-- **Test in 2 minutes:** in desktop Chrome, pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
+- **Quick test:** in desktop Chrome, pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
 - Built during the submission period (all commits Nov 29–30, 2026).
 - Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish
 - License: Apache-2.0
@@ -41,7 +41,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 ## What it does
 
 1. **Read a letter:** paste a portal message or email, add a photo of a paper letter, or try a fictional sample.
-2. **See what it means:** a plain summary, "What to do" cards with verified due dates, and questions to ask the care team. Read aloud uses the browser's built-in speech.
+2. **See what it means:** a plain summary, "What to do" cards with verified due dates, and questions to ask the care team. Read aloud uses the browser's own speech.
 3. **Share tasks, not documents:** edit a task, add it to the family plan, then invite siblings with a private link. Anyone can tap "I'll do it" and tick it off.
 4. **Family update:** one tap, and Gemini in the cloud writes a short group-chat message from the task lines only: what's done, what's open, who can take it.
 
@@ -75,4 +75,4 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
 
 ## Roadmap
 
-**Kinfold for iPhone: in development, coming soon to the App Store** (not yet released or tested on a device). Native SwiftUI, because Firebase AI Logic hybrid inference on iOS (Apple Foundation Models) needs the Swift SDK. Apple Vision reads the photo on the phone, the on-device model extracts tasks where Apple Intelligence is on, and only text goes to Gemini, with consent, elsewhere. Source: [`ios/` on the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios/ios). An Android app is planned after that. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.
+**Kinfold for iPhone: in development, coming soon to the App Store** (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the phone, use Apple's on-device model where Apple Intelligence is on, and send only text to Gemini through Firebase AI Logic, after the caregiver says yes, everywhere else. Work in progress: [the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios). An Android app is planned after that. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.

@@ -100,7 +100,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <figure><img src="/judges/date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
     <figure><img src="/judges/plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
-  <div class="note"><b>Coming soon to the App Store: Kinfold for iPhone.</b> In development now (not yet released or tested on a device). Apple Vision reads the photo on the iPhone, Apple’s on-device model pulls out the tasks through Firebase AI Logic hybrid inference, and on iPhones without Apple Intelligence only the text goes to Gemini, after the caregiver says yes. <a href="https://github.com/aizoya/kinfold/tree/claude/ios/ios">See the iPhone source</a>.</div>
+  <div class="note"><b>Coming soon to the App Store: Kinfold for iPhone.</b> In development now (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. <a href="https://github.com/aizoya/kinfold/tree/claude/ios">See the work in progress</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
@@ -136,7 +136,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
     <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
     <tr><td>Read on a device with no local model</td><td><code>ONLY_IN_CLOUD</code> (Gemini 3.1 Flash-Lite)</td><td>One letter, only after an explicit consent screen</td></tr>
-
     <tr><td>Write the family update</td><td><code>PREFER_IN_CLOUD</code>, on-device when offline</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
   </table></div>
   <p class="muted"><b>Why not <code>PREFER_ON_DEVICE</code> for the reader?</b> Its automatic fallback would send a private health letter to the cloud without asking. Kinfold keeps the reader on the device and asks before any cloud read. The family update, which only sees approved task lines, uses <code>PREFER_IN_CLOUD</code> with an on-device fallback.</p>
@@ -146,7 +145,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
   <h2>Next: the same rules on iPhone</h2>
-  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the iPhone app (in development; coming soon to the App Store) reads the photo with Apple Vision on the phone first, runs the on-device model where Apple Intelligence is on, and asks before sending text to Gemini everywhere else. The same date check is ported to Swift with unit tests (<a href="https://github.com/aizoya/kinfold/tree/claude/ios/ios">ios/</a>, not yet built or tested on a device).</p>
+  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the iPhone app (in development; coming soon to the App Store) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios">work in progress</a>, not yet built or tested on a device).</p>
   <figure style="max-width:880px"><img src="/judges/privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
   <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
 </section>

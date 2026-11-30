@@ -277,13 +277,14 @@ export default function App() {
                         <textarea className="action-title" rows={1} value={title} aria-label={`${t.actionsTitle} ${i + 1}`}
                           ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; } }}
                           onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value.replace(/\n/g, ' ') }))} disabled={addedIdx[i]} />
-                        {a.dateCheck === 'verified' && <p className="note ok"><Icon name="check" />{t.dateVerified}</p>}
                         {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
-                        {!a.due && dates.length > 0 && !addedIdx[i] && (
-                          <div className="pick"><span className="label">{t.pickDate}</span>
-                            {dates.map((d) => (
-                              <button type="button" key={d} className={`chip-btn ${dueEdits[i] === d ? 'on' : ''}`}
-                                onClick={() => setDueEdits((x) => ({ ...x, [i]: x[i] === d ? undefined : d }))}>{fmtDate(d, lang)}</button>
+                        {a.suggested && !dueEdits[i] && !addedIdx[i] && <p className="note">{t.dateSuggested(fmtDate(a.suggested, lang))}</p>}
+                        {dueEdits[i] && !addedIdx[i] && <p className="note ok"><Icon name="check" />{t.dateConfirmed}</p>}
+                        {!a.due && (dates.length > 0 || a.suggested) && !addedIdx[i] && (
+                          <div className="pick"><span className="label">{a.suggested ? t.confirmDate : t.pickDate}</span>
+                            {[...new Set([a.suggested, ...dates].filter(Boolean))].map((d) => (
+                              <button type="button" key={d} aria-pressed={dueEdits[i] === d} className={`chip-btn ${dueEdits[i] === d ? 'on' : ''} ${d === a.suggested ? 'suggested' : ''}`}
+                                onClick={() => setDueEdits((x) => ({ ...x, [i]: x[i] === d ? undefined : d }))}>{fmtDate(d, lang)}{d === a.suggested ? ` · ${t.suggestedTag}` : ''}</button>
                             ))}
                           </div>
                         )}

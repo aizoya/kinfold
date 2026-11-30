@@ -7,7 +7,7 @@
 //                                 If the cloud can't be reached, code writes the update on the device.
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
-  READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
+  toSuggestions, READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
   mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter, tieDatesToTasks,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
@@ -128,7 +128,7 @@ async function readDirect(input, lang) {
   let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
   if (lang === 'es' && raw) raw = mergeTranslation(raw, parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA })));
   s.destroy();
-  const reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text), input.text);
+  const reading = toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text), input.text));
   reading.ms = Math.round(performance.now() - started);
   reading.dev = true;
   return reading;
@@ -166,6 +166,7 @@ export async function readDocument(input, lang, where = 'device') {
   let reading = normalizeReading(raw, source);
   if (input.text && !input.file) reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(reading, input.text), input.text), input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
+  reading = toSuggestions(reading); // no deadline is set until the caregiver confirms it
   reading.lang = 'en';
 
   // Spanish is a second step on the SAME side (device stays device, cloud stays cloud); dates stay as checked.

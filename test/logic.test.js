@@ -281,3 +281,21 @@ test('Grace round 4: a date belongs to its own clause, not the whole line', asyn
   const sep = 'Notice, Nov 27, 2026\nReturn the form by December 8.\nCall the clinic before December 19.';
   assert.deepEqual(chain(sep, [{ title: 'Return the form', due: '2026-12-08', type: 'form' }, { title: 'Call the clinic', due: '2026-12-19', type: 'call' }]), ['2026-12-08', '2026-12-19']);
 });
+
+test('Grace round 5: no deadline is set by code; dates become suggestions the caregiver confirms', async () => {
+  const { verifyDates, tieDatesToTasks, deadlinesFromLetter, toSuggestions } = await import('../src/logic.js');
+  const fs = await import('node:fs');
+  const chain = (L, acts) => toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates({ actions: acts }, L), L), L)).actions;
+  const en = 'Clinic, Nov 27, 2026\nCall the clinic to book your visit; please call by Dec 12; call your insurer whenever convenient.';
+  let r = chain(en, [{ title: 'Book clinic visit', due: '2026-12-12', type: 'appointment' }, { title: 'Call your insurer', due: '2026-12-12', type: 'call' }]);
+  assert.deepEqual(r.map((a) => a.due), [null, null]);
+  assert.deepEqual(r.map((a) => a.suggested ?? null), ['2026-12-12', null]);
+  const es = 'Consultorio, 27 de noviembre de 2026\nLlame al consultorio para su cita; llame antes del 12 de diciembre; llame al seguro cuando pueda.';
+  r = chain(es, [{ title: 'Llamar al seguro', due: '2026-12-12', type: 'call' }]);
+  assert.equal(r[0].due, null); assert.equal(r[0].suggested ?? null, null);
+  const neg = 'Statement, Nov 27, 2026\nYou do not need to pay the lab bill by Dec 15.';
+  r = chain(neg, [{ title: 'Pay the lab bill', due: '2026-12-15', type: 'payment' }]);
+  assert.equal(r[0].due, null); assert.equal(r[0].suggested ?? null, null);
+  const ai = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
+  assert.ok(ai.includes('reading = toSuggestions(reading)') && ai.includes('toSuggestions(deadlinesFromLetter('));
+});

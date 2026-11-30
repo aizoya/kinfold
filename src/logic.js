@@ -129,13 +129,18 @@ function dateContext(line, clause) {
   const cut = c.search(DEADLINE_WORD);
   const head = (cut >= 0 ? c.slice(0, cut) : c.split(/\d/)[0]);
   const named = stems(head).some((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
-  return (named ? clause : line).toLowerCase();
+  if (named) return c;
+  // Look BACK only: the words before this clause on the same line, never the tasks named after it.
+  const end = line.toLowerCase().indexOf(c);
+  return end >= 0 ? line.toLowerCase().slice(0, end + c.length) : c;
 }
+const NEGATED = /\b(not|no need|don['’]t|doesn['’]t|never|no tiene que|no necesita|no hace falta|no debe|no es necesario)\b/i;
 /**
  * Score a task against the text a date belongs to. If that text names the task only partly while a word
  * that names it ("lab") sits elsewhere in the letter, the date is about something else: score 0.
  */
 function contextScore(a, ctx, text) {
+  if (NEGATED.test(ctx)) return 0; // "You do not need to pay the lab bill by Dec 15" is not a deadline
   const s = taskLineScore(a, ctx);
   if (!s) return 0;
   const t = String(text || '').toLowerCase();
@@ -477,4 +482,15 @@ export function daysUntil(iso, today = new Date()) {
 export function sortTasks(tasks, today = new Date()) {
   const key = (t) => (t.done ? 2e9 : daysUntil(t.due, today) ?? 1e9);
   return [...tasks].sort((a, b) => key(a) - key(b));
+}
+
+/**
+ * Kinfold never sets a deadline by itself. After the checks above, a date that survived becomes a
+ * SUGGESTION: the task starts with no deadline, and the caregiver taps the suggested date (or another
+ * date from the letter) to confirm it. Word rules can be fooled; a person confirming cannot be skipped.
+ */
+export function toSuggestions(reading) {
+  if (!reading) return reading;
+  const actions = reading.actions.map((a) => (a.due ? { ...a, suggested: a.due, due: null, dateCheck: a.dateCheck === 'photo' ? 'photo' : 'suggested' } : a));
+  return { ...reading, actions };
 }

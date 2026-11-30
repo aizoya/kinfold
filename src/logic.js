@@ -151,10 +151,16 @@ export function deadlinesFromLetter(reading, text) {
   // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
   // a wrong one is not.
   const score = (a, d) => taskLineScore(a, d.line) + stems(a.title).filter((w) => d.prev.includes(w)).length;
+  // Rank blank tasks together with tasks that already have this deadline's date: a blank is filled only
+  // when it is the clear best match. If the task that already owns the date matches as well or better, nothing is copied
+  // (Grace round 3: "call to schedule your follow-up by Dec 12" must not date the insurance call).
   const assigned = new Map();
   for (const d of deadlines) {
-    const ranked = reading.actions.map((a, i) => ({ i, s: a.due || assigned.has(i) ? -1 : score(a, d) })).sort((x, y) => y.s - x.s);
-    if (ranked.length && ranked[0].s >= 1 && (ranked.length === 1 || ranked[0].s > ranked[1].s)) assigned.set(ranked[0].i, d.iso);
+    // competitors: blank tasks, plus tasks that already hold THIS date (they own the deadline)
+    const ranked = reading.actions.map((a, i) => ({ i, s: score(a, d), open: !a.due && !assigned.has(i), owns: (a.due || assigned.get(i)) === d.iso }))
+      .filter((x) => x.open || x.owns).sort((x, y) => y.s - x.s);
+    const top = ranked[0];
+    if (top && top.open && top.s >= 1 && (ranked.length === 1 || top.s > ranked[1].s)) assigned.set(top.i, d.iso);
   }
   let filled = 0;
   const actions = reading.actions.map((a, i) => {

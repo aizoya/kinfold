@@ -231,3 +231,18 @@ test('an AI date tied to another task is removed (Grace round 2: insurance call 
   assert.equal(updateDatesOk('Bring the form by 2026-12-20.', [{ due: '2026-12-12' }]), false);
   assert.equal(updateDatesOk('Visit on 12/12.', [{ due: '2026-12-12' }]), true);
 });
+
+test('a deadline already owned by a dated task is not copied to an undated one (Grace round 3)', async () => {
+  const { verifyDates, tieDatesToTasks, deadlinesFromLetter } = await import('../src/logic.js');
+  const run = (letter, dues) => deadlinesFromLetter(tieDatesToTasks(verifyDates({ actions: [
+    { title: 'Schedule follow-up visit', due: dues[0], type: 'appointment' },
+    { title: 'Call insurance to update coverage', due: dues[1], type: 'call' }] }, letter), letter), letter);
+  const letter = 'Valley Heart Clinic, Nov 27, 2026\nPlease call to schedule your follow-up visit by December 12.\nCall your insurance to update your coverage.';
+  let r = run(letter, ['2026-12-12', null]);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+  // both undated: the follow-up still gets the date, the call does not
+  r = run(letter, [null, null]);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+});

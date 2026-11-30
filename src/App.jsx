@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { STRINGS } from './i18n.js';
 import { SAMPLES } from './samples.js';
 import { configured } from './firebase.js';
-import { deviceStatus, prepareDevice, readDocument, writeFamilyUpdate, warmDevice } from './ai.js';
+import { deviceStatus, prepareDevice, readDocument, translateReading, writeFamilyUpdate, warmDevice } from './ai.js';
 import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
 import { cleanName } from './logic.js';
 import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle, localTasks, clearLocalTasks } from './store.js';
@@ -56,6 +56,13 @@ export default function App() {
   const [dueEdits, setDueEdits] = useState({});
   const [planMsg, setPlanMsg] = useState('');
   async function safe(fn) { setPlanMsg(''); try { await fn(); } catch { setPlanMsg(t.errSave); } }
+  // Switching EN/ES after a reading translates the result too (same side it was read on); the letter itself never changes.
+  useEffect(() => {
+    if (!reading || !reading.lang || reading.lang === lang || busy) return undefined;
+    let off = false;
+    translateReading(reading, lang).then((r) => { if (!off && r && r !== reading) setReading(r); }).catch(() => {});
+    return () => { off = true; };
+  }, [lang, reading, busy]);
   const consentRef = useRef(null);
   useEffect(() => { if (consent) consentRef.current?.focus(); }, [consent]);
   useEffect(() => {

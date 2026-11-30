@@ -168,7 +168,19 @@ export function finishUpdate(text, tasks, lang) {
  * chatty preamble, break the PARENT / HELPER_n placeholders or invent "[YOUR NAME]". Clean what can be
  * cleaned; if the text still fails, return null so the app writes a plain update from the task lines.
  */
-export function cleanUpdate(text) {
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MON_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** Every "Dec 12" / "12 de diciembre" style mention in an update must be a due date of a task. */
+export function updateDatesOk(text, tasks) {
+  const allowed = new Set((tasks || []).map((t) => cleanDate(t.due)).filter(Boolean).map((d) => `${Number(d.slice(5, 7))}-${Number(d.slice(8, 10))}`));
+  const t = String(text || '').toLowerCase();
+  const seen = [];
+  for (const m of t.matchAll(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?!\d)/g)) { const i = MON.indexOf(m[1]); if (i >= 0) seen.push(`${i + 1}-${Number(m[2])}`); }
+  for (const m of t.matchAll(/(\d{1,2})\s+(?:de\s+)?([a-z]{3})[a-z]*/g)) { const i = MON_ES.indexOf(m[2]); if (i >= 0) seen.push(`${i + 1}-${Number(m[1])}`); }
+  return seen.every((k) => allowed.has(k));
+}
+
+export function cleanUpdate(text, tasks) {
   let t = String(text || '').replace(/[*`#>]/g, '').trim();
   const lines = t.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   while (lines.length > 1 && (/:\s*$/.test(lines[0]) || /^(ok(ay)?|sure|here('s| is| are))\b/i.test(lines[0]))) lines.shift();
@@ -176,7 +188,8 @@ export function cleanUpdate(text) {
   t = t.replace(/^(ok(ay)?|sure)[,!.]?\s+here('s| is)[^:]*:\s*/i, '');
   // Exact placeholders (PARENT, HELPER_1) are fine here; names are restored after this check.
   const broken = /\[[^\]]*\]|\{|\}|HELPER_(?!\d)|\b(?!PARENT\b)[A-Z]*ARENT\b|\bRENT\b|\bparent\b/.test(t);
-  if (broken || t.length < 15 || t.length > 600) return null;
+  if (broken || /\bhelper\s*\d/i.test(t) || t.length < 15 || t.length > 600) return null;
+  if (tasks && !updateDatesOk(t, tasks)) return null;
   return t;
 }
 

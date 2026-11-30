@@ -27,13 +27,14 @@ Three models, three privacy rules (`src/ai.js`):
 | Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
 | Translate the reading to Spanish | Same model, same device (second on-device step) | The reading only |
 | Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
-| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud, Gemini Nano on the device when offline (fallback built, not yet tested offline) | Only the task lines the caregiver approved; helper names swapped for placeholders |
+| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud, offline, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
 
 Each result shows where it ran (`response.inferenceSource`) and how long it took. When the page opens, the app wakes the on-device model with a tiny request through Firebase AI Logic, so the caregiver's first read is a warm one.
 
 **Code, not AI, has the final say** (`src/logic.js`, unit-tested):
 - **Date check:** every date the model proposes must appear in the document's text, in English or Spanish formats. If it doesn't, the date is removed, flagged, and the caregiver picks the real date from the dates the code found in the letter. On the owner's 2019 Mac, Gemini Nano turned "call by December 12" into Feb 12, 2027, and the check caught it.
 - **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. The app blocks these before sharing; Firestore rules re-check on the server (`firestore.rules`): a fixed task shape, no unbroken 8+ digit runs, no email addresses.
+- **Family update check:** every update must mention only dates that are on a task, with no leftover placeholders or chatty preambles; otherwise code writes a plain update from the task lines. In our Nov 30 offline test (cloud blocked), Gemini Nano on the device invented chores and dates in 5 of 5 drafts, so offline the update is always written by code.
 - **Fixed task shape:** only `{title, due, type, owner, done, createdAt}` ever reaches Firestore. Documents and readings are never stored.
 
 Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic enforces it), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
@@ -51,7 +52,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 16 unit tests, no network
+npm test                     # 18 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.
@@ -63,7 +64,7 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
   - All key tasks were found.
   - The model invented a date on 2 of 5 documents. The code check removed both.
 - Hosted app, full Firebase path (Nov 29, owner's Mac): the patient-portal sample was read through Firebase AI Logic on the device (a cold read right after Chrome started, before the page-load warm-up existed: 79.3 s); the model again proposed a date not in the letter and the check removed it; the task synced to Firestore through a family link; the family update came back from cloud Gemini through App Check.
-- Cloud reading path (Nov 30): with the on-device model marked unavailable in desktop Chrome, the consent screen appeared and the cloud read through App Check took 1.8 s. Not yet tested on a phone.
+- Cloud reading path (Nov 30): with the on-device model marked unavailable in desktop Chrome, the consent screen appeared and the cloud read through App Check took 1.8 s. Then on an iPhone 13 Pro Max (no on-device model): consent screen, 2.8 s cloud read, date verified.
 - All sample documents are **fictional** (555 phone numbers, invented people and clinics). No real patient data is in this repo.
 - Kinfold explains paperwork. It does **not** give medical advice.
 

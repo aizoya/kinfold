@@ -158,7 +158,26 @@ export async function readDocument(input, lang, where = 'device') {
   if (input.text && !input.file) reading = verifyDates(reading, input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
   reading.ms = Math.round(performance.now() - started);
+  reading.lang = lang === 'es' && raw ? 'es' : 'en';
   return reading;
+}
+
+/**
+ * The caregiver switched language after a reading: translate the result on the SAME side it was read
+ * (private reads stay on the device; a cloud read the caregiver already allowed stays in the cloud).
+ * Dates, types and date checks come from the original reading; only the words change.
+ */
+export async function translateReading(reading, lang) {
+  if (!reading || reading.lang === lang) return reading;
+  if (lang === 'en' && reading.en) return reading.en;
+  if (lang !== 'es') return reading;
+  const m = getModels();
+  if (!m) return reading;
+  const cloud = reading.source === 'in_cloud';
+  const model = cloud ? m.cloudReader : m.privateReader;
+  const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions, actions: reading.actions.map((a) => ({ title: a.title, due: a.due, type: a.type })) };
+  const tr = await model.generateContent(translatePrompt(plain) + (cloud ? CLOUD_JSON_HINT : ''));
+  return { ...mergeTranslation(reading, parseModelJson(tr.response.text())), lang: 'es', en: reading };
 }
 
 /** Cloud writes the family update from approved task lines only. */
@@ -168,7 +187,10 @@ export async function writeFamilyUpdate(tasks, lang, parentName) {
   const { lines, names } = pseudonymize(tasks); // names stay on this device
   const res = await m.familyWriter.generateContent(familyUpdatePrompt(lines, lang));
   // Check the placeholders BEFORE restoring names, then restore; if the model's text fails, code writes it.
-  const cleaned = cleanUpdate(res.response.text());
+  // In our Nov 30 offline tests, Gemini Nano invented chores and dates in 5 of 5 drafts, so an on-device
+  // draft is never sent: code writes the offline update from the task lines. Cloud drafts are checked.
+  const source = res.response.inferenceSource || 'in_cloud';
+  const cleaned = source === 'on_device' ? null : cleanUpdate(res.response.text(), tasks);
   const body = cleaned ? restoreNames(cleaned, names, parentName, lang) : codeUpdate(tasks, parentName, lang);
-  return { text: finishUpdate(body, tasks, lang), source: res.response.inferenceSource || 'in_cloud', byCode: !cleaned };
+  return { text: finishUpdate(body, tasks, lang), source, byCode: !cleaned };
 }

@@ -149,3 +149,13 @@ test('family update: code rejects what Gemini Nano wrote offline on Nov 30 and k
   assert.equal(codeUpdate(tasks, 'Mom', 'en'), 'Update on Mom. Done: Get blood test. Still open: Schedule follow-up visit, by Sat, Dec 12, Ana has it.');
   assert.ok(codeUpdate(tasks, '', 'es').startsWith('Novedades sobre mamá. Hecho: Get blood test. Pendiente: Schedule follow-up visit, para el '));
 });
+
+test('family update: real offline Gemini Nano drafts with invented chores and dates are rejected', async () => {
+  const { cleanUpdate, updateDatesOk } = await import('../src/logic.js');
+  const tasks = [{ title: 'Schedule follow-up visit', due: '2026-12-12', done: false, owner: '' }];
+  assert.equal(cleanUpdate('Hey everyone, just a reminder about PARENT. Schedule follow-up visit (Sat, Dec 12). Someone needs to pick up groceries (Dec 10).', tasks), null);
+  assert.equal(cleanUpdate('FYI PARENT needs help: Schedule follow-up visit Dec 12. Helper 1 has grocery shopping, due Dec 11.', tasks), null);
+  assert.equal(cleanUpdate('PARENT still needs the follow-up visit booked for Sat, Dec 12.', tasks), 'PARENT still needs the follow-up visit booked for Sat, Dec 12.');
+  assert.equal(updateDatesOk('Cita el 12 de diciembre.', tasks), true);
+  assert.equal(updateDatesOk('Cita el 10 de diciembre.', tasks), false);
+});

@@ -100,11 +100,40 @@ export function verifyDates(reading, text) {
 const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
 const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
 const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
-
-/** How clearly a line of the letter is about this task: its words count double, a matching action verb adds one. */
+// Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
+// through the type verb (+1), never as identifying words.
+const GENERIC = new Set(['call', 'calli', 'phone', 'sched', 'book', 'make', 'need', 'pay', 'payin', 'send', 'retur', 'submi', 'pick', 'refil', 'compl', 'fill', 'check', 'updat', 'llama', 'llame', 'progr', 'pagar', 'pague', 'envia', 'envie', 'recog', 'hacer']);
+const idStems = (t) => stems(t).filter((w) => !GENERIC.has(w));
+/** Identifying words of the task (not its action verb) found in a line. */
+export function taskWordHits(a, line) {
+  const l = String(line || '').toLowerCase();
+  return idStems(a.title).filter((w) => l.includes(w)).length;
+}
+const MONTH_STEMS = /^(janu|febr|marc|apri|june|july|augu|sept|octo|nove|dece|ener|abri|mayo|juni|juli|agos|octu|novi|dici)/;
+/** Words that follow the action verb up to the deadline word: "call THE CLINIC by", "pay by" (none). */
+function verbObject(type, line) {
+  const re = VERBS[type];
+  if (!re) return [];
+  const m = re.exec(line);
+  if (!m) return [];
+  const rest = line.slice(m.index).replace(/^\S+\s*/, '');
+  const obj = rest.split(/\b(?:by|before|due|deadline|antes|para el|a m[aá]s tardar|vence|so|to schedule|within)\b/)[0];
+  return stems(obj).filter((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
+}
+/**
+ * How clearly a line of the letter is about this task: identifying words count double, a matching action
+ * verb adds one. A verb-only match ("Pay by December 20") counts only when the verb's object does not name
+ * something else: "Call the clinic by Dec 12" is not about "Call your insurer".
+ */
 export function taskLineScore(a, line) {
   const l = String(line || '').toLowerCase();
-  return stems(a.title).filter((w) => l.includes(w)).length * 2 + (VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0);
+  const hits = taskWordHits(a, l);
+  const verb = VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0;
+  if (!hits && verb) {
+    const own = idStems(a.title);
+    if (verbObject(a.type, l).some((w) => !own.includes(w))) return 0;
+  }
+  return hits * 2 + verb;
 }
 
 /**
@@ -150,7 +179,7 @@ export function deadlinesFromLetter(reading, text) {
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
   // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
   // a wrong one is not.
-  const score = (a, d) => taskLineScore(a, d.line) + stems(a.title).filter((w) => d.prev.includes(w)).length;
+  const score = (a, d) => taskLineScore(a, d.line) + idStems(a.title).filter((w) => d.prev.includes(w)).length;
   // Rank blank tasks together with tasks that already have this deadline's date: a blank is filled only
   // when it is the clear best match. If the task that already owns the date matches as well or better, nothing is copied
   // (Grace round 3: "call to schedule your follow-up by Dec 12" must not date the insurance call).
@@ -244,18 +273,24 @@ export function finishUpdate(text, tasks, lang) {
  */
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MON_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-/** Every "Dec 12" / "12 de diciembre" style mention in an update must be a due date of a task. */
+/**
+ * Every date mention in an update must be a due date of a task. "Dec 12" must match a task's month and day;
+ * when the draft also gives a year ("Dec 12, 2027", "2027-12-12", "12/12/2027"), the full date must match.
+ */
 export function updateDatesOk(text, tasks) {
-  const allowed = new Set((tasks || []).map((t) => cleanDate(t.due)).filter(Boolean).map((d) => `${Number(d.slice(5, 7))}-${Number(d.slice(8, 10))}`));
+  const isos = (tasks || []).map((t) => cleanDate(t.due)).filter(Boolean);
+  const md = (iso) => `${Number(iso.slice(5, 7))}-${Number(iso.slice(8, 10))}`;
+  const ok = (m, d, y) => isos.some((iso) => md(iso) === `${m}-${d}` && (!y || Number(iso.slice(0, 4)) === y));
+  const yr = (y) => (y ? (y.length === 2 ? 2000 + Number(y) : Number(y)) : null);
   const t = String(text || '').toLowerCase();
   const seen = [];
-  const EN_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?!\d)/g;
-  for (const m of t.matchAll(EN_RE)) seen.push(`${MON.indexOf(m[1].slice(0, 3)) + 1}-${Number(m[2])}`);
-  const ES_RE = /(?<!\d)(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b/g;
-  for (const m of t.matchAll(ES_RE)) seen.push(`${MON_ES.indexOf(m[2].slice(0, 3)) + 1}-${Number(m[1])}`);
-  for (const m of t.matchAll(/\b20\d\d-(\d\d)-(\d\d)\b/g)) seen.push(`${Number(m[1])}-${Number(m[2])}`);
-  for (const m of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/g)) seen.push(`${Number(m[1])}-${Number(m[2])}`);
-  return seen.every((k) => allowed.has(k));
+  const EN_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?!\d)(?:(?:st|nd|rd|th)?,?\s+(20\d\d))?/g;
+  for (const m of t.matchAll(EN_RE)) seen.push([MON.indexOf(m[1].slice(0, 3)) + 1, Number(m[2]), yr(m[3])]);
+  const ES_RE = /(?<!\d)(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b(?:,?\s+(?:de\s+)?(20\d\d))?/g;
+  for (const m of t.matchAll(ES_RE)) seen.push([MON_ES.indexOf(m[2].slice(0, 3)) + 1, Number(m[1]), yr(m[3])]);
+  for (const m of t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)) seen.push([Number(m[2]), Number(m[3]), Number(m[1])]);
+  for (const m of t.matchAll(/(?<![\d/-])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d/])/g)) seen.push([Number(m[1]), Number(m[2]), yr(m[3])]);
+  return seen.every(([m, d, y]) => ok(m, d, y));
 }
 
 export function cleanUpdate(text, tasks) {

@@ -246,3 +246,23 @@ test('a deadline already owned by a dated task is not copied to an undated one (
   assert.equal(r.actions[0].due, '2026-12-12');
   assert.equal(r.actions[1].due, null);
 });
+
+test('Grace round 3b: a call date needs words that name the task, and update years must match', async () => {
+  const { verifyDates, tieDatesToTasks, deadlinesFromLetter, updateDatesOk } = await import('../src/logic.js');
+  const letter = 'Valley Heart Clinic, Nov 27, 2026\nCall the clinic by December 12.\nAlso call your insurer to update your plan.';
+  const chain = (acts) => deadlinesFromLetter(tieDatesToTasks(verifyDates({ actions: acts }, letter), letter), letter);
+  // the model put the clinic deadline on the insurer task only
+  let r = chain([{ title: 'Call your insurer', due: '2026-12-12', type: 'call' }]);
+  assert.equal(r.actions[0].due, null);
+  r = chain([{ title: 'Call the clinic', due: '2026-12-12', type: 'call' }, { title: 'Call your insurer', due: '2026-12-12', type: 'call' }]);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+  r = chain([{ title: 'Call the clinic', due: null, type: 'call' }, { title: 'Call your insurer', due: null, type: 'call' }]);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, null);
+  const tasks = [{ due: '2026-12-12' }];
+  for (const bad of ['Visit on 2027-12-12.', 'Visit on 12/12/2027.', 'Visit on December 12, 2027.', 'Cita el 12 de diciembre de 2027.', 'Visit on 12/12/27.', 'Bring it by 12/20.'])
+    assert.equal(updateDatesOk(bad, tasks), false, bad);
+  for (const good of ['Visit on Dec 12.', 'Visit on 2026-12-12.', 'Visit on 12/12/2026.', 'Visit on December 12, 2026.', 'Cita el 12 de diciembre de 2026.', 'Visit 12/12.'])
+    assert.equal(updateDatesOk(good, tasks), true, good);
+});

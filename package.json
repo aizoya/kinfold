@@ -1,7 +1,7 @@
 {
   "name": "kinfold",
   "version": "0.1.0",
-  "description": "",
+  "description": "Kinfold: family caregivers read health paperwork privately with Gemini Nano via Firebase AI Logic hybrid inference.",
   "main": "index.js",
   "scripts": {
     "test": "node --test test/*.test.js",

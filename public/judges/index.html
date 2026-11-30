@@ -92,7 +92,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="muted">63 million Americans care for a family member, and about 6 in 10 also hold a job (AARP and NAC, Caregiving in the US 2025). Much of that care is paperwork, and that paperwork holds a family’s most private data.</p>
   <div class="grid">
     <div class="card"><h3>1. Read it privately</h3><p class="muted">The letter is read on the caregiver’s computer with Gemini Nano. It is not uploaded.</p></div>
-    <div class="card"><h3>2. Know what to do, and by when</h3><p class="muted">Plain words, tasks and questions for the care team, in English or Spanish. Code removes any date that isn’t in a pasted letter; dates read from photos are flagged to check.</p></div>
+    <div class="card"><h3>2. Know what to do, and by when</h3><p class="muted">Plain words, tasks and questions for the care team, in English or Spanish. Code removes any date that isn’t in a pasted letter; photos are read the same way (on the computer, or in the cloud only after you say yes), and their dates are flagged to check.</p></div>
     <div class="card"><h3>3. Share tasks, not letters</h3><p class="muted">Siblings get a private link to the plan, claim tasks and get a ready group text. Long ID numbers and emails are blocked.</p></div>
   </div>
   <div class="grid">
@@ -105,6 +105,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
   <h2>How to test Kinfold</h2>
+  <div class="note"><b>What to expect.</b> With Gemini Nano ready in desktop Chrome, a private read takes about 5–13 s on our 2019 laptop (faster with a GPU); the page wakes the model as it opens, which can take 1–3 minutes on an older laptop. Without it, the app asks first, then reads in the cloud in about 2–3 s. The family update comes from Gemini in the cloud in about 2–5 s, or from the app after 20 s if the cloud doesn’t answer.</div>
   <p class="muted">Free, no account. All sample letters are fictional, and their dates are in December 2026 (after those dates the tasks show as overdue). No Gemini Nano on your machine? Step 2’s cloud option works in any browser.</p>
   <ol class="steps">
     <li>Open <a href="/" target="_blank" rel="noopener">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
@@ -156,7 +157,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="muted">Background for investors, not part of the judged entry. Figures are estimates and subject to change. Kinfold has no paying customers yet.</p>
   <div class="grid">
     <div class="card"><p class="eyebrow">Market</p><h3>63M US family caregivers</h3><p class="muted">Start with bilingual Bay Area families; ~38M estimated manage paperwork online (our assumption: 60%, to confirm with survey data).</p></div>
-    <div class="card"><p class="eyebrow">Price (planned)</p><h3>Free · Family Plus $6/month</h3><p class="muted">Employer benefit priced with the first partner. Carly, a caregiver app, lists about $35/month.</p></div>
+    <div class="card"><p class="eyebrow">Price (planned)</p><h3>Free · Family Plus $6/month</h3><p class="muted">Employer benefit priced with the first partner. Carly, a caregiver app, lists plans from about $35/month (<a href="https://www.usecarly.com/blog/best-ai-assistant-for-caregivers/" target="_blank" rel="noopener">source</a>).</p></div>
     <div class="card"><p class="eyebrow">Cost to serve</p><h3>No AI cost per private read</h3><p class="muted">About $0.001 per cloud call at Gemini 3.1 Flash-Lite list prices (estimate).</p></div>
     <div class="card gold"><p class="eyebrow">The ask</p><h3>$150,000 (estimated)</h3><p class="muted">24 months to 1,500 paying families (end of 2028) and the iPhone and Android apps: Product 40%, Growth 35%, Operations 25%.</p></div>
   </div>

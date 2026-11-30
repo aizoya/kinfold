@@ -4,7 +4,7 @@
 
 Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, real tasks with verified dates, and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
 
-- Live demo: https://kinfold-rose.vercel.app (desktop Chrome for private on-device reading; any browser for the cloud path)
+- Live demo: https://kinfold.aizoya.com (desktop Chrome for private on-device reading; any browser for the cloud path)
 - Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish
 - License: Apache-2.0
 

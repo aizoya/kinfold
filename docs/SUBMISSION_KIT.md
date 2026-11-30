@@ -7,7 +7,7 @@ Status: **draft, not submitted.**
 
 | What | Link | Status |
 |---|---|---|
-| Live app | https://kinfold-rose.vercel.app | Works. Still behind Vercel login (needs Franklyn's OK to make public) |
+| Live app | https://kinfold.aizoya.com | Works. Still behind Vercel login (needs Franklyn's OK to make public) |
 | Repo | https://github.com/aizoya/kinfold | Apache-2.0. Check it is public before submitting |
 | Devpost | https://firebasehybridaihackathon.devpost.com/ | Franklyn: click "Join hackathon", then "Start a submission" |
 | Video | YouTube, Public, 3:00 max | Voiced and captioned (real screens from the live app) |
@@ -62,7 +62,7 @@ iPhone and Android apps (Expo) on the same Firebase AI Logic SDK: Apple Foundati
 **Platform:** Web (desktop Chrome for on-device; any browser for the cloud path)
 
 **Testing instructions for judges**
-Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloaded Gemini Nano yet, tap "Get private reading ready" (a one-time download of a few GB; see Chrome's built-in AI hardware requirements), or use the cloud option, which asks first. Once the model is on the computer, the app wakes it on page load; give it about a minute on an older laptop, then pick a fictional sample and tap "Read it privately" (5–13 s per read on our 2019 Intel Mac once warm). Then add a task, create a family link, open it in a second window and tick the task off. On a device with no on-device model, the app offers cloud reading after a consent screen (built; not yet tested end to end on a phone). All samples are fictional.
+Open https://kinfold.aizoya.com in desktop Chrome. If Chrome hasn't downloaded Gemini Nano yet, tap "Get private reading ready" (a one-time download of a few GB; see Chrome's built-in AI hardware requirements), or use the cloud option, which asks first. Once the model is on the computer, the app wakes it on page load; give it about a minute on an older laptop, then pick a fictional sample and tap "Read it privately" (5–13 s per read on our 2019 Intel Mac once warm). Then add a task, create a family link, open it in a second window and tick the task off. On a device with no on-device model, the app offers cloud reading after a consent screen (built; not yet tested end to end on a phone). All samples are fictional.
 
 **Built during the submission period:** all code was written Nov 29–30, 2026, after submissions opened on Nov 11. Earlier work was research only (competitor repos, rules, a Prompt API speed test on the same Mac). No pre-existing code was reused.
 
@@ -80,7 +80,7 @@ Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloa
 | 1:50–2:10 | "Add to family plan" → Family plan → Create private family link | "I share tasks, not documents. Long ID numbers and emails can't be shared, and Firestore rules enforce it." |
 | 2:10–2:35 | "Write the family update" → cloud result appears | "Then Gemini in the cloud writes our group text, from the task lines only. Helper names are swapped out before anything leaves." |
 | 2:35–2:52 | Card: hybrid by design | "Devices without a private model get a consent screen before one letter goes to Gemini in the cloud. That path is built; we haven't tested it on a phone yet." |
-| 2:52–3:00 | AIZOYA lockup + kinfold-rose.vercel.app | "Kinfold. Built by AIZOYA." |
+| 2:52–3:00 | AIZOYA lockup + kinfold.aizoya.com | "Kinfold. Built by AIZOYA." |
 
 Record before taping: open the app once so the model is warm (keeps the read near 9 s instead of a minute or more).
 

@@ -145,7 +145,14 @@ export async function readDocument(input, lang, where = 'device') {
   const prompt = readPrompt() + hint;
   const parts = input.file ? [prompt, await filePart(input.file)] : [`${prompt}\n\nDOCUMENT:\n${input.text}`];
   const started = performance.now();
-  const res = await model.generateContent(parts);
+  let res;
+  try {
+    res = await model.generateContent(parts);
+  } catch (e) {
+    if (where !== 'cloud') throw e; // a private read never retries or falls back
+    await new Promise((r) => { setTimeout(r, 800); }); // cloud "high demand" errors are usually brief
+    res = await model.generateContent(parts);
+  }
   const source = res.response.inferenceSource || (where === 'cloud' ? 'in_cloud' : 'on_device');
   let raw = parseModelJson(res.response.text());
 
@@ -199,8 +206,10 @@ export async function writeFamilyUpdate(tasks, lang, parentName) {
       const res = await Promise.race([m.familyWriter.generateContent(familyUpdatePrompt(lines, lang)), timeout]);
       reached = true;
       cleaned = cleanUpdate(res.response.text(), tasks);
-    } catch {
-      break; // offline, App Check or quota trouble, or no answer in time
+    } catch (e) {
+      // Google sometimes answers 500 "high demand"; try once more after a short pause. A timeout ends it.
+      if (String(e?.message) === 'timeout' || Date.now() > deadline - 2000) break;
+      await new Promise((r) => { setTimeout(r, 800); });
     }
   }
   const source = reached ? 'in_cloud' : 'code';

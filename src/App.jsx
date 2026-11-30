@@ -48,6 +48,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem('kinfold.parent', parent); }, [parent]);
   const [warm, setWarm] = useState('idle');
   const [finishing, setFinishing] = useState(false); // a timed-out private read still running on this computer
+  const finishId = useRef(0);
   // Wake the on-device model before the first read: on page load, and again right after "Get private reading ready".
   const startWarm = () => {
     setWarm('waking');
@@ -101,8 +102,11 @@ export default function App() {
     } catch (e) {
       const msg = String(e?.message || e);
       if (e?.pending) {
+        // Only the newest timed-out read may turn Read back on: an older one finishing (or its
+        // safety timer) must not re-enable the button while a newer read is still running.
+        const id = ++finishId.current;
         setFinishing(true);
-        const done = () => setFinishing(false);
+        const done = () => { if (finishId.current === id) setFinishing(false); };
         e.pending.then(done, done);
         setTimeout(done, 300000); // never lock Read for good
       }

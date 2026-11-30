@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinfold for judges · #BuildHybridAI · AIZOYA</title>
+<meta name="description" content="Kinfold reads family health paperwork on your own computer with Gemini Nano through Firebase AI Logic, and shares only tasks with the family.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#071C45; --navy2:#0C2556; --gold:#D7B06A; --ink:#071C45; --soft:#3B4A66; --line:#D9E1EE; --bg:#F5F7FB; --white:#FFFFFF; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+a { color: var(--navy); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.top { background: var(--white); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+header.top .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; height:68px; }
+.lockup { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.lockup img.c { width:36px; height:36px; } .lockup img.w { height:18px; width:auto; }
+nav.tabs { display:flex; gap:6px; flex-wrap:wrap; }
+nav.tabs button { font: 600 15px Inter, sans-serif; border:1px solid var(--line); background: var(--white); color: var(--navy); padding: 10px 16px; border-radius: 999px; cursor: pointer; min-height: 44px; }
+nav.tabs button[aria-selected="true"] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.hero { background: var(--navy); color: var(--white); padding: 56px 0 48px; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--gold); text-transform: uppercase; margin: 0 0 12px; }
+.hero h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.04; margin: 0 0 16px; letter-spacing: -.02em; }
+.hero p.lead { font-size: 20px; color: #C9D6EE; max-width: 760px; margin: 0 0 28px; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:16px; padding: 14px 22px; border-radius: 12px; text-decoration:none; min-height:48px; }
+.btn.gold { background: var(--gold); color: var(--navy); }
+.btn.ghost { border: 1.5px solid #3B5A93; color: var(--white); }
+.btn.navy { background: var(--navy); color: var(--white); }
+section.panel { display:none; padding: 40px 0 64px; } section.panel.on { display:block; }
+h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.01em; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--soft); }
+.grid { display:grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 20px 0 32px; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.card.gold { border: 2px solid var(--gold); }
+.video { background: var(--navy); border-radius: 16px; overflow: hidden; margin: 0 0 32px; }
+.video video { display:block; width:100%; height:auto; }
+figure { margin:0; } figure img { width:100%; height:auto; border-radius: 12px; border:1px solid var(--line); display:block; }
+figcaption { font-size: 14px; color: var(--soft); margin-top: 8px; }
+table { width:100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; border:1px solid var(--line); margin: 16px 0 32px; font-size: 15px; }
+th, td { text-align:left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--navy); color: var(--white); font-weight: 700; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: #E9EEF7; padding: 2px 6px; border-radius: 6px; }
+.tablewrap { overflow-x:auto; }
+ol.steps { padding-left: 22px; } ol.steps li { margin-bottom: 10px; }
+.note { background: var(--white); border-left: 4px solid var(--gold); padding: 14px 18px; border-radius: 8px; margin: 16px 0 28px; }
+.pill { display:inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #E9EEF7; color: var(--navy); margin: 0 6px 6px 0; }
+footer.bottom { background: var(--white); border-top: 1px solid var(--line); padding: 24px 0; font-size: 14px; color: var(--soft); }
+footer.bottom .wrap { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+form.interest { display:grid; gap: 12px; max-width: 520px; }
+label { font-weight: 600; font-size: 15px; display:grid; gap:6px; }
+input, textarea { font: 16px Inter, sans-serif; padding: 12px 14px; border:1px solid var(--line); border-radius: 10px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 640px) { header.top .wrap { height:auto; padding-top:10px; padding-bottom:10px; flex-direction:column; align-items:flex-start; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="lockup" href="/" aria-label="Kinfold app"><img class="c" src="/aizoya-circle.png" alt="AIZOYA logo"><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-overview" aria-controls="overview" aria-selected="true">Overview</button>
+    <button role="tab" id="t-judges" aria-controls="judges" aria-selected="false">How to test</button>
+    <button role="tab" id="t-tech" aria-controls="tech" aria-selected="false">How it’s built</button>
+    <button role="tab" id="t-investors" aria-controls="investors" aria-selected="false">Investor pitch</button>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">#BuildHybridAI 2026 · Firebase AI Logic · Web</p>
+  <h1>Kinfold: Mom’s health paperwork, understood privately.</h1>
+  <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks every date, and only the tasks you approve are shared with your family.</p>
+  <div class="btns">
+    <a class="btn gold" href="/">Open the live app</a>
+    <a class="btn ghost" href="#video" data-go="overview">Watch the 2:38 demo</a>
+    <a class="btn ghost" href="https://github.com/aizoya/kinfold">Source code (Apache-2.0)</a>
+  </div>
+</div></div>
+
+<main class="wrap">
+<section class="panel on" id="overview" role="tabpanel" aria-labelledby="t-overview">
+  <div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" src="kinfold-demo.mp4" aria-label="Kinfold demo video, 2 minutes 38 seconds, captioned"></video></div>
+  <h2>Who it’s for</h2>
+  <p class="muted">63 million Americans care for a family member, and about 6 in 10 also hold a job (AARP and NAC, Caregiving in the US 2025). Much of that care is paperwork, and that paperwork holds a family’s most private data.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Read it privately</h3><p class="muted">The letter is read on the caregiver’s computer with Gemini Nano. It is not uploaded.</p></div>
+    <div class="card"><h3>2. Know what to do, and by when</h3><p class="muted">Plain words, tasks and questions for the care team, in English or Spanish. Code removes any date that isn’t in the letter.</p></div>
+    <div class="card"><h3>3. Share tasks, not letters</h3><p class="muted">Siblings get a private link to the plan, claim tasks and get a ready group text. Long ID numbers and emails are blocked.</p></div>
+  </div>
+  <div class="grid">
+    <figure><img src="read.jpg" alt="A patient-portal message read on the computer in 9 seconds"><figcaption>Read on this computer in 9.0 s (live app, 2019 Intel Mac, Nov 29).</figcaption></figure>
+    <figure><img src="date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
+    <figure><img src="plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
+  </div>
+</section>
+
+<section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
+  <h2>How to test Kinfold</h2>
+  <p class="muted">Free, no account. All sample letters are fictional.</p>
+  <ol class="steps">
+    <li>Open <a href="/">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
+    <li>If Chrome hasn’t downloaded Gemini Nano yet, tap <b>Get private reading ready</b> (a one-time download of a few GB; Chrome’s built-in AI has hardware requirements). You can also use the cloud option, which asks first.</li>
+    <li>Pick a sample (for example <b>Patient portal message</b>) and tap <b>Read it privately</b>. The result chip shows where it ran and how long it took.</li>
+    <li>Pick a date from the letter if the app removed one, then <b>Add to family plan</b>.</li>
+    <li>In <b>Family plan</b>, tap <b>Create private family link</b> and open it in a second window. Claim or tick a task; both windows update.</li>
+    <li>Tap <b>Write the family update</b>. The chip says whether Gemini in the cloud or the on-device model wrote it.</li>
+    <li>Switch to <b>ES</b> and try <b>Letter in Spanish</b>.</li>
+  </ol>
+  <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; give it about a minute on an older laptop. After that, reads took 5–13 s in our tests. Faster machines with a supported GPU should be quicker.</div>
+  <h2>What we tested, and what we didn’t</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Check (Nov 29, 2026)</th><th>Result</th></tr>
+    <tr><td>Private read through Firebase AI Logic (ONLY_ON_DEVICE)</td><td>Worked; first read after warm-up 9.0 s, Spanish 12.8 s</td></tr>
+    <tr><td>Invented dates caught by code</td><td>2 of 5 sample letters in testing, and again live</td></tr>
+    <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
+    <tr><td>Family update through App Check (PREFER_IN_CLOUD)</td><td>Worked; an early version invented a task, fixed and re-tested</td></tr>
+    <tr><td>Unit tests</td><td>16 of 16 pass</td></tr>
+    <tr><td>Cloud reading on a phone with no on-device model</td><td>Built; not yet tested end to end</td></tr>
+  </table></div>
+</section>
+
+<section class="panel" id="tech" role="tabpanel" aria-labelledby="t-tech">
+  <h2>How it uses Firebase AI Logic hybrid inference</h2>
+  <p class="muted">Three models, three privacy rules, all from <code>firebase/ai</code> (<a href="https://github.com/aizoya/kinfold/blob/main/src/ai.js">src/ai.js</a>).</p>
+  <div class="tablewrap"><table>
+    <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
+    <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
+    <tr><td>Read on a device with no local model</td><td><code>ONLY_IN_CLOUD</code> (Gemini 3.1 Flash-Lite)</td><td>One letter, only after an explicit consent screen</td></tr>
+    <tr><td>Write the family update</td><td><code>PREFER_IN_CLOUD</code>, on-device when offline</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
+  </table></div>
+  <div class="grid">
+    <div class="card"><h3>Code checks the AI</h3><p class="muted">Every date is verified against the letter text (English and Spanish formats, year-aware). The closing question in the family update is written by code, so it only asks about open, unclaimed tasks.</p></div>
+    <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
+    <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
+  </div>
+  <figure style="max-width:880px"><img src="privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
+  <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
+</section>
+
+<section class="panel" id="investors" role="tabpanel" aria-labelledby="t-investors">
+  <h2>Investor pitch: highlights</h2>
+  <p class="muted">Figures below are estimates and subject to change. Kinfold has no paying customers yet.</p>
+  <div class="grid">
+    <div class="card"><p class="eyebrow">Market</p><h3>63M US family caregivers</h3><p class="muted">Start with bilingual Bay Area families; ~38M estimated manage paperwork online (our assumption: 6 in 10).</p></div>
+    <div class="card"><p class="eyebrow">Price (planned)</p><h3>Free · Family Plus $6/month</h3><p class="muted">Employer benefit priced with the first partner. Carly, a caregiver app, lists about $35/month.</p></div>
+    <div class="card"><p class="eyebrow">Cost to serve</p><h3>$0 per private read</h3><p class="muted">About $0.001 per cloud call at Gemini 3.1 Flash-Lite list prices (estimate).</p></div>
+    <div class="card gold"><p class="eyebrow">The ask</p><h3>$150,000 (estimated)</h3><p class="muted">18 months to 1,500 paying families and the iPhone and Android apps: Product 40%, Growth 35%, Operations 25%.</p></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Illustrative base case, not a forecast</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>2031</th></tr>
+    <tr><td>Paying families (year end)</td><td>200</td><td>1,500</td><td>6,000</td><td>15,000</td><td>30,000</td></tr>
+    <tr><td>Revenue (families × $6 × 12)</td><td>$14,400</td><td>$108,000</td><td>$432,000</td><td>$1,080,000</td><td>$2,160,000</td></tr>
+  </table></div>
+  <h3>Team</h3>
+  <p class="muted">Franklyn Rosario, MBA-ITM, Founder &amp; CEO of AIZOYA · George Parrish, Advisor · AI builders under founder approval.</p>
+  <h3 style="margin-top:24px">Request the full deck</h3>
+  <p class="muted">The full investor deck is shared on request.</p>
+  <a class="btn navy" href="mailto:hello@aizoya.com?subject=Kinfold%20investor%20deck%20request">Email hello@aizoya.com</a>
+</section>
+</main>
+
+<footer class="bottom"><div class="wrap">
+  <span class="lockup"><img class="c" src="/aizoya-circle.png" alt="AIZOYA logo"><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></span>
+  <span>Kinfold explains paperwork; it does not give medical advice. Samples are fictional. © 2026 AIZOYA</span>
+</div></footer>
+
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('[role=tab]'));
+  function show(id) {
+    tabs.forEach((t) => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', on);
+    });
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => { show(t.getAttribute('aria-controls')); history.replaceState(null, '', '#' + t.getAttribute('aria-controls')); }));
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => show(a.dataset.go)));
+  const h = location.hash.slice(1);
+  if (['overview', 'judges', 'tech', 'investors'].includes(h)) show(h);
+})();
+</script>
+</body>
+</html>

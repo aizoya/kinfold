@@ -187,17 +187,23 @@ export async function writeFamilyUpdate(tasks, lang, parentName) {
   const m = getModels();
   if (!m) throw new Error('not-configured');
   const { lines, names } = pseudonymize(tasks); // names stay on this device
-  let raw = null;
-  try {
-    const timeout = new Promise((_, reject) => { setTimeout(() => reject(new Error('timeout')), 20000); });
-    const res = await Promise.race([m.familyWriter.generateContent(familyUpdatePrompt(lines, lang)), timeout]);
-    raw = res.response.text();
-  } catch {
-    raw = null; // offline, App Check or quota trouble, or no answer in 20 s: code writes it below
+  // Up to two cloud drafts inside one 20 s limit. Each is checked BEFORE names are restored (placeholders,
+  // dates that must be on a task); if neither passes, or the cloud can't be reached, code writes it.
+  const deadline = Date.now() + 20000;
+  let reached = false;
+  let cleaned = null;
+  for (let attempt = 0; attempt < 2 && !cleaned && Date.now() < deadline; attempt += 1) {
+    try {
+      const left = deadline - Date.now();
+      const timeout = new Promise((_, reject) => { setTimeout(() => reject(new Error('timeout')), left); });
+      const res = await Promise.race([m.familyWriter.generateContent(familyUpdatePrompt(lines, lang)), timeout]);
+      reached = true;
+      cleaned = cleanUpdate(res.response.text(), tasks);
+    } catch {
+      break; // offline, App Check or quota trouble, or no answer in time
+    }
   }
-  const source = raw == null ? 'code' : 'in_cloud';
-  // Check the placeholders BEFORE restoring names, then restore; if the text fails, code writes it.
-  const cleaned = raw == null ? null : cleanUpdate(raw, tasks);
+  const source = reached ? 'in_cloud' : 'code';
   const body = cleaned ? restoreNames(cleaned, names, parentName, lang) : codeUpdate(tasks, parentName, lang);
   return { text: finishUpdate(body, tasks, lang), source, byCode: !cleaned };
 }

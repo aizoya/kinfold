@@ -191,5 +191,6 @@ test('the family writer is cloud-only with a code fallback (no on-device draft i
   const src = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
   const writer = src.slice(src.indexOf('familyWriter: getGenerativeModel'), src.indexOf('}),', src.indexOf('familyWriter: getGenerativeModel')));
   assert.ok(writer.includes('InferenceMode.ONLY_IN_CLOUD'));
-  assert.ok(src.includes("setTimeout(() => reject(new Error('timeout')), 20000)"));
+  assert.ok(src.includes('Date.now() + 20000'));
+  assert.ok(src.includes('attempt < 2'));
 });

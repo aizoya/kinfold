@@ -167,7 +167,7 @@ export function familyUpdatePrompt(lines, lang) {
   const open = lines.filter((l) => !l.done).map(fmt);
   return (
     `Write a group-chat text in ${out} from one family member to siblings about caring for PARENT, under 60 words, 2 to 4 short sentences. ` +
-    'Write the placeholders PARENT and HELPER_n exactly as given. ' +
+    'Write the placeholders PARENT, HELPER_1, HELPER_2 (and so on) exactly as they appear in the lists; never write HELPER_n or any placeholder that is not in the lists. ' +
     'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no greeting filler, no thanks. ' +
     'STRICT: mention only the tasks in the two lists below, with their exact dates. Never invent chores, errands, events or progress. ' +
     (done.length ? 'Say briefly what is done; if who is null, do not say who did it (never "I"). ' : 'Nothing is done yet, so do not say anything was done or finished. ') +

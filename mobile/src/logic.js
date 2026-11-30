@@ -1,0 +1,288 @@
+// Copied from the web app (../src/logic.js). Keep the two in sync; the web unit tests cover these rules.
+// Kinfold core rules. Pure functions: no network, no AI. Every rule here is unit-tested.
+
+export const ACTION_TYPES = ['appointment', 'refill', 'payment', 'call', 'form', 'other'];
+export const DOC_KINDS = ['portal_message', 'appointment', 'prescription', 'bill', 'insurance', 'test_result', 'other'];
+
+/** JSON schema the on-device model must follow (Prompt API responseConstraint). */
+export const READ_SCHEMA = {
+  type: 'object',
+  properties: {
+    kind: { type: 'string', enum: DOC_KINDS },
+    summary: { type: 'string' },
+    actions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          due: { type: ['string', 'null'] },
+          type: { type: 'string', enum: ACTION_TYPES },
+        },
+        required: ['title', 'due', 'type'],
+        additionalProperties: false,
+      },
+    },
+    questions: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['kind', 'summary', 'actions', 'questions'],
+  additionalProperties: false,
+};
+
+// Reading always happens in English (the on-device model is most accurate there);
+// Spanish is a second on-device step (translatePrompt) that keeps dates and numbers untouched.
+export function readPrompt() {
+  return (
+    'You read health paperwork for a family caregiver. Use only facts written in the document. ' +
+    'summary: 2 or 3 short plain sentences: what this is, and the main thing it asks the family to do. ' +
+    'Do not interpret test results beyond the words in the document. ' +
+    'actions: every task the family must do: appointments to attend or book, things to pick up, pay, call about, bring or send. ' +
+    'Start each with a verb and keep it under 10 words. ' +
+    'due: the date the document gives for that task as YYYY-MM-DD, else null. ' +
+    'questions: 2 or 3 short questions to ask the care team. ' +
+    'Never diagnose, never reassure, never suggest changing a medicine, never invent dates, names or amounts.'
+  );
+}
+
+export function translatePrompt(json) {
+  return (
+    'Traduce al español sencillo los textos de este JSON (summary, actions[].title, questions). ' +
+    'No cambies kind, due, type, fechas, números ni nombres. Devuelve el mismo JSON.\n' + JSON.stringify(json)
+  );
+}
+
+const MONTHS = {
+  en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
+  short: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sept?', 'oct', 'nov', 'dec'],
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+};
+
+/**
+ * Deterministic check: does this ISO date actually appear in the document?
+ * Accepts "December 12", "Dec 12", "12 de diciembre", "12/12/2026", "12/12", "2026-12-12".
+ * The model proposes dates; code decides whether to trust them.
+ */
+export function dateAppearsIn(text, iso) {
+  const d = cleanDate(iso);
+  if (!d || typeof text !== 'string') return false;
+  const [y, m, day] = d.split('-').map(Number);
+  const t = text.toLowerCase();
+  const years = [...t.matchAll(/\b(20\d\d)\b/g)].map((x) => Number(x[1]));
+  // A date written without a year counts only for a year the document mentions (or any year if none).
+  const yearOk = (written) => (written ? Number(written) === y : years.length === 0 || years.includes(y));
+  const yr = '(?:,?\\s+(20\\d\\d))?';
+  const pats = [
+    `\\b${MONTHS.en[m - 1]}\\s+${day}(?!\\d)${yr}`,
+    `\\b${MONTHS.short[m - 1]}\\.?\\s+${day}(?!\\d)${yr}`,
+    `(?<!\\d)${day}\\s+de\\s+${MONTHS.es[m - 1]}(?:\\s+de\\s+(20\\d\\d))?`,
+    `(?<!\\d)0?${m}/0?${day}(?:/(\\d{4}|\\d{2}))?(?!\\d)`,
+  ];
+  if (t.includes(d)) return true;
+  return pats.some((p) => [...t.matchAll(new RegExp(p, 'g'))].some((mm) => {
+    const w = mm[1] && mm[1].length === 2 ? `20${mm[1]}` : mm[1];
+    return yearOk(w);
+  }));
+}
+
+/** Apply the date check to a reading: unverified dates are removed and flagged, never shown as fact. */
+export function verifyDates(reading, text) {
+  if (!reading || typeof text !== 'string') return reading;
+  let removed = 0;
+  const actions = reading.actions.map((a) => {
+    if (a.due && !dateAppearsIn(text, a.due)) {
+      removed += 1;
+      return { ...a, due: null, dateCheck: 'removed' };
+    }
+    return a.due ? { ...a, dateCheck: 'verified' } : a;
+  });
+  return { ...reading, actions, datesRemoved: removed };
+}
+
+/** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
+export function findDates(text) {
+  if (typeof text !== 'string') return [];
+  const t = text.toLowerCase();
+  const out = new Set();
+  const yearHint = (t.match(/\b(20\d\d)\b/) || [])[1];
+  const add = (y, m, d) => {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    if (cleanDate(iso)) out.add(iso);
+  };
+  for (const [i, name] of MONTHS.en.entries()) {
+    const re = new RegExp(`\\b(?:${name}|${name.slice(0, 3)}\\.?)\\s+(\\d{1,2})(?:,?\\s+(20\\d\\d))?`, 'g');
+    for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
+  }
+  for (const [i, name] of MONTHS.es.entries()) {
+    const re = new RegExp(`(\\d{1,2})\\s+de\\s+${name}(?:\\s+de\\s+(20\\d\\d))?`, 'g');
+    for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
+  }
+  for (const mm of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/g)) add(mm[3], Number(mm[1]), Number(mm[2]));
+  return [...out].sort();
+}
+
+// Names never go to the cloud: the parent is "PARENT" and helpers are "HELPER_1", "HELPER_2"...
+// The app swaps the real names back in on the device (see restoreNames).
+export function familyUpdatePrompt(lines, lang) {
+  const es = lang === 'es';
+  const out = es ? 'Spanish' : 'English';
+  const fmt = (l) => ({
+    task: l.task,
+    due: l.due
+      ? new Date(l.due + 'T12:00:00').toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+      : null,
+    who: l.who,
+  });
+  const done = lines.filter((l) => l.done).map(fmt);
+  const open = lines.filter((l) => !l.done).map(fmt);
+  return (
+    `Write a group-chat text in ${out} from one family member to siblings about caring for PARENT, under 60 words, 2 to 4 short sentences. ` +
+    'Write the placeholders PARENT and HELPER_n exactly as given. ' +
+    'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no greeting filler, no thanks. ' +
+    'STRICT: mention only the tasks in the two lists below, with their exact dates. Never invent chores, errands, events or progress. ' +
+    (done.length ? 'Say briefly what is done; if who is null, do not say who did it (never "I"). ' : 'Nothing is done yet, so do not say anything was done or finished. ') +
+    'Then say what is still open, with its date and who has it. ' +
+    'Never add medical details, feelings or guesses. ' +
+    'Do not ask any question and do not ask for volunteers; the app adds that line itself. ' +
+    `DONE: ${JSON.stringify(done)} OPEN: ${JSON.stringify(open)}`
+  );
+}
+
+/**
+ * The closing question is written by code, not the model: it asks only about an OPEN task nobody has
+ * claimed, so the update can never ask for help with something already done.
+ */
+export function volunteerAsk(tasks, lang) {
+  const t = tasks.find((x) => !x.done && !x.owner);
+  if (!t) return '';
+  return lang === 'es' ? `¿Quién puede encargarse de: ${t.title}?` : `Who can take "${t.title}"?`;
+}
+
+/** Strip any question the model added anyway, then append the code-written one. */
+export function finishUpdate(text, tasks, lang) {
+  const kept = String(text || '').trim().split(/(?<=[.!?])\s+/).filter((s) => !s.trim().endsWith('?') && !s.trim().startsWith('¿')).join(' ');
+  const ask = volunteerAsk(tasks, lang);
+  return ask ? `${kept} ${ask}`.trim() : kept;
+}
+
+/** Replace helper names with placeholders before the cloud call. */
+export function pseudonymize(tasks) {
+  const names = [];
+  const lines = tasks.map((t) => {
+    let who = null;
+    if (t.owner) {
+      let i = names.indexOf(t.owner);
+      if (i === -1) { names.push(t.owner); i = names.length - 1; }
+      who = `HELPER_${i + 1}`;
+    }
+    return { task: t.title, due: t.due, done: !!t.done, who };
+  });
+  return { lines, names };
+}
+
+/** Put the real names back, on the device, after the cloud answers. */
+export function restoreNames(text, names, parentName, lang) {
+  let out = String(text || '');
+  names.forEach((n, i) => { out = out.split(`HELPER_${i + 1}`).join(n); });
+  return out.split('PARENT').join(parentName || (lang === 'es' ? 'mamá' : 'Mom'));
+}
+
+/** Pull the first JSON object out of model output (models sometimes wrap it in ``` fences). */
+export function parseModelJson(text) {
+  if (typeof text !== 'string') return null;
+  const a = text.indexOf('{');
+  const b = text.lastIndexOf('}');
+  if (a === -1 || b <= a) return null;
+  try {
+    return JSON.parse(text.slice(a, b + 1));
+  } catch {
+    return null;
+  }
+}
+
+/** Keep a date only if the model gave a real ISO date. Never guess one. */
+export function cleanDate(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const d = new Date(`${v}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v ? null : v;
+}
+
+const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+/** Turn raw model output into a safe reading. Bad pieces are dropped, not repaired with guesses. */
+export function normalizeReading(raw, source = 'unknown') {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const actions = (Array.isArray(r.actions) ? r.actions : [])
+    .map((a) => ({
+      title: str(a?.title, 140),
+      due: cleanDate(a?.due),
+      type: ACTION_TYPES.includes(a?.type) ? a.type : 'other',
+    }))
+    .filter((a) => a.title.length >= 3)
+    .slice(0, 8);
+  return {
+    kind: DOC_KINDS.includes(r.kind) ? r.kind : 'other',
+    summary: str(r.summary, 700),
+    actions,
+    questions: (Array.isArray(r.questions) ? r.questions : []).map((q) => str(q, 200)).filter(Boolean).slice(0, 3),
+    source,
+    ok: str(r.summary, 700).length > 0,
+  };
+}
+
+/**
+ * Privacy guard for anything that leaves the device for the family plan.
+ * Blocks member / account / record numbers and email addresses. Names of places and
+ * the caregiver's own wording are allowed: the caregiver reviews every line first.
+ */
+export function shareBlockReason(text) {
+  const t = String(text || '');
+  const noPhones = t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '').replace(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|\(\d{3}\)\s?\d{4}\b/g, '');
+  if (/\d[\d\s-]{6,}\d/.test(noPhones)) return 'number'; // member IDs, account numbers, MRNs
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) return 'email';
+  if (/\b(ssn|social security|member id|account (no|number)|mrn|dob|date of birth)\b/i.test(t)) return 'identifier';
+  if (t.trim().length < 3) return 'empty';
+  return null;
+}
+
+/** A helper's name as the Firestore rules accept it: no digits or @, at most 40 characters. */
+export function cleanName(name) {
+  return String(name || '').replace(/[0-9@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+
+/** The ONLY shape a family task may have when it is stored or sent to the cloud. */
+export function toFamilyTask(action, who = '') {
+  return {
+    title: str(action.title, 140),
+    due: cleanDate(action.due),
+    type: ACTION_TYPES.includes(action.type) ? action.type : 'other',
+    owner: str(who, 40),
+    done: action.done === true,
+  };
+}
+
+/** Spanish step: keep translated words, but dates and types always come from the original reading. */
+export function mergeTranslation(original, translated) {
+  if (!translated || !original) return original;
+  const same = Array.isArray(translated.actions) && translated.actions.length === (original.actions || []).length;
+  return {
+    ...original,
+    summary: typeof translated.summary === 'string' && translated.summary ? translated.summary : original.summary,
+    questions: Array.isArray(translated.questions) && translated.questions.length ? translated.questions : original.questions,
+    actions: same
+      ? original.actions.map((a, i) => ({ ...a, title: translated.actions[i]?.title || a.title }))
+      : original.actions,
+  };
+}
+
+export function daysUntil(iso, today = new Date()) {
+  const d = cleanDate(iso);
+  if (!d) return null;
+  const t = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((Date.parse(`${d}T00:00:00Z`) - t) / 86400000);
+}
+
+/** Sort: overdue and soonest first, undated last, done at the bottom. */
+export function sortTasks(tasks, today = new Date()) {
+  const key = (t) => (t.done ? 2e9 : daysUntil(t.due, today) ?? 1e9);
+  return [...tasks].sort((a, b) => key(a) - key(b));
+}

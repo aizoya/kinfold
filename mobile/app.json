@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Kinfold",
+    "slug": "kinfold",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.aizoya.kinfold",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "entitlements": {
+        "com.apple.developer.devicecheck.appattest-environment": "production"
+      },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Kinfold takes a photo of your paperwork and reads it on this iPhone.",
+        "NSPhotoLibraryUsageDescription": "Kinfold reads the photo of your paperwork on this iPhone.",
+        "CFBundleLocalizations": [
+          "en",
+          "es"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.aizoya.kinfold",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "deploymentTarget": "17.0"
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kinfold reads the photo of your paperwork on this iPhone.",
+          "cameraPermission": "Kinfold takes a photo of your paperwork and reads it on this iPhone."
+        }
+      ]
+    ],
+    "backgroundColor": "#071C45"
+  }
+}

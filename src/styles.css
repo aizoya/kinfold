@@ -93,7 +93,7 @@ button:focus-visible, .consent:focus-visible { outline: 3px solid var(--gold); o
 .action { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; background: #FBFCFE; }
 .action-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .type { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-ink); }
-.action-title { border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; margin: 0 -8px; font-size: 16px; font-weight: 600; background: transparent; width: calc(100% + 16px); }
+.action-title { border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; margin: 0 -8px; font-size: 16px; font-weight: 600; background: transparent; width: calc(100% + 16px); display: block; resize: none; overflow: hidden; font-family: inherit; line-height: 1.35; color: inherit; }
 .action-title:hover:not(:disabled) { border-color: var(--line); background: #fff; }
 .action .btn { justify-self: start; }
 .note { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 0; line-height: 1.4; }

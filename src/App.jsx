@@ -260,8 +260,9 @@ export default function App() {
                           <span className="type">{t.types[a.type]}</span>
                           <DueChip iso={due} t={t} lang={lang} />
                         </div>
-                        <input className="action-title" value={title} aria-label={`${t.actionsTitle} ${i + 1}`}
-                          onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value }))} disabled={addedIdx[i]} />
+                        <textarea className="action-title" rows={1} value={title} aria-label={`${t.actionsTitle} ${i + 1}`}
+                          ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; } }}
+                          onChange={(e) => setEdits((x) => ({ ...x, [i]: e.target.value.replace(/\n/g, ' ') }))} disabled={addedIdx[i]} />
                         {a.dateCheck === 'verified' && <p className="note ok"><Icon name="check" />{t.dateVerified}</p>}
                         {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
                         {!a.due && dates.length > 0 && !addedIdx[i] && (

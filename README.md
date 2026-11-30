@@ -2,14 +2,14 @@
 
 **Health paperwork, understood. Shared with family, privately.**
 
-Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, real tasks with dates found in the letter, and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
+Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, tasks with suggested dates from the letter (the caregiver taps a date to set it), and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
 
 ## For judges
 
 - **Live app:** https://kinfold.aizoya.com (no account)
 - **Judges page** (video, test steps, what we tested): https://kinfold.aizoya.com/judges/
 - **Demo video (2:04):** https://youtu.be/AL-aFeVAdcU
-- **Quick test:** for the private read use desktop Chrome (any browser works for the cloud read). Pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
+- **Quick test:** for the private read use desktop Chrome (any browser works for the cloud read). Pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Tap a **suggested** date to set the deadline, add the task to the family plan, create a family link, open it in a second window, tick it off, then **Write the family update**.
 - Built during the submission period (all commits Nov 29–30, 2026).
 - Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish
 - License: Apache-2.0
@@ -43,7 +43,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 ## What it does
 
 1. **Read a letter:** paste a portal message or email, add a photo of a paper letter, or try a fictional sample.
-2. **See what it means:** a plain summary, "What to do" cards with due dates found in the letter, and questions to ask the care team. Read aloud uses the browser's own speech.
+2. **See what it means:** a plain summary, "What to do" cards with suggested dates from the letter (no deadline is set until the caregiver taps one), and questions to ask the care team. Read aloud uses the browser's own speech.
 3. **Share tasks, not documents:** edit a task, add it to the family plan, then invite siblings with a private link. Anyone can tap "I'll do it" and tick it off.
 4. **Family update:** one tap, and Gemini in the cloud writes a short group-chat message from the task lines only: what's done, what's open, who can take it.
 
@@ -77,4 +77,4 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
 
 ## Roadmap
 
-**Kinfold for iPhone and Android: in development with Expo, coming soon to the App Store and Google Play** (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the phone, use Apple's on-device model where Apple Intelligence is on, and send only text to Gemini through Firebase AI Logic, after the caregiver says yes, everywhere else. Work in progress: [the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios). An Android app is planned from the same Expo code. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.
+**Kinfold for iPhone and Android: in development with Expo, coming soon to the App Store and Google Play** (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the phone, use Apple's on-device model where Apple Intelligence is on, and send only text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. Work in progress: [the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios). An Android app is planned from the same Expo code. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.

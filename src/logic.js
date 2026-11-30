@@ -112,16 +112,19 @@ export function deadlinesFromLetter(reading, text) {
   const year = (text.match(/\b(20\d\d)\b/) || [])[1] || '';
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const deadlines = lines.map((line, i) => {
-    if (!/\b(by|before|due|antes de[l]?|a m[aá]s tardar|para el)\b/i.test(line)) return null;
+    // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
+    if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
     const dates = findDates(`${line} ${year}`);
     if (dates.length !== 1) return null;
-    return { iso: dates[0], window: `${lines[i - 1] && /^\d+\./.test(line) ? '' : (lines[i - 1] || '')} ${line}`.toLowerCase() };
+    return { iso: dates[0], line: line.toLowerCase(), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
   let filled = 0;
+  const matches = (a, text2) => { const own = stems(a.title); return own.some((w) => text2.includes(w)) || Boolean(VERBS[a.type] && VERBS[a.type].test(text2)); };
   const actions = reading.actions.map((a) => {
     if (a.due) return a;
-    const own = stems(a.title);
-    const hit = deadlines.filter((d) => own.some((w) => d.window.includes(w)) || (VERBS[a.type] && VERBS[a.type].test(d.window)));
+    // the deadline's own line first; the line above only when the line itself names no task
+    let hit = deadlines.filter((d) => matches(a, d.line));
+    if (hit.length === 0) hit = deadlines.filter((d) => matches(a, d.prev));
     if (hit.length !== 1) return a;
     filled += 1;
     return { ...a, due: hit[0].iso, dateCheck: 'verified', dateFrom: 'letter' };

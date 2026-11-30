@@ -194,3 +194,15 @@ test('the family writer is cloud-only with a code fallback (no on-device draft i
   assert.ok(src.includes('Date.now() + 20000'));
   assert.ok(src.includes('attempt < 2'));
 });
+
+test('deadline copy: neighbouring deadlines do not cancel, and "reviewed by" is not a deadline', async () => {
+  const { deadlinesFromLetter } = await import('../src/logic.js');
+  const two = 'Notice, Nov 27, 2026\nCall the clinic by December 12.\nPay by December 20.';
+  const r = deadlinesFromLetter({ actions: [{ title: 'Call the clinic', due: null, type: 'call' }, { title: 'Pay the balance', due: null, type: 'payment' }] }, two);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[1].due, '2026-12-20');
+  const rev = 'Statement, Nov 27, 2026\nThis bill was reviewed by Dr. Lee on December 1.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the bill', due: null, type: 'payment' }] }, rev).actions[0].due, null);
+  const dl = 'Aviso, 27 de noviembre de 2026\nFecha límite: 8 de diciembre para enviar el formulario.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Enviar el formulario', due: null, type: 'form' }] }, dl).actions[0].due, '2026-12-08');
+});

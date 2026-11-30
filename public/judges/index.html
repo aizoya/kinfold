@@ -112,7 +112,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <li>Pick a sample (for example <b>Patient portal message</b>) and click <b>Read it privately</b>. The result chip shows where it ran and how long it took.</li>
     <li>Pick a date from the letter if the app removed one, then <b>Add to family plan</b>.</li>
     <li>In <b>Family plan</b>, click <b>Create private family link</b> and open it in a second window. Claim or tick a task; both windows update.</li>
-    <li>Click <b>Write the family update</b>. The chip says whether Gemini in the cloud wrote it or, offline, the app wrote it from the task lines.</li>
+    <li>Click <b>Write the family update</b>. The chip says whether Gemini in the cloud wrote it or, if the cloud draft failed a check or the cloud didn’t answer, the app wrote it from the task lines.</li>
     <li>Switch to <b>ES</b> and try <b>Letter in Spanish</b>.</li>
   </ol>
   <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; on an older laptop that can take 1–3 minutes after Chrome starts. After that, reads took 5–13 s in our tests. The very first cloud call on a new visit can take longer while App Check starts. Faster machines with a supported GPU should be quicker.</div>
@@ -123,7 +123,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><td>Invented dates caught by code</td><td>2 of 5 sample letters in testing, and again live</td></tr>
     <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
     <tr><td>Family update through App Check (cloud)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
-    <tr><td>Unit tests</td><td>21 of 21 pass</td></tr>
+    <tr><td>Unit tests</td><td>22 of 22 pass</td></tr>
     <tr><td>Cloud reading with no on-device model (ONLY_IN_CLOUD)</td><td>Worked Nov 30 in desktop Chrome with the on-device model marked unavailable: consent screen, then a 1.8 s read through App Check. Then on an iPhone 13 Pro Max: 2.8 s, date verified</td></tr>
     <tr><td>Private reads, 5 samples, Nov 30 (warm)</td><td>8.0 s, 5.1 s, 8.3 s, 4.7 s; Spanish letter 11.3 s with on-device translation; code removed invented dates on 2 letters</td></tr>
     <tr><td>Family update with the cloud blocked or slow</td><td>With <code>PREFER_IN_CLOUD</code>, the on-device fallback invented chores and dates in 5 of 5 drafts, and a call made while Gemini Nano was still warming up hung for minutes. So the writer is now <code>ONLY_IN_CLOUD</code> with a 20 s limit, and code writes the update from the task lines when the cloud can’t be reached</td></tr>

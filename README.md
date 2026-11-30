@@ -28,7 +28,7 @@ Each result shows where it ran (`response.inferenceSource`) and how long it took
 **Code, not AI, has the final say** (`src/logic.js`, unit-tested):
 - **Date check:** every date the model proposes must appear in the document's text, in English or Spanish formats. If it doesn't, the date is removed, flagged, and the caregiver picks the real date from the dates the code found in the letter. On the owner's 2019 Mac, Gemini Nano turned "call by December 12" into Feb 12, 2027, and the check caught it.
 - **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. Firestore rules enforce the core of it server-side (`firestore.rules`): a fixed task shape, no 8+ digit runs, no email addresses.
-- **Fixed task shape:** only `{title, due, type, owner, done}` ever reaches Firestore. Documents and readings are never stored.
+- **Fixed task shape:** only `{title, due, type, owner, done, createdAt}` ever reaches Firestore. Documents and readings are never stored.
 
 Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic enforces it), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
 
@@ -53,7 +53,7 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
 ## Evidence (honest)
 
 - On-device test on a 2019 Intel MacBook Pro (CPU inference, Chrome 157), 5 fictional documents:
-  - Each read took 6–9 s once the model was warm. The first wake-up took about 40–70 s, so the app warms the model in the background when the page opens.
+  - Each read took 5–13 s once the model was warm. Cold first reads took 54–111 s, so the app now wakes the model through Firebase AI Logic when the page opens; the first real read after that took 9.0 s.
   - All key tasks were found.
   - The model invented a date on 2 of 5 documents. The code check removed both.
 - Hosted app, full Firebase path (Nov 29, owner's Mac): the patient-portal sample was read through Firebase AI Logic on the device (first read after a cold start: 79.3 s); the model again proposed a date not in the letter and the check removed it; the task synced to Firestore through a family link; the family update came back from cloud Gemini through App Check.

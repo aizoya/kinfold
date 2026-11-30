@@ -10,10 +10,10 @@ Status: **draft, not submitted.**
 | Live app | https://kinfold-rose.vercel.app | Works. Still behind Vercel login (needs Franklyn's OK to make public) |
 | Repo | https://github.com/aizoya/kinfold | Apache-2.0. Check it is public before submitting |
 | Devpost | https://firebasehybridaihackathon.devpost.com/ | Franklyn: click "Join hackathon", then "Start a submission" |
-| Video | YouTube, Public, 3:00 max | Captioned draft ready (2:38, real screens, no voice). Franklyn uploads; optional voice-over or iPhone clip |
+| Video | YouTube, Public, 3:00 max | Voiced and captioned (real screens from the live app) |
 | One-pager | https://claude.ai/artifact/5tVjj1AyXxV8oUAegTLYmQ | Draft |
 | Flyer | https://claude.ai/artifact/Bk1GqXconNPKKtifkBzfRH | Draft |
-| Investor deck (Bay Angels order, 15 slides) | https://claude.ai/artifact/89Qy3U9H7CfezcNWLZi26f | Draft; amounts, advisor names and market size are placeholders |
+| Investor deck (Bay Angels order, 15 slides) | https://claude.ai/artifact/89Qy3U9H7CfezcNWLZi26f | Draft; $150K ask and 38M market are estimates; George Parrish approved as advisor |
 
 ## Devpost text (paste-ready)
 
@@ -22,7 +22,7 @@ Status: **draft, not submitted.**
 **Tagline (short):** Health paperwork for family caregivers, read on your own computer. Only the tasks you approve are shared with family.
 
 **Inspiration**
-63 million Americans care for a family member (AARP 2025), and most of that care is paperwork: Mom's patient-portal message, a pharmacy refill notice, an insurance statement, a bill. Those documents carry a family's most private data, and today the only "AI" option is to upload all of it to a cloud. Caregivers also split the work with siblings over group texts that lose track of who is doing what and by when.
+63 million Americans care for a family member (AARP and NAC, 2025), and much of that care is paperwork: Mom's patient-portal message, a pharmacy refill notice, an insurance statement, a bill. Those documents carry a family's most private data, and today the usual AI option is to upload all of it to a cloud. Caregivers also split the work with siblings over group texts that lose track of who is doing what and by when.
 
 **What it does**
 1. Paste a portal message or email, or add a photo of a paper letter.
@@ -42,9 +42,9 @@ Status: **draft, not submitted.**
 - React + Vite on Vercel. 16 unit tests cover the date check, the share guard, translation merging and name handling.
 
 **Challenges we ran into**
-- **Invented dates.** On our 2019 Intel MacBook (CPU-only inference), Gemini Nano turned "call by December 12" into a date in February 2027. We stopped trusting model dates: code verifies each one against the document text (English and Spanish date formats, year-aware).
+- **Invented dates.** On our 2019 Intel MacBook (CPU-only inference), Gemini Nano turned "call by December 12" into a date in February 2027. We stopped trusting model dates: code verifies each date in pasted text against the document (dates read from photos are flagged for the caregiver to check) (English and Spanish date formats, year-aware).
 - **Spanish output.** Asking for Spanish in one pass gave English back. A second on-device step translates the reading, and code keeps the original dates and task types.
-- **Cold start.** The first on-device read took 79–111 s on that Mac. Warm reads take 6–9 s. We now warm the model on page load.
+- **Cold start.** Before our warm-up fix, the first on-device read took 54–111 s on that Mac. Warm reads take 5–13 s. The app now wakes the model through Firebase AI Logic on page load; the first real read after that took 9.0 s.
 - **The cloud writer invented progress** ("I finished the laundry") in an early test. Code now builds separate done and open lists and the prompt forbids anything outside them. Re-tested clean.
 
 **Accomplishments we're proud of**
@@ -62,9 +62,9 @@ iPhone and Android apps (Expo) on the same Firebase AI Logic SDK: Apple Foundati
 **Platform:** Web (desktop Chrome for on-device; any browser for the cloud path)
 
 **Testing instructions for judges**
-Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloaded Gemini Nano yet, tap "Get private reading ready" (a one-time download of a few GB; see Chrome's built-in AI hardware requirements), or use the cloud option, which asks first. Once the model is on the computer, the app wakes it on page load; give it about a minute on an older laptop, then pick a fictional sample and tap "Read it privately" (about 5 s per read on our 2019 Intel Mac once warm). Then add a task, create a family link, open it in a second window and tick the task off. On a phone, the same app offers cloud reading after a consent screen. All samples are fictional.
+Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloaded Gemini Nano yet, tap "Get private reading ready" (a one-time download of a few GB; see Chrome's built-in AI hardware requirements), or use the cloud option, which asks first. Once the model is on the computer, the app wakes it on page load; give it about a minute on an older laptop, then pick a fictional sample and tap "Read it privately" (5–13 s per read on our 2019 Intel Mac once warm). Then add a task, create a family link, open it in a second window and tick the task off. On a device with no on-device model, the app offers cloud reading after a consent screen (built; not yet tested end to end on a phone). All samples are fictional.
 
-**Built during the submission period:** all code was written Nov 29, 2026 (first commit to final), after submissions opened on Nov 11. Earlier work was research only (competitor repos, rules, a Prompt API speed test on the same Mac). No pre-existing code was reused.
+**Built during the submission period:** all code was written Nov 29–30, 2026, after submissions opened on Nov 11. Earlier work was research only (competitor repos, rules, a Prompt API speed test on the same Mac). No pre-existing code was reused.
 
 **AI-use disclosure:** Built during the submission period by AIZOYA (Franklyn Rosario), with Claude (Anthropic) as the coding assistant.
 
@@ -74,15 +74,15 @@ Open https://kinfold-rose.vercel.app in desktop Chrome. If Chrome hasn't downloa
 |---|---|---|
 | 0:00–0:15 | Two Chrome windows side by side, the same family plan. Tick "Schedule follow-up visit" on the left; it ticks on the right | "My sister and I take care of Mom. This is our plan. When I check something off, she sees it." |
 | 0:15–0:30 | Title card: Kinfold logo + "Health paperwork, understood. Shared with family, privately." | "But every task starts as paperwork, full of Mom's most private information." |
-| 0:30–1:10 | Read a letter → patient portal sample → "Read it privately". Header pill: "Private mode: letters are read on this computer". Result chip: "Read on this computer · 7s" | "Kinfold reads it with Gemini Nano, on my own computer, through Firebase AI Logic. The letter never leaves this laptop." |
+| 0:30–1:10 | Read a letter → patient portal sample → "Read it privately". Header pill: "Private mode: letters are read on this computer". Result chip: "Read on this computer · 9.0s" | "Kinfold reads it with Gemini Nano, on my own computer, through Firebase AI Logic. The letter never leaves this laptop." |
 | 1:10–1:35 | Zoom on the amber note "The AI suggested a date that isn't in the letter, so we removed it" → tap "Sat, Dec 12" | "On-device models make mistakes with dates. So code checks every date against the letter. If it isn't there, it's gone, and I pick the right one." |
 | 1:35–1:50 | Switch to ES → read "Letter in Spanish" | "It works in Spanish too." |
 | 1:50–2:10 | "Add to family plan" → Family plan → Create private family link | "I share tasks, not documents. Long ID numbers and emails can't be shared, and Firestore rules enforce it." |
 | 2:10–2:35 | "Write the family update" → cloud result appears | "Then Gemini in the cloud writes our group text, from the task lines only. Helper names are swapped out before anything leaves." |
-| 2:35–2:52 | iPhone screen recording: same URL, consent screen → "Read in the cloud" → result chip shows cloud | "On a phone with no on-device model, the same app asks first, then reads in the cloud. One SDK, every device." |
+| 2:35–2:52 | Card: hybrid by design | "Devices without a private model get a consent screen before one letter goes to Gemini in the cloud. That path is built; we haven't tested it on a phone yet." |
 | 2:52–3:00 | AIZOYA lockup + kinfold-rose.vercel.app | "Kinfold. Built by AIZOYA." |
 
-Record before taping: open the app once so the model is warm (keeps the read near 7 s instead of 80 s).
+Record before taping: open the app once so the model is warm (keeps the read near 9 s instead of a minute or more).
 
 ## Checklist before submitting
 

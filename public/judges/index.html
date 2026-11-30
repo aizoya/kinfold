@@ -73,7 +73,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 <div class="hero"><div class="wrap">
   <p class="eyebrow">#BuildHybridAI 2026 · Firebase AI Logic · Web</p>
   <h1>Kinfold: Mom’s health paperwork, understood privately.</h1>
-  <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks every date, and only the tasks you approve are shared with your family.</p>
+  <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks the dates against the letter, and only the tasks you approve are shared with your family.</p>
   <div class="btns">
     <a class="btn gold" href="/">Open the live app</a>
     <a class="btn ghost" href="#video" data-go="overview">Watch the 2:38 demo</a>
@@ -88,7 +88,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="muted">63 million Americans care for a family member, and about 6 in 10 also hold a job (AARP and NAC, Caregiving in the US 2025). Much of that care is paperwork, and that paperwork holds a family’s most private data.</p>
   <div class="grid">
     <div class="card"><h3>1. Read it privately</h3><p class="muted">The letter is read on the caregiver’s computer with Gemini Nano. It is not uploaded.</p></div>
-    <div class="card"><h3>2. Know what to do, and by when</h3><p class="muted">Plain words, tasks and questions for the care team, in English or Spanish. Code removes any date that isn’t in the letter.</p></div>
+    <div class="card"><h3>2. Know what to do, and by when</h3><p class="muted">Plain words, tasks and questions for the care team, in English or Spanish. Code removes any date that isn’t in a pasted letter; dates read from photos are flagged to check.</p></div>
     <div class="card"><h3>3. Share tasks, not letters</h3><p class="muted">Siblings get a private link to the plan, claim tasks and get a ready group text. Long ID numbers and emails are blocked.</p></div>
   </div>
   <div class="grid">
@@ -103,11 +103,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="muted">Free, no account. All sample letters are fictional.</p>
   <ol class="steps">
     <li>Open <a href="/">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
-    <li>If Chrome hasn’t downloaded Gemini Nano yet, tap <b>Get private reading ready</b> (a one-time download of a few GB; Chrome’s built-in AI has hardware requirements). You can also use the cloud option, which asks first.</li>
-    <li>Pick a sample (for example <b>Patient portal message</b>) and tap <b>Read it privately</b>. The result chip shows where it ran and how long it took.</li>
+    <li>If Chrome hasn’t downloaded Gemini Nano yet, click <b>Get private reading ready</b> (a one-time download of a few GB; Chrome’s built-in AI has hardware requirements). You can also use the cloud option, which asks before sending that one letter.</li>
+    <li>Pick a sample (for example <b>Patient portal message</b>) and click <b>Read it privately</b>. The result chip shows where it ran and how long it took.</li>
     <li>Pick a date from the letter if the app removed one, then <b>Add to family plan</b>.</li>
-    <li>In <b>Family plan</b>, tap <b>Create private family link</b> and open it in a second window. Claim or tick a task; both windows update.</li>
-    <li>Tap <b>Write the family update</b>. The chip says whether Gemini in the cloud or the on-device model wrote it.</li>
+    <li>In <b>Family plan</b>, click <b>Create private family link</b> and open it in a second window. Claim or tick a task; both windows update.</li>
+    <li>Click <b>Write the family update</b>. The chip says whether Gemini in the cloud or the on-device model wrote it.</li>
     <li>Switch to <b>ES</b> and try <b>Letter in Spanish</b>.</li>
   </ol>
   <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; give it about a minute on an older laptop. After that, reads took 5–13 s in our tests. Faster machines with a supported GPU should be quicker.</div>
@@ -117,7 +117,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><td>Private read through Firebase AI Logic (ONLY_ON_DEVICE)</td><td>Worked; first read after warm-up 9.0 s, Spanish 12.8 s</td></tr>
     <tr><td>Invented dates caught by code</td><td>2 of 5 sample letters in testing, and again live</td></tr>
     <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
-    <tr><td>Family update through App Check (PREFER_IN_CLOUD)</td><td>Worked; an early version invented a task, fixed and re-tested</td></tr>
+    <tr><td>Family update through App Check (PREFER_IN_CLOUD)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
     <tr><td>Unit tests</td><td>16 of 16 pass</td></tr>
     <tr><td>Cloud reading on a phone with no on-device model</td><td>Built; not yet tested end to end</td></tr>
   </table></div>
@@ -130,10 +130,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
     <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
     <tr><td>Read on a device with no local model</td><td><code>ONLY_IN_CLOUD</code> (Gemini 3.1 Flash-Lite)</td><td>One letter, only after an explicit consent screen</td></tr>
+
     <tr><td>Write the family update</td><td><code>PREFER_IN_CLOUD</code>, on-device when offline</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
   </table></div>
+  <p class="muted"><b>Why not <code>PREFER_ON_DEVICE</code> for the reader?</b> Its automatic fallback would send a private health letter to the cloud without asking. Kinfold keeps the reader on the device and asks before any cloud read. The family update, which only sees approved task lines, uses <code>PREFER_IN_CLOUD</code> with an on-device fallback.</p>
   <div class="grid">
-    <div class="card"><h3>Code checks the AI</h3><p class="muted">Every date is verified against the letter text (English and Spanish formats, year-aware). The closing question in the family update is written by code, so it only asks about open, unclaimed tasks.</p></div>
+    <div class="card"><h3>Code checks the AI</h3><p class="muted">Every date in pasted text is verified against the letter (English and Spanish formats, year-aware); dates read from photos are flagged for the caregiver. The closing question in the family update is written by code, so it only asks about open, unclaimed tasks.</p></div>
     <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
@@ -145,15 +147,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <h2>Investor pitch: highlights</h2>
   <p class="muted">Figures below are estimates and subject to change. Kinfold has no paying customers yet.</p>
   <div class="grid">
-    <div class="card"><p class="eyebrow">Market</p><h3>63M US family caregivers</h3><p class="muted">Start with bilingual Bay Area families; ~38M estimated manage paperwork online (our assumption: 6 in 10).</p></div>
+    <div class="card"><p class="eyebrow">Market</p><h3>63M US family caregivers</h3><p class="muted">Start with bilingual Bay Area families; ~38M estimated manage paperwork online (our assumption: 60%, to confirm with survey data).</p></div>
     <div class="card"><p class="eyebrow">Price (planned)</p><h3>Free · Family Plus $6/month</h3><p class="muted">Employer benefit priced with the first partner. Carly, a caregiver app, lists about $35/month.</p></div>
     <div class="card"><p class="eyebrow">Cost to serve</p><h3>$0 per private read</h3><p class="muted">About $0.001 per cloud call at Gemini 3.1 Flash-Lite list prices (estimate).</p></div>
-    <div class="card gold"><p class="eyebrow">The ask</p><h3>$150,000 (estimated)</h3><p class="muted">18 months to 1,500 paying families and the iPhone and Android apps: Product 40%, Growth 35%, Operations 25%.</p></div>
+    <div class="card gold"><p class="eyebrow">The ask</p><h3>$150,000 (estimated)</h3><p class="muted">24 months to 1,500 paying families (end of 2028) and the iPhone and Android apps: Product 40%, Growth 35%, Operations 25%.</p></div>
   </div>
   <div class="tablewrap"><table>
     <tr><th>Illustrative base case, not a forecast</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>2031</th></tr>
     <tr><td>Paying families (year end)</td><td>200</td><td>1,500</td><td>6,000</td><td>15,000</td><td>30,000</td></tr>
-    <tr><td>Revenue (families × $6 × 12)</td><td>$14,400</td><td>$108,000</td><td>$432,000</td><td>$1,080,000</td><td>$2,160,000</td></tr>
+    <tr><td>Annual run-rate at year end (families × $6 × 12)</td><td>$14,400</td><td>$108,000</td><td>$432,000</td><td>$1,080,000</td><td>$2,160,000</td></tr>
   </table></div>
   <h3>Team</h3>
   <p class="muted">Franklyn Rosario, MBA-ITM, Founder &amp; CEO of AIZOYA · George Parrish, Advisor · AI builders under founder approval.</p>

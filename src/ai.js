@@ -61,7 +61,7 @@ let warmSession = null;
 let warming = null;
 /**
  * Wake the on-device model in the background as soon as the page opens. The first session in a
- * browser takes ~40-70 s on a 2019 Intel Mac; once one is alive, Firebase AI Logic's own
+ * browser took 54-111 s on a 2019 Intel Mac; once one is alive, Firebase AI Logic's own
  * per-request sessions start in seconds. Only runs when the model is already downloaded.
  */
 export function warmDevice() {

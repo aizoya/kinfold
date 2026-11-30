@@ -100,7 +100,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <figure><img src="/judges/date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
     <figure><img src="/judges/plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
-  <div class="note"><b>Coming soon to the App Store: Kinfold for iPhone.</b> In development now (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. <a href="https://github.com/aizoya/kinfold/tree/claude/ios">See the work in progress</a>.</div>
+  <div class="note"><b>Coming soon to the App Store and Google Play: Kinfold for iPhone and Android.</b> In development now with Expo, so one codebase serves both (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. Android follows from the same code. <a href="https://github.com/aizoya/kinfold/tree/claude/ios">See the work in progress</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
@@ -144,8 +144,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
-  <h2>Next: the same rules on iPhone</h2>
-  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the iPhone app (in development; coming soon to the App Store) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios">work in progress</a>, not yet built or tested on a device).</p>
+  <h2>Next: the same rules on iPhone and Android</h2>
+  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the mobile app (in development with Expo; coming soon to the App Store, with Android on Google Play from the same code) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios">work in progress</a>, not yet built or tested on a device).</p>
   <figure style="max-width:880px"><img src="/judges/privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
   <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
 </section>

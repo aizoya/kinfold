@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 .vercel
+ios/Kinfold/GoogleService-Info.plist
+ios/*.xcodeproj/
+ios/DerivedData/

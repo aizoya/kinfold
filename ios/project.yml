@@ -1,0 +1,43 @@
+# XcodeGen spec. On the Mac: `brew install xcodegen && cd ios && xcodegen` -> Kinfold.xcodeproj
+name: Kinfold
+options:
+  bundleIdPrefix: com.aizoya
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "12.13.0" # first release with hybrid (Apple Foundation Models) inference
+targets:
+  Kinfold:
+    type: application
+    platform: iOS
+    sources: [Kinfold]
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseAppCheck
+    info:
+      path: Kinfold/Info.plist
+      properties:
+        CFBundleDisplayName: Kinfold
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        CFBundleLocalizations: [en, es]
+        NSPhotoLibraryUsageDescription: "Kinfold reads the photo of your paperwork on this iPhone."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aizoya.kinfold
+        TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: Kinfold/Kinfold.entitlements
+      properties:
+        com.apple.developer.devicecheck.appattest-environment: production
+  KinfoldTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KinfoldTests]
+    dependencies:
+      - target: Kinfold

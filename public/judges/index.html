@@ -100,7 +100,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <figure><img src="/judges/date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
     <figure><img src="/judges/plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
-  <div class="note"><b>Coming soon to the App Store and Google Play: Kinfold for iPhone and Android.</b> In development now with Expo, so one codebase serves both (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. Android follows from the same code. <a href="https://github.com/aizoya/kinfold/tree/claude/ios" target="_blank" rel="noopener">See the work in progress</a>.</div>
+  <div class="note"><b>Coming soon to the App Store and Google Play: Kinfold for iPhone and Android.</b> In development now with Expo, so one codebase serves both (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. An Android app is planned from the same code. <a href="https://github.com/aizoya/kinfold/tree/claude/ios" target="_blank" rel="noopener">See the work in progress</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
@@ -124,7 +124,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
     <tr><td>Family update through App Check (cloud)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
     <tr><td>Unit tests</td><td>23 of 23 pass</td></tr>
-    <tr><td>Cloud reading with no on-device model (ONLY_IN_CLOUD)</td><td>Worked Nov 30 in desktop Chrome with the on-device model marked unavailable: consent screen, then a 1.8 s read through App Check. Then on an iPhone 13 Pro Max: 2.8 s, date verified</td></tr>
+    <tr><td>Cloud reading with no on-device model (ONLY_IN_CLOUD)</td><td>Worked Nov 30 in desktop Chrome with the on-device model marked unavailable: consent screen, then a 1.8 s read through App Check. Then on an iPhone 13 Pro Max: 2.8 s, date found in the letter</td></tr>
     <tr><td>Private reads, 5 samples, Nov 30 (warm)</td><td>8.0 s, 5.1 s, 8.3 s, 4.7 s; Spanish letter 11.3 s with on-device translation; code removed invented dates on 2 letters</td></tr>
     <tr><td>Family update with the cloud blocked or slow</td><td>With <code>PREFER_IN_CLOUD</code>, the on-device fallback invented chores and dates in 5 of 5 drafts, and a call made while Gemini Nano was still warming up hung for minutes. So the writer is now <code>ONLY_IN_CLOUD</code> with a 20 s limit, and code writes the update from the task lines when the cloud can’t be reached</td></tr>
   </table></div>
@@ -153,11 +153,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 <section class="panel" id="investors" role="tabpanel" aria-labelledby="t-investors">
   <h2>Investor pitch: highlights</h2>
-  <p class="muted">Figures below are estimates and subject to change. Kinfold has no paying customers yet.</p>
+  <p class="muted">Background for investors, not part of the judged entry. Figures are estimates and subject to change. Kinfold has no paying customers yet.</p>
   <div class="grid">
     <div class="card"><p class="eyebrow">Market</p><h3>63M US family caregivers</h3><p class="muted">Start with bilingual Bay Area families; ~38M estimated manage paperwork online (our assumption: 60%, to confirm with survey data).</p></div>
     <div class="card"><p class="eyebrow">Price (planned)</p><h3>Free · Family Plus $6/month</h3><p class="muted">Employer benefit priced with the first partner. Carly, a caregiver app, lists about $35/month.</p></div>
-    <div class="card"><p class="eyebrow">Cost to serve</p><h3>$0 per private read</h3><p class="muted">About $0.001 per cloud call at Gemini 3.1 Flash-Lite list prices (estimate).</p></div>
+    <div class="card"><p class="eyebrow">Cost to serve</p><h3>No AI cost per private read</h3><p class="muted">About $0.001 per cloud call at Gemini 3.1 Flash-Lite list prices (estimate).</p></div>
     <div class="card gold"><p class="eyebrow">The ask</p><h3>$150,000 (estimated)</h3><p class="muted">24 months to 1,500 paying families (end of 2028) and the iPhone and Android apps: Product 40%, Growth 35%, Operations 25%.</p></div>
   </div>
   <div class="tablewrap"><table>

@@ -9,7 +9,7 @@ Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's 
 - **Live app:** https://kinfold.aizoya.com (no account)
 - **Judges page** (video, test steps, what we tested): https://kinfold.aizoya.com/judges/
 - **Demo video (2:04):** https://youtu.be/AL-aFeVAdcU
-- **Quick test:** in desktop Chrome, pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
+- **Quick test:** for the private read use desktop Chrome (any browser works for the cloud read). Pick a fictional sample, click **Read it privately** (Gemini Nano on your computer; the page wakes it on load, and an older laptop may need 1–3 minutes after Chrome starts). With no on-device model, the app asks, then reads it in the cloud. Add a task, create a family link, open it in a second window, tick it off, then **Write the family update**.
 - Built during the submission period (all commits Nov 29–30, 2026).
 - Built for #BuildHybridAI 2026 · Web (Chrome) · English and Spanish
 - License: Apache-2.0
@@ -24,7 +24,7 @@ Three models, three privacy rules (`src/ai.js`):
 
 | Job | Inference mode | What it sees |
 |---|---|---|
-| Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
+| Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. On this private path it never leaves the device. |
 | Translate the reading to Spanish | Same model, same side it was read on (a second step) | The reading only |
 | Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
 | Write the family update | `ONLY_IN_CLOUD`: Gemini 3.1 Flash-Lite, 20 s limit; if the cloud can't be reached, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
@@ -65,16 +65,16 @@ Without Firebase config the app runs in a clearly labeled **developer mode** tha
   - All key tasks were found.
   - The model invented a date on 2 of 5 documents. The code check removed both.
 - Hosted app, full Firebase path (Nov 29, owner's Mac): the patient-portal sample was read through Firebase AI Logic on the device (a cold read right after Chrome started, before the page-load warm-up existed: 79.3 s); the model again proposed a date not in the letter and the check removed it; the task synced to Firestore through a family link; the family update came back from cloud Gemini through App Check.
-- Cloud reading path (Nov 30): with the on-device model marked unavailable in desktop Chrome, the consent screen appeared and the cloud read through App Check took 1.8 s. Then on an iPhone 13 Pro Max (no on-device model): consent screen, 2.8 s cloud read, date verified.
+- Cloud reading path (Nov 30): with the on-device model marked unavailable in desktop Chrome, the consent screen appeared and the cloud read through App Check took 1.8 s. Then on an iPhone 13 Pro Max (no on-device model): consent screen, 2.8 s cloud read, date found in the letter.
 - All sample documents are **fictional** (555 phone numbers, invented people and clinics). No real patient data is in this repo.
 - Kinfold explains paperwork. It does **not** give medical advice.
 
 ## Research and prep (done before and during the event)
 
-- Surveyed 391 public competitor repos for this event. "Redact on device, reason in cloud" and letter explainers are crowded. We found no entry aimed at family caregivers.
-- Market: Carly, Caring Village, CaringBridge, ianacare, Medisafe. None of them says it reads documents on your own device.
+- Surveyed 391 public competitor repos for this event. "Redact on device, reason in cloud" and letter explainers are crowded. We found no entry aimed at family caregivers. No code was copied from any of them.
+- Market: Carly, Caring Village, CaringBridge, ianacare, Medisafe. We found none that says it reads documents on your own device.
 - Built during the submission period by AIZOYA, with Claude (Anthropic) as the coding assistant (allowed by the rules).
 
 ## Roadmap
 
-**Kinfold for iPhone and Android: in development with Expo, coming soon to the App Store and Google Play** (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the phone, use Apple's on-device model where Apple Intelligence is on, and send only text to Gemini through Firebase AI Logic, after the caregiver says yes, everywhere else. Work in progress: [the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios). The Android app comes from the same Expo code. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.
+**Kinfold for iPhone and Android: in development with Expo, coming soon to the App Store and Google Play** (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the phone, use Apple's on-device model where Apple Intelligence is on, and send only text to Gemini through Firebase AI Logic, after the caregiver says yes, everywhere else. Work in progress: [the `claude/ios` branch](https://github.com/aizoya/kinfold/tree/claude/ios). An Android app is planned from the same Expo code. Also a Chrome side panel that reads the patient portal page you already have open, and calendar export.

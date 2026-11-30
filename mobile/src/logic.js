@@ -1,4 +1,3 @@
-// Copied from the web app (../src/logic.js). Keep the two in sync; the web unit tests cover these rules.
 // Kinfold core rules. Pure functions: no network, no AI. Every rule here is unit-tested.
 
 export const ACTION_TYPES = ['appointment', 'refill', 'payment', 'call', 'form', 'other'];
@@ -98,6 +97,151 @@ export function verifyDates(reading, text) {
   return { ...reading, actions, datesRemoved: removed };
 }
 
+const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
+const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
+const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
+// Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
+// through the type verb (+1), never as identifying words.
+const GENERIC = new Set(['call', 'calli', 'phone', 'sched', 'book', 'make', 'need', 'pay', 'payin', 'send', 'retur', 'submi', 'pick', 'refil', 'compl', 'fill', 'check', 'updat', 'llama', 'llame', 'progr', 'pagar', 'pague', 'envia', 'envie', 'recog', 'hacer']);
+const STOP3 = new Set(['the', 'and', 'for', 'you', 'our', 'are', 'has', 'can', 'may', 'not', 'due', 'day', 'per', 'any', 'its', 'own', 'new', 'all', 'one', 'two', 'una', 'los', 'las', 'del', 'por', 'con', 'que', 'sus', 'get', 'set', 'see']);
+// Identifying words of a task title: 4+ letter stems plus short names like "lab" (never action verbs).
+const idStems = (t) => {
+  const short = String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length === 3 && !STOP3.has(w) && !GENERIC.has(w));
+  return [...stems(t).filter((w) => !GENERIC.has(w)), ...short];
+};
+const has = (text, w) => (w.length <= 3 ? new RegExp(`(^|[^a-zà-ü0-9])${w}([^a-zà-ü0-9]|$)`).test(text) : text.includes(w));
+/** Identifying words of the task (not its action verb) found in a line. */
+export function taskWordHits(a, line) {
+  const l = String(line || '').toLowerCase();
+  return idStems(a.title).filter((w) => has(l, w)).length;
+}
+const DEADLINE_WORD = /\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\b/i;
+/** Split a line into clauses: sentences, semicolons, and ", but" / ", and" / "; pero" joins. */
+export function clausesOf(line) {
+  return String(line || '').split(/;|(?<=[a-z0-9)])\.\s+|,\s*(?:but|and|while|y|pero|mientras)\s+|\s+but\s+|\s+pero\s+|\s+(?:and|then|also|y|luego|tambi[eé]n)\s+(?=(?:please\s+|por favor\s+)?(?:call|phone|pay|send|return|submit|schedule|book|pick|bring|get|llame|llamar|pague|pagar|env[ií]e|enviar|programe|programar|recoja|traiga)\b)/i).map((c) => c.trim()).filter(Boolean);
+}
+/**
+ * The text a date belongs to: its own clause. Only when the words before the date name nothing
+ * ("Please call by December 12 …") does the whole line count, so the task named earlier in it can match.
+ */
+function dateContext(line, clause) {
+  const c = clause.toLowerCase();
+  const cut = c.search(DEADLINE_WORD);
+  const head = (cut >= 0 ? c.slice(0, cut) : c.split(/\d/)[0]);
+  const named = stems(head).some((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
+  if (named) return c;
+  // Look BACK only: the words before this clause on the same line, never the tasks named after it.
+  const end = line.toLowerCase().indexOf(c);
+  return end >= 0 ? line.toLowerCase().slice(0, end + c.length) : c;
+}
+const NEGATED = /\b(not|no need|don['’]t|doesn['’]t|never|no tiene que|no necesita|no hace falta|no debe|no es necesario)\b/i;
+/**
+ * Score a task against the text a date belongs to. If that text names the task only partly while a word
+ * that names it ("lab") sits elsewhere in the letter, the date is about something else: score 0.
+ */
+function contextScore(a, ctx, text) {
+  if (NEGATED.test(ctx)) return 0; // "You do not need to pay the lab bill by Dec 15" is not a deadline
+  const s = taskLineScore(a, ctx);
+  if (!s) return 0;
+  const t = String(text || '').toLowerCase();
+  // only when the context names the task partly ("the clinic BILL" for "Pay the LAB bill"); a bare "pay by" stays fine
+  if (taskWordHits(a, ctx) && idStems(a.title).some((w) => !has(ctx, w) && has(t, w))) return 0;
+  return s;
+}
+const MONTH_STEMS = /^(janu|febr|marc|apri|june|july|augu|sept|octo|nove|dece|ener|abri|mayo|juni|juli|agos|octu|novi|dici)/;
+/** Words that follow the action verb up to the deadline word: "call THE CLINIC by", "pay by" (none). */
+function verbObject(type, line) {
+  const re = VERBS[type];
+  if (!re) return [];
+  const m = re.exec(line);
+  if (!m) return [];
+  const rest = line.slice(m.index).replace(/^\S+\s*/, '');
+  const obj = rest.split(/\b(?:by|before|due|deadline|antes|para el|a m[aá]s tardar|vence|so|to schedule|within)\b/)[0];
+  return stems(obj).filter((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
+}
+/**
+ * How clearly a line of the letter is about this task: identifying words count double, a matching action
+ * verb adds one. A verb-only match ("Pay by December 20") counts only when the verb's object does not name
+ * something else: "Call the clinic by Dec 12" is not about "Call your insurer".
+ */
+export function taskLineScore(a, line) {
+  const l = String(line || '').toLowerCase();
+  const hits = taskWordHits(a, l);
+  const verb = VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0;
+  if (!hits && verb) {
+    const own = idStems(a.title);
+    if (verbObject(a.type, l).some((w) => !own.includes(w))) return 0;
+  }
+  return hits * 2 + verb;
+}
+
+/**
+ * A date the model proposes must not only be in the letter: it must sit on a line about THAT task.
+ * If no line carrying the date is about the task, or another task matches those lines better, the date is
+ * removed and flagged so the caregiver picks it ("Call your insurance (no deadline)" must not inherit the
+ * visit's December 12). A missing date is safe; a wrong one is not.
+ */
+export function tieDatesToTasks(reading, text) {
+  if (!reading || typeof text !== 'string') return reading;
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  // Judge each date by the clause it sits in, not the whole line.
+  const contexts = (iso) => lines.flatMap((l) => clausesOf(l).filter((c) => dateAppearsIn(c, iso)).map((c) => dateContext(l, c)));
+  const best = (a) => Math.max(0, ...contexts(a.due).map((ctx) => contextScore(a, ctx, text)));
+  const scores = reading.actions.map((a) => (a.due && a.dateCheck === 'verified' ? best(a) : null));
+  let removed = reading.datesRemoved || 0;
+  const actions = reading.actions.map((a, i) => {
+    if (scores[i] == null) return a;
+    const rivals = reading.actions.map((b, j) => (j !== i && b.due === a.due ? scores[j] ?? 0 : -1));
+    const beaten = rivals.some((r) => r > scores[i]);
+    if (scores[i] >= 1 && !beaten) return a;
+    removed += 1;
+    return { ...a, due: null, dateCheck: 'removed' };
+  });
+  return { ...reading, actions, datesRemoved: removed };
+}
+
+/**
+ * The model sometimes leaves a task without its deadline (or proposes a wrong date that verifyDates removes).
+ * Code then looks for a deadline line in the letter ("call by December 12", "pay by 12/15/2026",
+ * "antes del 8 de diciembre") about the same task and uses that exact date. Never a guess: the date is
+ * copied from the letter, and only when the line and the task clearly match.
+ */
+export function deadlinesFromLetter(reading, text) {
+  if (!reading || typeof text !== 'string') return reading;
+  const year = (text.match(/\b(20\d\d)\b/) || [])[1] || '';
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const deadlines = lines.map((line, i) => {
+    // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
+    if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
+    const dates = findDates(`${line} ${year}`);
+    if (dates.length !== 1) return null;
+    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(`${c} ${year}`).length) || line;
+    return { iso: dates[0], line: dateContext(line, clause), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
+  }).filter(Boolean);
+  // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
+  // (the line above counts half). A tie, or no match at all, assigns nothing: a missing date is safe,
+  // a wrong one is not.
+  const score = (a, d) => { const s = contextScore(a, d.line, text); return s ? s + idStems(a.title).filter((w) => has(d.prev, w)).length : 0; };
+  // Rank blank tasks together with tasks that already have this deadline's date: a blank is filled only
+  // when it is the clear best match. If the task that already owns the date matches as well or better, nothing is copied
+  // (Grace round 3: "call to schedule your follow-up by Dec 12" must not date the insurance call).
+  const assigned = new Map();
+  for (const d of deadlines) {
+    // competitors: blank tasks, plus tasks that already hold THIS date (they own the deadline)
+    const ranked = reading.actions.map((a, i) => ({ i, s: score(a, d), open: !a.due && !assigned.has(i), owns: (a.due || assigned.get(i)) === d.iso }))
+      .filter((x) => x.open || x.owns).sort((x, y) => y.s - x.s);
+    const top = ranked[0];
+    if (top && top.open && top.s >= 1 && (ranked.length === 1 || top.s > ranked[1].s)) assigned.set(top.i, d.iso);
+  }
+  let filled = 0;
+  const actions = reading.actions.map((a, i) => {
+    if (!assigned.has(i)) return a;
+    filled += 1;
+    return { ...a, due: assigned.get(i), dateCheck: 'verified', dateFrom: 'letter' };
+  });
+  return { ...reading, actions, datesFilled: filled };
+}
+
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
 export function findDates(text) {
   if (typeof text !== 'string') return [];
@@ -136,7 +280,7 @@ export function familyUpdatePrompt(lines, lang) {
   const open = lines.filter((l) => !l.done).map(fmt);
   return (
     `Write a group-chat text in ${out} from one family member to siblings about caring for PARENT, under 60 words, 2 to 4 short sentences. ` +
-    'Write the placeholders PARENT and HELPER_n exactly as given. ' +
+    'Write the placeholders PARENT, HELPER_1, HELPER_2 (and so on) exactly as they appear in the lists; never write HELPER_n or any placeholder that is not in the lists. ' +
     'Sound like a real person texting family: plain sentences, no headings, no bullet lists, no greeting filler, no thanks. ' +
     'STRICT: mention only the tasks in the two lists below, with their exact dates. Never invent chores, errands, events or progress. ' +
     (done.length ? 'Say briefly what is done; if who is null, do not say who did it (never "I"). ' : 'Nothing is done yet, so do not say anything was done or finished. ') +
@@ -162,6 +306,59 @@ export function finishUpdate(text, tasks, lang) {
   const kept = String(text || '').trim().split(/(?<=[.!?])\s+/).filter((s) => !s.trim().endsWith('?') && !s.trim().startsWith('¿')).join(' ');
   const ask = volunteerAsk(tasks, lang);
   return ask ? `${kept} ${ask}`.trim() : kept;
+}
+
+/**
+ * Code checks the family update the same way it checks dates. Small on-device models sometimes add a
+ * chatty preamble, break the PARENT / HELPER_n placeholders or invent "[YOUR NAME]". Clean what can be
+ * cleaned; if the text still fails, return null so the app writes a plain update from the task lines.
+ */
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MON_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/**
+ * Every date mention in an update must be a due date of a task. "Dec 12" must match a task's month and day;
+ * when the draft also gives a year ("Dec 12, 2027", "2027-12-12", "12/12/2027"), the full date must match.
+ */
+export function updateDatesOk(text, tasks) {
+  const isos = (tasks || []).map((t) => cleanDate(t.due)).filter(Boolean);
+  const md = (iso) => `${Number(iso.slice(5, 7))}-${Number(iso.slice(8, 10))}`;
+  const ok = (m, d, y) => isos.some((iso) => md(iso) === `${m}-${d}` && (!y || Number(iso.slice(0, 4)) === y));
+  const yr = (y) => (y ? (y.length === 2 ? 2000 + Number(y) : Number(y)) : null);
+  const t = String(text || '').toLowerCase();
+  const seen = [];
+  const EN_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?!\d)(?:(?:st|nd|rd|th)?,?\s+(20\d\d))?/g;
+  for (const m of t.matchAll(EN_RE)) seen.push([MON.indexOf(m[1].slice(0, 3)) + 1, Number(m[2]), yr(m[3])]);
+  const ES_RE = /(?<!\d)(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b(?:,?\s+(?:de\s+)?(20\d\d))?/g;
+  for (const m of t.matchAll(ES_RE)) seen.push([MON_ES.indexOf(m[2].slice(0, 3)) + 1, Number(m[1]), yr(m[3])]);
+  for (const m of t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)) seen.push([Number(m[2]), Number(m[3]), Number(m[1])]);
+  for (const m of t.matchAll(/(?<![\d/-])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d/])/g)) seen.push([Number(m[1]), Number(m[2]), yr(m[3])]);
+  return seen.every(([m, d, y]) => ok(m, d, y));
+}
+
+export function cleanUpdate(text, tasks) {
+  let t = String(text || '').replace(/[*`#>]/g, '').trim();
+  const lines = t.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  while (lines.length > 1 && (/:\s*$/.test(lines[0]) || /^(ok(ay)?|sure|here('s| is| are))\b/i.test(lines[0]))) lines.shift();
+  t = lines.join(' ').replace(/^"|"$/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(ok(ay)?|sure)[,!.]?\s+here('s| is)[^:]*:\s*/i, '');
+  // Exact placeholders (PARENT, HELPER_1) are fine here; names are restored after this check.
+  const broken = /\[[^\]]*\]|\{|\}|HELPER_(?!\d)|\b(?!PARENT\b)[A-Z]*ARENT\b|\bRENT\b|\bparent\b/.test(t);
+  if (broken || /\bhelper\s*\d/i.test(t) || t.length < 15 || t.length > 600) return null;
+  if (tasks && !updateDatesOk(t, tasks)) return null;
+  return t;
+}
+
+/** The plain update code writes when the model's text fails cleanUpdate. Uses only the task lines. */
+export function codeUpdate(tasks, parentName, lang) {
+  const es = lang === 'es';
+  const who = parentName || (es ? 'mamá' : 'Mom');
+  const day = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+  const done = tasks.filter((t) => t.done).map((t) => t.title);
+  const open = tasks.filter((t) => !t.done).map((t) => [t.title, day(t.due) && (es ? `para el ${day(t.due)}` : `by ${day(t.due)}`), t.owner && (es ? `lo tiene ${t.owner}` : `${t.owner} has it`)].filter(Boolean).join(', '));
+  const parts = [es ? `Novedades sobre ${who}.` : `Update on ${who}.`];
+  if (done.length) parts.push((es ? 'Hecho: ' : 'Done: ') + done.join('; ') + '.');
+  if (open.length) parts.push((es ? 'Pendiente: ' : 'Still open: ') + open.join('; ') + '.');
+  return parts.join(' ');
 }
 
 /** Replace helper names with placeholders before the cloud call. */
@@ -285,4 +482,15 @@ export function daysUntil(iso, today = new Date()) {
 export function sortTasks(tasks, today = new Date()) {
   const key = (t) => (t.done ? 2e9 : daysUntil(t.due, today) ?? 1e9);
   return [...tasks].sort((a, b) => key(a) - key(b));
+}
+
+/**
+ * Kinfold never sets a deadline by itself. After the checks above, a date that survived becomes a
+ * SUGGESTION: the task starts with no deadline, and the caregiver taps the suggested date (or another
+ * date from the letter) to confirm it. Word rules can be fooled; a person confirming cannot be skipped.
+ */
+export function toSuggestions(reading) {
+  if (!reading) return reading;
+  const actions = reading.actions.map((a) => (a.due ? { ...a, suggested: a.due, due: null, dateCheck: a.dateCheck === 'photo' ? 'photo' : 'suggested' } : a));
+  return { ...reading, actions };
 }

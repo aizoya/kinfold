@@ -25,6 +25,7 @@ export default function App() {
   const [busy, setBusy] = useState<Busy>(null);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
+  const [confirmed, setConfirmed] = useState<Record<number, string>>({});
 
   useEffect(() => { setStatus(deviceStatus()); }, []);
 
@@ -33,7 +34,7 @@ export default function App() {
       : status === 'notEnabled' ? t.statusNotEnabled
         : status === 'notReady' ? t.statusNotReady : t.statusNone;
 
-  function reset(newText: string) { setText(newText); setReading(null); setError(''); setConsent(false); }
+  function reset(newText: string) { setText(newText); setReading(null); setError(''); setConsent(false); setConfirmed({}); }
 
   async function pick(camera: boolean) {
     if (!hasNativeReader) { setError(t.errNative); return; }
@@ -52,7 +53,7 @@ export default function App() {
   }
 
   async function run(where: 'device' | 'cloud') {
-    setError(''); setReading(null); setConsent(false);
+    setError(''); setReading(null); setConsent(false); setConfirmed({});
     if (where === 'device' && status !== 'available') { setConsent(true); return; } // never send without a tap
     setBusy(where);
     try {
@@ -125,7 +126,13 @@ export default function App() {
             {reading.actions.map((a, i) => (
               <View key={i} style={s.action}>
                 <Text style={s.actionTitle}>{a.title}</Text>
-                {a.due && <Text style={s.ok}>{a.due} · {t.verified}</Text>}
+                {confirmed[i] && <Text style={s.ok}>{confirmed[i]} · {t.confirmed}</Text>}
+                {!confirmed[i] && a.suggested && (
+                  <View>
+                    <Text style={s.p}>{t.suggested(a.suggested)}</Text>
+                    <Btn label={t.useDate(a.suggested)} onPress={() => setConfirmed((c) => ({ ...c, [i]: a.suggested as string }))} />
+                  </View>
+                )}
                 {a.dateCheck === 'removed' && <Text style={s.warn}>{t.removed}</Text>}
               </View>
             ))}

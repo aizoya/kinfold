@@ -4,17 +4,18 @@
 //  2. Apple's on-device model (Foundation Models) reads the text where Apple Intelligence is on.
 //  3. Otherwise ONLY the text goes to Gemini through Firebase AI Logic, and only after the caregiver
 //     taps "Yes, read it in the cloud". App Check (App Attest) protects the Gemini API.
-// Code, not AI, then checks every date against the text (verifyDates from the shared logic.js).
+// Code, not AI, then checks every date against the text (the shared logic.js), and Kinfold never sets a
+// deadline by itself: a checked date is only a SUGGESTION until the caregiver taps it.
 import { getApp } from '@react-native-firebase/app';
 import { initializeAppCheck, ReactNativeFirebaseAppCheckProvider, type AppCheck } from '@react-native-firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend } from '@react-native-firebase/ai';
 import { onDeviceStatus, readOnDevice } from '../modules/kinfold-ai';
 // @ts-ignore: shared plain-JS rules file
-import { readPrompt, translatePrompt, mergeTranslation, parseModelJson, normalizeReading, verifyDates } from './logic';
+import { readPrompt, translatePrompt, mergeTranslation, parseModelJson, normalizeReading, verifyDates, tieDatesToTasks, deadlinesFromLetter, toSuggestions } from './logic';
 
 export const CLOUD_MODEL = 'gemini-3.1-flash-lite';
 
-export type Action = { title: string; due: string | null; type: string; dateCheck?: 'verified' | 'removed' };
+export type Action = { title: string; due: string | null; type: string; suggested?: string; dateCheck?: 'verified' | 'removed' | 'suggested' | 'photo' };
 export type Reading = {
   kind: string; summary: string; actions: Action[]; questions: string[];
   source: 'on_device' | 'in_cloud'; ok: boolean; datesRemoved?: number; ms?: number;
@@ -45,7 +46,7 @@ export const deviceStatus = onDeviceStatus;
 
 function finish(raw: string, text: string, source: Reading['source'], t0: number): Reading {
   const r = normalizeReading(parseModelJson(raw), source);
-  const checked = verifyDates(r, text) as Reading;
+  const checked = toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates(r, text), text), text)) as Reading;
   return { ...checked, ms: Date.now() - t0 };
 }
 

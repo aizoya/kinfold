@@ -55,13 +55,16 @@ footer.bottom .wrap { display:flex; gap:16px; align-items:center; justify-conten
 form.interest { display:grid; gap: 12px; max-width: 520px; }
 label { font-weight: 600; font-size: 15px; display:grid; gap:6px; }
 input, textarea { font: 16px Inter, sans-serif; padding: 12px 14px; border:1px solid var(--line); border-radius: 10px; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-@media (max-width: 640px) { header.top .wrap { height:auto; padding-top:10px; padding-bottom:10px; flex-direction:column; align-items:flex-start; } }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.hero :focus-visible { outline-color: var(--gold); }
+.card .eyebrow { color: #7A5A1E; }
+#video { scroll-margin-top: 80px; }
+@media (max-width: 640px) { header.top .wrap { height:auto; padding-top:10px; padding-bottom:10px; flex-direction:column; align-items:flex-start; } header.top { position: static; } }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="lockup" href="/" aria-label="Kinfold app"><img class="c" src="/aizoya-circle.png" alt="AIZOYA logo"><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></a>
+  <a class="lockup" href="/" aria-label="Kinfold app"><img class="c" src="/aizoya-circle.png" alt=""><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></a>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="t-overview" aria-controls="overview" aria-selected="true">Overview</button>
     <button role="tab" id="t-judges" aria-controls="judges" aria-selected="false">How to test</button>
@@ -76,14 +79,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <p class="lead">Paste a patient-portal message, a pharmacy email or a bill. Gemini Nano reads it on your own computer through Firebase AI Logic, code checks the dates against the letter, and only the tasks you approve are shared with your family.</p>
   <div class="btns">
     <a class="btn gold" href="/">Open the live app</a>
-    <a class="btn ghost" href="#video" data-go="overview">Watch the 2:38 demo</a>
+    <a class="btn ghost" href="#video" data-go="overview">Watch the 2-minute demo</a>
+    <a class="btn ghost" href="https://youtu.be/qJtXs5qxlhw">Demo on YouTube</a>
     <a class="btn ghost" href="https://github.com/aizoya/kinfold">Source code (Apache-2.0)</a>
   </div>
 </div></div>
 
 <main class="wrap">
 <section class="panel on" id="overview" role="tabpanel" aria-labelledby="t-overview">
-  <div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" src="kinfold-demo.mp4" aria-label="Kinfold demo video, 2 minutes 38 seconds, captioned"></video></div>
+  <div class="video" id="video"><video controls preload="metadata" poster="/judges/poster.jpg" src="/judges/kinfold-demo.mp4" aria-label="Kinfold demo video with voice-over, 2 minutes 4 seconds"></video></div>
   <h2>Who it’s for</h2>
   <p class="muted">63 million Americans care for a family member, and about 6 in 10 also hold a job (AARP and NAC, Caregiving in the US 2025). Much of that care is paperwork, and that paperwork holds a family’s most private data.</p>
   <div class="grid">
@@ -92,15 +96,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>3. Share tasks, not letters</h3><p class="muted">Siblings get a private link to the plan, claim tasks and get a ready group text. Long ID numbers and emails are blocked.</p></div>
   </div>
   <div class="grid">
-    <figure><img src="read.jpg" alt="A patient-portal message read on the computer in 9 seconds"><figcaption>Read on this computer in 9.0 s (live app, 2019 Intel Mac, Nov 29).</figcaption></figure>
-    <figure><img src="date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
-    <figure><img src="plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
+    <figure><img src="/judges/read.jpg" alt="A patient-portal message read on the computer in 9 seconds"><figcaption>Read on this computer in 9.0 s (live app, 2019 Intel Mac, Nov 29).</figcaption></figure>
+    <figure><img src="/judges/date.jpg" alt="The app removed a date the AI invented and offers the dates found in the letter"><figcaption>The model proposed a date not in the letter; code removed it.</figcaption></figure>
+    <figure><img src="/judges/plan.jpg" alt="Family plan synced between two browsers"><figcaption>Family plan synced live between two browsers.</figcaption></figure>
   </div>
+  <div class="note"><b>Coming soon to the App Store: Kinfold for iPhone.</b> In development now (not yet released or tested on a device). It is designed to read the photo with Apple Vision on the iPhone, pull out the tasks with Apple’s on-device model where Apple Intelligence is on, and send only the text to Gemini through Firebase AI Logic, after the caregiver says yes, on other iPhones. <a href="https://github.com/aizoya/kinfold/tree/claude/ios">See the work in progress</a>.</div>
 </section>
 
 <section class="panel" id="judges" role="tabpanel" aria-labelledby="t-judges">
   <h2>How to test Kinfold</h2>
-  <p class="muted">Free, no account. All sample letters are fictional.</p>
+  <p class="muted">Free, no account. All sample letters are fictional, and their dates are in December 2026 (after those dates the tasks show as overdue). No Gemini Nano on your machine? Step 2’s cloud option works in any browser.</p>
   <ol class="steps">
     <li>Open <a href="/">the live app</a> in <b>desktop Chrome</b>. The header shows whether private reading is ready.</li>
     <li>If Chrome hasn’t downloaded Gemini Nano yet, click <b>Get private reading ready</b> (a one-time download of a few GB; Chrome’s built-in AI has hardware requirements). You can also use the cloud option, which asks before sending that one letter.</li>
@@ -113,13 +118,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   <div class="note"><b>Timing on our test machine (2019 Intel MacBook, CPU only):</b> the page wakes the on-device model as it opens; on an older laptop that can take 1–3 minutes after Chrome starts. After that, reads took 5–13 s in our tests. The very first cloud call on a new visit can take longer while App Check starts. Faster machines with a supported GPU should be quicker.</div>
   <h2>What we tested, and what we didn’t</h2>
   <div class="tablewrap"><table>
-    <tr><th>Check (Nov 29, 2026)</th><th>Result</th></tr>
+    <tr><th>Check (Nov 29–30, 2026)</th><th>Result</th></tr>
     <tr><td>Private read through Firebase AI Logic (ONLY_ON_DEVICE)</td><td>Worked; first read after warm-up 9.0 s, Spanish 12.8 s</td></tr>
     <tr><td>Invented dates caught by code</td><td>2 of 5 sample letters in testing, and again live</td></tr>
     <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
     <tr><td>Family update through App Check (PREFER_IN_CLOUD)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
     <tr><td>Unit tests</td><td>16 of 16 pass</td></tr>
-    <tr><td>Cloud reading on a phone with no on-device model</td><td>Built; not yet tested end to end</td></tr>
+    <tr><td>Cloud reading with no on-device model (ONLY_IN_CLOUD)</td><td>Worked Nov 30 in desktop Chrome with the on-device model marked unavailable: consent screen, then a 1.8 s read through App Check. Not yet tested on a phone</td></tr>
+    <tr><td>Family update offline fallback (on-device)</td><td>Built; not yet tested offline</td></tr>
   </table></div>
 </section>
 
@@ -130,7 +136,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
     <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
     <tr><td>Read on a device with no local model</td><td><code>ONLY_IN_CLOUD</code> (Gemini 3.1 Flash-Lite)</td><td>One letter, only after an explicit consent screen</td></tr>
-
     <tr><td>Write the family update</td><td><code>PREFER_IN_CLOUD</code>, on-device when offline</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
   </table></div>
   <p class="muted"><b>Why not <code>PREFER_ON_DEVICE</code> for the reader?</b> Its automatic fallback would send a private health letter to the cloud without asking. Kinfold keeps the reader on the device and asks before any cloud read. The family update, which only sees approved task lines, uses <code>PREFER_IN_CLOUD</code> with an on-device fallback.</p>
@@ -139,7 +144,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>
-  <figure style="max-width:880px"><img src="privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
+  <h2>Next: the same rules on iPhone</h2>
+  <p class="muted">Firebase AI Logic’s iOS hybrid inference uses Apple’s Foundation Models framework, which takes text only on the device. So the iPhone app (in development; coming soon to the App Store) is designed to read the photo with Apple Vision on the phone first, use the on-device model where Apple Intelligence is on, and ask before sending text to Gemini everywhere else, with the same date check (<a href="https://github.com/aizoya/kinfold/tree/claude/ios">work in progress</a>, not yet built or tested on a device).</p>
+  <figure style="max-width:880px"><img src="/judges/privacy.jpg" alt="Privacy screen: what stays on the computer, what you approve, what goes to the cloud"><figcaption>The app’s own privacy screen.</figcaption></figure>
   <p class="muted" style="margin-top:20px">Built during the submission period (all commits Nov 29–30, 2026) by AIZOYA, with Claude (Anthropic) as the coding assistant. React + Vite on Vercel.</p>
 </section>
 
@@ -166,7 +173,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 </main>
 
 <footer class="bottom"><div class="wrap">
-  <span class="lockup"><img class="c" src="/aizoya-circle.png" alt="AIZOYA logo"><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></span>
+  <span class="lockup"><img class="c" src="/aizoya-circle.png" alt=""><img class="w" src="/aizoya-wordmark-navy.png" alt="AIZOYA"></span>
   <span>Kinfold explains paperwork; it does not give medical advice. Samples are fictional. © 2026 AIZOYA</span>
 </div></footer>
 

@@ -2,7 +2,7 @@
 
 **Health paperwork, understood. Shared with family, privately.**
 
-Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, real tasks with verified dates, and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
+Kinfold is for the family caregiver: the daughter, son or spouse who gets Mom's patient-portal messages, pharmacy emails, insurance statements and bills. It reads each document **on the caregiver's own computer** with Gemini Nano through **Firebase AI Logic hybrid inference**, and turns it into plain words, real tasks with dates found in the letter, and questions for the care team. It then shares **only the task lines the caregiver approves** with the rest of the family.
 
 ## For judges
 
@@ -27,14 +27,15 @@ Three models, three privacy rules (`src/ai.js`):
 | Read a document | `ONLY_ON_DEVICE` (Gemini Nano in Chrome) with a JSON `responseConstraint` | The whole document. It never leaves the device. |
 | Translate the reading to Spanish | Same model, same side it was read on (a second step) | The reading only |
 | Read a document on a device with no local model | `ONLY_IN_CLOUD`, **only after an explicit consent screen** | That one document, not stored by Kinfold |
-| Write the family update | `PREFER_IN_CLOUD`: Gemini 3.1 Flash-Lite in the cloud; offline, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
+| Write the family update | `ONLY_IN_CLOUD`: Gemini 3.1 Flash-Lite, 20 s limit; if the cloud can't be reached, the app writes it in code from the task lines (see below) | Only the task lines the caregiver approved; helper names swapped for placeholders |
 
 Each result shows where it ran (`response.inferenceSource`) and how long it took. When the page opens, the app wakes the on-device model with a tiny request through Firebase AI Logic, so the caregiver's first read is a warm one.
 
 **Code, not AI, has the final say** (`src/logic.js`, unit-tested):
 - **Date check:** every date the model proposes must appear in the document's text, in English or Spanish formats. If it doesn't, the date is removed, flagged, and the caregiver picks the real date from the dates the code found in the letter. On the owner's 2019 Mac, Gemini Nano turned "call by December 12" into Feb 12, 2027, and the check caught it.
+- **Missed deadlines:** if the model leaves a task without a date, code looks for a deadline line in the letter about the same task ("call by December 12", "pay by 12/15/2026") and copies that exact date.
 - **Share guard:** a task line containing an 8+ digit number (member or account IDs), an email address or an identifier keyword can't be shared. The app blocks these before sharing; Firestore rules re-check on the server (`firestore.rules`): a fixed task shape, no unbroken 8+ digit runs, no email addresses.
-- **Family update check:** every update must mention only dates that are on a task, with no leftover placeholders or chatty preambles; otherwise code writes a plain update from the task lines. In our Nov 30 offline test (cloud blocked), Gemini Nano on the device invented chores and dates in 5 of 5 drafts, so offline the update is always written by code.
+- **Family update check:** every update must mention only dates that are on a task, with no leftover placeholders or chatty preambles; otherwise code writes a plain update from the task lines. We first used `PREFER_IN_CLOUD`. In our Nov 30 tests its on-device fallback (Gemini Nano) invented chores and dates in 5 of 5 drafts, and on a slow laptop a call made while Nano was warming up hung for minutes. So the writer is cloud-only, and code writes the update when the cloud can't be reached.
 - **Fixed task shape:** only `{title, due, type, owner, done, createdAt}` ever reaches Firestore. Documents and readings are never stored.
 
 Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic enforces it), **Authentication** (anonymous) and **Cloud Firestore** for the shared family plan via a private circle link.
@@ -42,7 +43,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 ## What it does
 
 1. **Read a letter:** paste a portal message or email, add a photo of a paper letter, or try a fictional sample.
-2. **See what it means:** a plain summary, "What to do" cards with verified due dates, and questions to ask the care team. Read aloud uses the browser's own speech.
+2. **See what it means:** a plain summary, "What to do" cards with due dates found in the letter, and questions to ask the care team. Read aloud uses the browser's own speech.
 3. **Share tasks, not documents:** edit a task, add it to the family plan, then invite siblings with a private link. Anyone can tap "I'll do it" and tick it off.
 4. **Family update:** one tap, and Gemini in the cloud writes a short group-chat message from the task lines only: what's done, what's open, who can take it.
 
@@ -52,7 +53,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 19 unit tests, no network
+npm test                     # 21 unit tests, no network
 ```
 
 Without Firebase config the app runs in a clearly labeled **developer mode** that calls Chrome's built-in model directly. The submitted app runs through Firebase AI Logic.

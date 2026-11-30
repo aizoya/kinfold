@@ -84,6 +84,7 @@ export default function App() {
 
   async function run(where) {
     setError(''); setReading(null); setEdits({}); setDueEdits({}); setAddedIdx({}); setConsent(false);
+    if (where === 'device' && device === 'checking') return; // still checking this device: never offer the cloud yet
     if (where === 'device' && device !== 'available' && configured) { setConsent(true); return; }
     if (where === 'device' && device !== 'available' && !configured) { setError(t.devMode); return; }
     setBusy(where);
@@ -206,7 +207,7 @@ export default function App() {
                 {dates.map((d) => <span className="chip chip-soft" key={d}>{fmtDate(d, lang)}</span>)}</div>
             )}
             <div className="row">
-              <button type="button" className="btn primary" disabled={busy || (!text.trim() && !file)} onClick={() => run('device')}>
+              <button type="button" className="btn primary" disabled={busy || device === 'checking' || (!text.trim() && !file)} onClick={() => run('device')}>
                 <Icon name="lock" />{busy === 'device' ? t.reading : t.read}
               </button>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
@@ -363,7 +364,7 @@ export default function App() {
             {update?.text && (
               <div className="update">
                 <p>{update.text}</p>
-                <span className="chip chip-soft"><Icon name={update.source === 'on_device' ? 'lock' : 'cloud'} />{update.byCode ? (update.source === 'on_device' ? t.updateCodeOffline : t.updateCode) : (update.source === 'on_device' ? t.updateDevice : t.updateCloud)}</span>
+                <span className="chip chip-soft"><Icon name={update.byCode ? 'lock' : 'cloud'} />{update.byCode ? (update.source === 'code' ? t.updateCodeOffline : t.updateCode) : t.updateCloud}</span>
                 <button type="button" className="btn small ghost" onClick={() => copy(update.text, 'u')}><Icon name="copy" />{copied === 'u' ? t.copied : t.copy}</button>
               </div>
             )}
@@ -399,7 +400,7 @@ export default function App() {
                 <div className="zone-head"><Icon name="cloud" />{lang === 'es' ? 'En la nube (Firebase)' : 'In the cloud (Firebase)'}</div>
                 <ul>
                   <li>{lang === 'es' ? 'Solo las tareas aprobadas, tal como usted las escribe (Firestore)' : 'Only the approved task lines, as you wrote them (Firestore)'}</li>
-                  <li>{lang === 'es' ? 'El mensaje familiar (PREFER_IN_CLOUD; sin conexión, en el equipo). Los nombres de quienes ayudan se cambian por marcadores; las tareas van tal como usted las escribió' : 'The family update (PREFER_IN_CLOUD; offline, on this device). Helper names are swapped for placeholders; task lines go as you wrote them'}</li>
+                  <li>{lang === 'es' ? 'El mensaje familiar (Gemini en la nube; si no hay conexión, lo escribe la app). Los nombres de quienes ayudan se cambian por marcadores; las tareas van tal como usted las escribió' : 'The family update (Gemini in the cloud; if offline, the app writes it). Helper names are swapped for placeholders; task lines go as you wrote them'}</li>
                   <li>{lang === 'es' ? 'Cartas solo si usted lo permite, en equipos sin IA privada' : 'Letters only with your OK, on devices without private AI'}</li>
                 </ul>
               </div>

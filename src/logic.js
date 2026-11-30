@@ -97,6 +97,38 @@ export function verifyDates(reading, text) {
   return { ...reading, actions, datesRemoved: removed };
 }
 
+const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
+const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
+const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
+
+/**
+ * The model sometimes leaves a task without its deadline (or proposes a wrong date that verifyDates removes).
+ * Code then looks for a deadline line in the letter ("call by December 12", "pay by 12/15/2026",
+ * "antes del 8 de diciembre") about the same task and uses that exact date. Never a guess: the date is
+ * copied from the letter, and only when the line and the task clearly match.
+ */
+export function deadlinesFromLetter(reading, text) {
+  if (!reading || typeof text !== 'string') return reading;
+  const year = (text.match(/\b(20\d\d)\b/) || [])[1] || '';
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const deadlines = lines.map((line, i) => {
+    if (!/\b(by|before|due|antes de[l]?|a m[aá]s tardar|para el)\b/i.test(line)) return null;
+    const dates = findDates(`${line} ${year}`);
+    if (dates.length !== 1) return null;
+    return { iso: dates[0], window: `${lines[i - 1] && /^\d+\./.test(line) ? '' : (lines[i - 1] || '')} ${line}`.toLowerCase() };
+  }).filter(Boolean);
+  let filled = 0;
+  const actions = reading.actions.map((a) => {
+    if (a.due) return a;
+    const own = stems(a.title);
+    const hit = deadlines.filter((d) => own.some((w) => d.window.includes(w)) || (VERBS[a.type] && VERBS[a.type].test(d.window)));
+    if (hit.length !== 1) return a;
+    filled += 1;
+    return { ...a, due: hit[0].iso, dateCheck: 'verified', dateFrom: 'letter' };
+  });
+  return { ...reading, actions, datesFilled: filled };
+}
+
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
 export function findDates(text) {
   if (typeof text !== 'string') return [];

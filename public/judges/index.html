@@ -122,11 +122,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><td>Private read through Firebase AI Logic (ONLY_ON_DEVICE)</td><td>Worked; first read after warm-up 9.0 s, Spanish 12.8 s (Nov 29)</td></tr>
     <tr><td>Invented dates caught by code</td><td>2 of 5 sample letters in testing, and again live</td></tr>
     <tr><td>Family plan sync (Firestore, anonymous Auth)</td><td>Worked across two browsers and after reload</td></tr>
-    <tr><td>Family update through App Check (PREFER_IN_CLOUD)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
-    <tr><td>Unit tests</td><td>19 of 19 pass</td></tr>
+    <tr><td>Family update through App Check (cloud)</td><td>Worked; an early version invented progress; fixed and re-tested</td></tr>
+    <tr><td>Unit tests</td><td>21 of 21 pass</td></tr>
     <tr><td>Cloud reading with no on-device model (ONLY_IN_CLOUD)</td><td>Worked Nov 30 in desktop Chrome with the on-device model marked unavailable: consent screen, then a 1.8 s read through App Check. Then on an iPhone 13 Pro Max: 2.8 s, date verified</td></tr>
     <tr><td>Private reads, 5 samples, Nov 30 (warm)</td><td>8.0 s, 5.1 s, 8.3 s, 4.7 s; Spanish letter 11.3 s with on-device translation; code removed invented dates on 2 letters</td></tr>
-    <tr><td>Family update offline (cloud blocked in the page)</td><td>The fallback ran on the device in about 2.6 s, but Gemini Nano invented chores and dates in 5 of 5 drafts. Code now writes the offline update from the task lines and rejects cloud text that mentions dates not on a task</td></tr>
+    <tr><td>Family update with the cloud blocked or slow</td><td>With <code>PREFER_IN_CLOUD</code>, the on-device fallback invented chores and dates in 5 of 5 drafts, and a call made while Gemini Nano was still warming up hung for minutes. So the writer is now <code>ONLY_IN_CLOUD</code> with a 20 s limit, and code writes the update from the task lines when the cloud can’t be reached</td></tr>
   </table></div>
 </section>
 
@@ -137,11 +137,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     <tr><th>Job</th><th>Inference mode</th><th>What it sees</th></tr>
     <tr><td>Read the letter</td><td><code>ONLY_ON_DEVICE</code>, text + image input, JSON <code>responseConstraint</code></td><td>The whole letter, on the caregiver’s computer only</td></tr>
     <tr><td>Read on a device with no local model</td><td><code>ONLY_IN_CLOUD</code> (Gemini 3.1 Flash-Lite)</td><td>One letter, only after an explicit consent screen</td></tr>
-    <tr><td>Write the family update</td><td><code>PREFER_IN_CLOUD</code>; offline, code writes it from the task lines</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
+    <tr><td>Write the family update</td><td><code>ONLY_IN_CLOUD</code>; if the cloud can’t be reached, code writes it from the task lines</td><td>Approved task lines only; helper names swapped for placeholders</td></tr>
   </table></div>
-  <p class="muted"><b>Why not <code>PREFER_ON_DEVICE</code> for the reader?</b> Its automatic fallback would send a private health letter to the cloud without asking. Kinfold keeps the reader on the device and asks before any cloud read. The family update, which only sees approved task lines, uses <code>PREFER_IN_CLOUD</code>. When it falls back to the device, our tests showed Gemini Nano inventing chores, so code writes the offline update instead.</p>
+  <p class="muted"><b>Why not <code>PREFER_ON_DEVICE</code> for the reader?</b> Its automatic fallback would send a private health letter to the cloud without asking. Kinfold keeps the reader on the device and asks before any cloud read. The family update only sees approved task lines. We first gave it <code>PREFER_IN_CLOUD</code>, but testing showed the on-device fallback inventing chores, and a call hanging while Gemini Nano warmed up. So it runs in the cloud, and code writes it when the cloud can’t be reached.</p>
   <div class="grid">
-    <div class="card"><h3>Code checks the AI</h3><p class="muted">Every date in pasted text is verified against the letter (English and Spanish formats, year-aware); dates read from photos are flagged for the caregiver. The family update must mention only dates that are on a task, and its closing question is written by code, so it only asks about open, unclaimed tasks.</p></div>
+    <div class="card"><h3>Code checks the AI</h3><p class="muted">Every date in pasted text must be found in the letter (English and Spanish formats, year-aware), and a deadline the model missed is copied from the matching line of the letter; dates read from photos are flagged for the caregiver. The family update must mention only dates that are on a task, and its closing question is written by code, so it only asks about open, unclaimed tasks.</p></div>
     <div class="card"><h3>Firebase, end to end</h3><p class="muted">App Check (reCAPTCHA Enterprise) enforced on AI Logic. Anonymous Auth and Cloud Firestore for the shared plan. Firestore rules accept only a fixed task shape and reject 8+ digit runs and emails.</p></div>
     <div class="card"><h3>Shows where it ran</h3><p class="muted">Every result shows <code>inferenceSource</code> and seconds, and a privacy screen explains what stays on the computer.</p></div>
   </div>

@@ -168,3 +168,28 @@ test('family update date check ignores ordinary words that start like months', a
   assert.equal(updateDatesOk('Groceries by Dec 10.', tasks), false);
   assert.equal(updateDatesOk('Compras el 10 de dic.', tasks), false);
 });
+
+test('a deadline the model missed is copied from the matching line of the letter, never guessed', async () => {
+  const { deadlinesFromLetter, verifyDates } = await import('../src/logic.js');
+  const { SAMPLES } = await import('../src/samples.js');
+  const portal = SAMPLES.find((x) => x.id === 'portal').text;
+  const r = deadlinesFromLetter(verifyDates({ actions: [
+    { title: 'Schedule follow-up visit', due: '2027-02-12', type: 'appointment' },
+    { title: 'Get fasting blood test', due: null, type: 'other' }] }, portal), portal);
+  assert.equal(r.actions[0].due, '2026-12-12');
+  assert.equal(r.actions[0].dateFrom, 'letter');
+  assert.equal(r.actions[1].due, null);
+  const pharmacy = SAMPLES.find((x) => x.id === 'pharmacy').text;
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pick up refill', due: null, type: 'refill' }] }, pharmacy).actions[0].due, '2026-12-04');
+  const bill = SAMPLES.find((x) => x.id === 'bill').text;
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the X-ray bill', due: null, type: 'payment' }] }, bill).actions[0].due, '2026-12-15');
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Walk 20 minutes', due: null, type: 'other' }] }, portal).actions[0].due, null);
+});
+
+test('the family writer is cloud-only with a code fallback (no on-device draft is ever used)', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
+  const writer = src.slice(src.indexOf('familyWriter: getGenerativeModel'), src.indexOf('}),', src.indexOf('familyWriter: getGenerativeModel')));
+  assert.ok(writer.includes('InferenceMode.ONLY_IN_CLOUD'));
+  assert.ok(src.includes("setTimeout(() => reject(new Error('timeout')), 20000)"));
+});

@@ -56,6 +56,11 @@ const MONTHS = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
 };
 
+// A year written in the letter: 20xx standing alone. Digits inside a phone or account number
+// ("(555) 016-2004") are not a year (held-out benchmark, Dec 3: a phone number set a 2004 deadline).
+const YEAR_RE = /(?<![\d-])(20\d\d)(?![\d-])/g;
+const yearsIn = (t) => [...String(t).matchAll(YEAR_RE)].map((x) => x[1]);
+
 /**
  * Deterministic check: does this ISO date actually appear in the document?
  * Accepts "December 12", "Dec 12", "12 de diciembre", "12/12/2026", "12/12", "2026-12-12".
@@ -66,7 +71,7 @@ export function dateAppearsIn(text, iso) {
   if (!d || typeof text !== 'string') return false;
   const [y, m, day] = d.split('-').map(Number);
   const t = text.toLowerCase();
-  const years = [...t.matchAll(/\b(20\d\d)\b/g)].map((x) => Number(x[1]));
+  const years = yearsIn(t).map(Number);
   // A date written without a year counts only for a year the document mentions (or any year if none).
   const yearOk = (written) => (written ? Number(written) === y : years.length === 0 || years.includes(y));
   const yr = '(?:,?\\s+(20\\d\\d))?';
@@ -90,7 +95,7 @@ export function dateAppearsIn(text, iso) {
  * the date within 60 days before or about 10 months after today. The caregiver still confirms every date.
  */
 export function inferYears(reading, text, today = new Date()) {
-  if (!reading || typeof text !== 'string' || /\b20\d\d\b/.test(text)) return reading;
+  if (!reading || typeof text !== 'string' || yearsIn(text).length) return reading;
   const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const actions = reading.actions.map((a) => {
     const d = cleanDate(a.due);
@@ -237,7 +242,7 @@ export function tieDatesToTasks(reading, text) {
  */
 export function deadlinesFromLetter(reading, text) {
   if (!reading || typeof text !== 'string') return reading;
-  const year = (text.match(/\b(20\d\d)\b/) || [])[1] || '';
+  const year = yearsIn(text)[0] || '';
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const deadlines = lines.map((line, i) => {
     // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
@@ -276,7 +281,7 @@ export function findDates(text) {
   if (typeof text !== 'string') return [];
   const t = text.toLowerCase();
   const out = new Set();
-  const yearHint = (t.match(/\b(20\d\d)\b/) || [])[1];
+  const yearHint = yearsIn(t)[0];
   const add = (y, m, d) => {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (cleanDate(iso)) out.add(iso);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseModelJson, cleanDate, normalizeReading, shareBlockReason, toFamilyTask, daysUntil, sortTasks, readPrompt,
-  dateAppearsIn, verifyDates, findDates,
+  dateAppearsIn, verifyDates, findDates, inferYears, tieDatesToTasks, deadlinesFromLetter,
 } from '../src/logic.js';
 
 test('parses fenced JSON and rejects junk', () => {
@@ -298,4 +298,30 @@ test('Grace round 5: no deadline is set by code; dates become suggestions the ca
   assert.equal(r[0].due, null); assert.equal(r[0].suggested ?? null, null);
   const ai = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
   assert.ok(ai.includes('reading = toSuggestions(reading)') && ai.includes('toSuggestions(deadlinesFromLetter('));
+});
+
+// Benchmark findings, Dec 3 2026 (bench/README.md)
+test('a letter with no year gets the upcoming year, not the model\'s guess', () => {
+  const text = 'Please pick it up by Dec 9. Prescriptions not picked up are returned to stock.';
+  const r = inferYears({ actions: [{ title: 'Pick up prescription', due: '2024-12-09', type: 'refill' }] }, text, new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2026-12-09');
+  const jan = inferYears({ actions: [{ title: 'Return form', due: '2024-01-07', type: 'form' }] }, 'Return the form by Jan. 7.', new Date(2026, 11, 3));
+  assert.equal(jan.actions[0].due, '2027-01-07');
+  // a letter that writes its year keeps the model's date for the date check to judge
+  const kept = inferYears({ actions: [{ title: 'Pay', due: '2024-12-09', type: 'payment' }] }, 'Pay by December 9, 2026.', new Date(2026, 11, 3));
+  assert.equal(kept.actions[0].due, '2024-12-09');
+});
+
+test('digits in a phone number are not a year', () => {
+  const text = 'Pay the full balance on or before December 19.\nPayment plans are available; call (555) 016-2004.';
+  const filled = deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, text);
+  assert.notEqual(filled.actions[0].due, '2004-12-19');
+  const fixed = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, new Date(2026, 11, 3));
+  assert.equal(fixed.actions[0].due, '2026-12-19'); // the phone number did not count as the letter's year
+});
+
+test('the title\'s own verb counts when the model picked the wrong task type', () => {
+  const text = 'Your prescription for metformin 500 mg is ready.\nPlease pick it up by December 9, 2026. Call us with questions.';
+  const r = tieDatesToTasks(verifyDates({ actions: [{ title: 'Pick up prescription', due: '2026-12-09', type: 'payment' }] }, text), text);
+  assert.equal(r.actions[0].due, '2026-12-09');
 });

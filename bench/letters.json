@@ -1,0 +1,1606 @@
+[
+ {
+  "id": "en-01-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "prescription",
+  "text": "December 1, 2026\n\nHello Harold Baptiste,\nYour prescription for lisinopril 10 mg is ready at Harbor Pharmacy.\nPlease pick it up by December 9, 2026. Prescriptions not picked up are returned to stock after that date.\nQuestions? Call us at (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "prescription",
+     "refill",
+     "medic",
+     "pharmacy"
+    ],
+    "due": "2026-12-09",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-01-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "prescription",
+  "text": "December 3, 2026\n\nHello Rosa Delgado,\nYour prescription for donepezil 5 mg is ready at Maple Street Pharmacy.\nPlease pick it up by Dec 10. Prescriptions not picked up are returned to stock after that date.\nQuestions? Call us at (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "prescription",
+     "refill",
+     "medic",
+     "pharmacy"
+    ],
+    "due": "2026-12-10",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-01-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "prescription",
+  "text": "December 8, 2026\n\nHello Lucia Ferreira,\nYour prescription for donepezil 5 mg is ready at Sunrise Drug.\nPlease pick it up by December 17. Prescriptions not picked up are returned to stock after that date.\nQuestions? Call us at (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "prescription",
+     "refill",
+     "medic",
+     "pharmacy"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-01-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "prescription",
+  "text": "December 15, 2026\n\nHello Rosa Delgado,\nYour prescription for levothyroxine 50 mcg is ready at Corner Rx.\nPlease pick it up by 12/24/2026. Prescriptions not picked up are returned to stock after that date.\nQuestions? Call us at (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "prescription",
+     "refill",
+     "medic",
+     "pharmacy"
+    ],
+    "due": "2026-12-24",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-02-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Appointment reminder from Lakeside Family Medicine\n\nLucia Ferreira has an appointment with Dr. Sofia Marquez on December 22, 2026 at 10:30 AM.\nPlease complete the new-patient intake forms in the portal before December 19, 2026.\nYour last visit was on November 8, 2026.\nBring your insurance card and a list of your medicines.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "attend",
+     "visit",
+     "cita",
+     "go to"
+    ],
+    "due": "2026-12-22",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "intake",
+     "formulario"
+    ],
+    "due": "2026-12-19",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "list",
+     "insurance"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-02-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "appointment",
+  "text": "Appointment reminder from Lakeside Family Medicine\n\nHarold Baptiste has an appointment with Dr. Ken Abiola on Dec 22 at 10:30 AM.\nPlease complete the new-patient intake forms in the portal before Dec 19.\nYour last visit was on Nov 9.\nBring your insurance card and a list of your medicines.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "attend",
+     "visit",
+     "cita",
+     "go to"
+    ],
+    "due": "2026-12-22",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "intake",
+     "formulario"
+    ],
+    "due": "2026-12-19",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "list",
+     "insurance"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-02-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Appointment reminder from Cedar Hill Medical Group\n\nRosa Delgado has an appointment with Dr. Sofia Marquez on December 24 at 10:30 AM.\nPlease complete the new-patient intake forms in the portal before December 21.\nYour last visit was on November 18.\nBring your insurance card and a list of your medicines.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "attend",
+     "visit",
+     "cita",
+     "go to"
+    ],
+    "due": "2026-12-24",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "intake",
+     "formulario"
+    ],
+    "due": "2026-12-21",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "list",
+     "insurance"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-02-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "appointment",
+  "text": "Appointment reminder from Northgate Primary Care\n\nEleanor Price has an appointment with Dr. Ken Abiola on 12/27/2026 at 10:30 AM.\nPlease complete the new-patient intake forms in the portal before 12/24/2026.\nYour last visit was on 11/19/2026.\nBring your insurance card and a list of your medicines.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "attend",
+     "visit",
+     "cita",
+     "go to"
+    ],
+    "due": "2026-12-27",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "intake",
+     "formulario"
+    ],
+    "due": "2026-12-24",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "list",
+     "insurance"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-03-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "bill",
+  "text": "Lakeside Family Medicine - Patient Statement\nStatement date: December 1, 2026\nPatient: Joan Whitfield\nYour insurance processed this claim on November 16, 2026.\nAmount you owe: $447.10\nPayment due by December 26, 2026.\nIf you have questions about this bill, call our billing office at (555) 017-4410.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "bill",
+     "payment",
+     "pagar",
+     "balance"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   },
+   {
+    "keys": [
+     "call",
+     "billing",
+     "question"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-03-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "bill",
+  "text": "Bayview Heart Clinic - Patient Statement\nStatement date: Dec 3\nPatient: Harold Baptiste\nYour insurance processed this claim on Nov 18.\nAmount you owe: $389.93\nPayment due by Dec 26.\nIf you have questions about this bill, call our billing office at (555) 017-4410.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "bill",
+     "payment",
+     "pagar",
+     "balance"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   },
+   {
+    "keys": [
+     "call",
+     "billing",
+     "question"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-03-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "bill",
+  "text": "Cedar Hill Medical Group - Patient Statement\nStatement date: December 8\nPatient: Manuel Ortega\nYour insurance processed this claim on November 23.\nAmount you owe: $230.39\nPayment due by December 29.\nIf you have questions about this bill, call our billing office at (555) 017-4410.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "bill",
+     "payment",
+     "pagar",
+     "balance"
+    ],
+    "due": "2026-12-29",
+    "required": true
+   },
+   {
+    "keys": [
+     "call",
+     "billing",
+     "question"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-03-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "bill",
+  "text": "Cedar Hill Medical Group - Patient Statement\nStatement date: 12/15/2026\nPatient: Walter Kim\nYour insurance processed this claim on 11/30/2026.\nAmount you owe: $210.97\nPayment due by 1/5/2027.\nIf you have questions about this bill, call our billing office at (555) 017-4410.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "bill",
+     "payment",
+     "pagar",
+     "balance"
+    ],
+    "due": "2027-01-05",
+    "required": true
+   },
+   {
+    "keys": [
+     "call",
+     "billing",
+     "question"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-04-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "insurance",
+  "text": "Bright Path Medicare\nExplanation of Benefits - THIS IS NOT A BILL\nMember: Lucia Ferreira\nDate of service: November 1, 2026\nProvider: Lakeside Family Medicine\nYour provider may bill you up to $80.00 for this service.\nIf you disagree with this decision, you may file an appeal. Your appeal must reach us by January 30, 2027.",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "disagree",
+     "apelaci"
+    ],
+    "due": "2027-01-30",
+    "required": false
+   },
+   {
+    "keys": [
+     "pay",
+     "bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-04-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "insurance",
+  "text": "Bright Path Medicare\nExplanation of Benefits - THIS IS NOT A BILL\nMember: Lucia Ferreira\nDate of service: Nov 3\nProvider: Bayview Heart Clinic\nYour provider may bill you up to $80.00 for this service.\nIf you disagree with this decision, you may file an appeal. Your appeal must reach us by Feb 1.",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "disagree",
+     "apelaci"
+    ],
+    "due": "2027-02-01",
+    "required": false
+   },
+   {
+    "keys": [
+     "pay",
+     "bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-04-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan\nExplanation of Benefits - THIS IS NOT A BILL\nMember: Eleanor Price\nDate of service: November 8\nProvider: Lakeside Family Medicine\nYour provider may bill you up to $80.00 for this service.\nIf you disagree with this decision, you may file an appeal. Your appeal must reach us by February 6.",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "disagree",
+     "apelaci"
+    ],
+    "due": "2027-02-06",
+    "required": false
+   },
+   {
+    "keys": [
+     "pay",
+     "bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-04-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "insurance",
+  "text": "Bright Path Medicare\nExplanation of Benefits - THIS IS NOT A BILL\nMember: Rosa Delgado\nDate of service: 11/15/2026\nProvider: Bayview Heart Clinic\nYour provider may bill you up to $80.00 for this service.\nIf you disagree with this decision, you may file an appeal. Your appeal must reach us by 2/13/2027.",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "disagree",
+     "apelaci"
+    ],
+    "due": "2027-02-13",
+    "required": false
+   },
+   {
+    "keys": [
+     "pay",
+     "bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-05-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "portal_message",
+  "text": "Message from Dr. Ken Abiola's office\n\nHi, your lab results from last week are in your portal.\nPlease call the clinic by December 8, 2026 to schedule your follow-up visit.\nYou do not need to pay the lab bill by December 15, 2026; your insurance is still reviewing it.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "follow",
+     "schedul",
+     "clinic",
+     "llam"
+    ],
+    "due": "2026-12-08",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "lab bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-05-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "portal_message",
+  "text": "Message from Dr. Ken Abiola's office\n\nHi, your lab results from last week are in your portal.\nPlease call the clinic by Dec 10 to schedule your follow-up visit.\nYou do not need to pay the lab bill by Dec 17; your insurance is still reviewing it.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "follow",
+     "schedul",
+     "clinic",
+     "llam"
+    ],
+    "due": "2026-12-10",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "lab bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-05-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "portal_message",
+  "text": "Message from Dr. Paul Greaves's office\n\nHi, your lab results from last week are in your portal.\nPlease call the clinic by December 17 to schedule your follow-up visit.\nYou do not need to pay the lab bill by December 22; your insurance is still reviewing it.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "follow",
+     "schedul",
+     "clinic",
+     "llam"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "lab bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-05-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "portal_message",
+  "text": "Message from Dr. Ken Abiola's office\n\nHi, your lab results from last week are in your portal.\nPlease call the clinic by 12/26/2026 to schedule your follow-up visit.\nYou do not need to pay the lab bill by 12/29/2026; your insurance is still reviewing it.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "follow",
+     "schedul",
+     "clinic",
+     "llam"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "lab bill"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-06-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan - Coverage Review\nMember: Walter Kim\nWe started reviewing a request for home health services on November 26, 2026.\nTo continue, we need the signed medical release form returned by December 14, 2026.\nYou can mail it or upload it in the member portal.",
+  "tasks": [
+   {
+    "keys": [
+     "form",
+     "release",
+     "return",
+     "sign",
+     "send",
+     "upload",
+     "mail"
+    ],
+    "due": "2026-12-14",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-06-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan - Coverage Review\nMember: Lucia Ferreira\nWe started reviewing a request for home health services on Nov 28.\nTo continue, we need the signed medical release form returned by Dec 18.\nYou can mail it or upload it in the member portal.",
+  "tasks": [
+   {
+    "keys": [
+     "form",
+     "release",
+     "return",
+     "sign",
+     "send",
+     "upload",
+     "mail"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-06-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan - Coverage Review\nMember: Harold Baptiste\nWe started reviewing a request for home health services on December 3.\nTo continue, we need the signed medical release form returned by December 18.\nYou can mail it or upload it in the member portal.",
+  "tasks": [
+   {
+    "keys": [
+     "form",
+     "release",
+     "return",
+     "sign",
+     "send",
+     "upload",
+     "mail"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-06-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "insurance",
+  "text": "Golden Years Advantage - Coverage Review\nMember: Walter Kim\nWe started reviewing a request for home health services on 12/10/2026.\nTo continue, we need the signed medical release form returned by 12/30/2026.\nYou can mail it or upload it in the member portal.",
+  "tasks": [
+   {
+    "keys": [
+     "form",
+     "release",
+     "return",
+     "sign",
+     "send",
+     "upload",
+     "mail"
+    ],
+    "due": "2026-12-30",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-07-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Hello Manuel Ortega,\nYour screening mammogram is scheduled for December 14, 2026 at 9:00 AM at Lakeside Family Medicine.\nYour new glasses are ready at the optical shop. Please pick them up by December 6, 2026.\nThank you.",
+  "tasks": [
+   {
+    "keys": [
+     "mammogram",
+     "screening",
+     "mamograf"
+    ],
+    "due": "2026-12-14",
+    "required": true
+   },
+   {
+    "keys": [
+     "glasses",
+     "optical",
+     "lentes",
+     "gafas"
+    ],
+    "due": "2026-12-06",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-07-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "appointment",
+  "text": "Hello Eleanor Price,\nYour screening mammogram is scheduled for Dec 15 at 9:00 AM at Cedar Hill Medical Group.\nYour new glasses are ready at the optical shop. Please pick them up by Dec 9.\nThank you.",
+  "tasks": [
+   {
+    "keys": [
+     "mammogram",
+     "screening",
+     "mamograf"
+    ],
+    "due": "2026-12-15",
+    "required": true
+   },
+   {
+    "keys": [
+     "glasses",
+     "optical",
+     "lentes",
+     "gafas"
+    ],
+    "due": "2026-12-09",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-07-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Hello Harold Baptiste,\nYour screening mammogram is scheduled for December 17 at 9:00 AM at Bayview Heart Clinic.\nYour new glasses are ready at the optical shop. Please pick them up by December 13.\nThank you.",
+  "tasks": [
+   {
+    "keys": [
+     "mammogram",
+     "screening",
+     "mamograf"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   },
+   {
+    "keys": [
+     "glasses",
+     "optical",
+     "lentes",
+     "gafas"
+    ],
+    "due": "2026-12-13",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-07-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "appointment",
+  "text": "Hello Lucia Ferreira,\nYour screening mammogram is scheduled for 12/26/2026 at 9:00 AM at Lakeside Family Medicine.\nYour new glasses are ready at the optical shop. Please pick them up by 12/21/2026.\nThank you.",
+  "tasks": [
+   {
+    "keys": [
+     "mammogram",
+     "screening",
+     "mamograf"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   },
+   {
+    "keys": [
+     "glasses",
+     "optical",
+     "lentes",
+     "gafas"
+    ],
+    "due": "2026-12-21",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-08-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "appointment",
+  "text": "APPOINTMENT NOTICE\nPatient: Dorothy Nash\nAppt: 12/16/2026 2:15 PM with Dr. Paul Greaves\nCopay due at time of visit.\nPlease confirm by calling (555) 012-7781 by 12/12/2026.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "appt",
+     "attend",
+     "visit",
+     "cita"
+    ],
+    "due": "2026-12-16",
+    "required": true
+   },
+   {
+    "keys": [
+     "confirm",
+     "confirmar"
+    ],
+    "due": "2026-12-12",
+    "required": true
+   },
+   {
+    "keys": [
+     "copay"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-08-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "appointment",
+  "text": "APPOINTMENT NOTICE\nPatient: Eleanor Price\nAppt: 12/18/2026 2:15 PM with Dr. Paul Greaves\nCopay due at time of visit.\nPlease confirm by calling (555) 012-7781 by 12/14/2026.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "appt",
+     "attend",
+     "visit",
+     "cita"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   },
+   {
+    "keys": [
+     "confirm",
+     "confirmar"
+    ],
+    "due": "2026-12-14",
+    "required": true
+   },
+   {
+    "keys": [
+     "copay"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-08-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "APPOINTMENT NOTICE\nPatient: Joan Whitfield\nAppt: 12/23/2026 2:15 PM with Dr. Amara Lin\nCopay due at time of visit.\nPlease confirm by calling (555) 012-7781 by 12/19/2026.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "appt",
+     "attend",
+     "visit",
+     "cita"
+    ],
+    "due": "2026-12-23",
+    "required": true
+   },
+   {
+    "keys": [
+     "confirm",
+     "confirmar"
+    ],
+    "due": "2026-12-19",
+    "required": true
+   },
+   {
+    "keys": [
+     "copay"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-08-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "appointment",
+  "text": "APPOINTMENT NOTICE\nPatient: Rosa Delgado\nAppt: 12/30/2026 2:15 PM with Dr. Amara Lin\nCopay due at time of visit.\nPlease confirm by calling (555) 012-7781 by 12/26/2026.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "appt",
+     "attend",
+     "visit",
+     "cita"
+    ],
+    "due": "2026-12-30",
+    "required": true
+   },
+   {
+    "keys": [
+     "confirm",
+     "confirmar"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   },
+   {
+    "keys": [
+     "copay"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-09-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "appointment",
+  "text": "December 1, 2026\n\nDear Lucia Ferreira,\nOur records show you are due for your annual wellness visit.\nPlease call Lakeside Family Medicine at (555) 019-3301 to schedule at a time that works for you.\nWe look forward to seeing you.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "schedul",
+     "wellness",
+     "visit",
+     "llam"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-09-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "appointment",
+  "text": "Dec 3\n\nDear Joan Whitfield,\nOur records show you are due for your annual wellness visit.\nPlease call Bayview Heart Clinic at (555) 019-3301 to schedule at a time that works for you.\nWe look forward to seeing you.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "schedul",
+     "wellness",
+     "visit",
+     "llam"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-09-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "December 8\n\nDear Manuel Ortega,\nOur records show you are due for your annual wellness visit.\nPlease call Bayview Heart Clinic at (555) 019-3301 to schedule at a time that works for you.\nWe look forward to seeing you.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "schedul",
+     "wellness",
+     "visit",
+     "llam"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-09-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "appointment",
+  "text": "December 15, 2026\n\nDear Walter Kim,\nOur records show you are due for your annual wellness visit.\nPlease call Northgate Primary Care at (555) 019-3301 to schedule at a time that works for you.\nWe look forward to seeing you.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "schedul",
+     "wellness",
+     "visit",
+     "llam"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "en-10-1",
+  "lang": "en",
+  "style": "long",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan - Annual Notice of Changes\nMember: Walter Kim\nYour plan's monthly premium will change starting January 1, 2027.\nReview the changes and compare plans. To switch plans, enroll before open enrollment ends on December 7, 2026.\nIf you do nothing, you will stay in your current plan.",
+  "tasks": [
+   {
+    "keys": [
+     "review",
+     "compare",
+     "enroll",
+     "switch",
+     "plan"
+    ],
+    "due": "2026-12-07",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-10-2",
+  "lang": "en",
+  "style": "short",
+  "kind": "insurance",
+  "text": "Golden Years Advantage - Annual Notice of Changes\nMember: Lucia Ferreira\nYour plan's monthly premium will change starting January 1, 2027.\nReview the changes and compare plans. To switch plans, enroll before open enrollment ends on December 7, 2026.\nIf you do nothing, you will stay in your current plan.",
+  "tasks": [
+   {
+    "keys": [
+     "review",
+     "compare",
+     "enroll",
+     "switch",
+     "plan"
+    ],
+    "due": "2026-12-07",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-10-3",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Bright Path Medicare - Annual Notice of Changes\nMember: Joan Whitfield\nYour plan's monthly premium will change starting January 1, 2027.\nReview the changes and compare plans. To switch plans, enroll before open enrollment ends on December 7, 2026.\nIf you do nothing, you will stay in your current plan.",
+  "tasks": [
+   {
+    "keys": [
+     "review",
+     "compare",
+     "enroll",
+     "switch",
+     "plan"
+    ],
+    "due": "2026-12-07",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "en-10-4",
+  "lang": "en",
+  "style": "num",
+  "kind": "insurance",
+  "text": "Evergreen Senior Plan - Annual Notice of Changes\nMember: Rosa Delgado\nYour plan's monthly premium will change starting January 1, 2027.\nReview the changes and compare plans. To switch plans, enroll before open enrollment ends on December 7, 2026.\nIf you do nothing, you will stay in your current plan.",
+  "tasks": [
+   {
+    "keys": [
+     "review",
+     "compare",
+     "enroll",
+     "switch",
+     "plan"
+    ],
+    "due": "2026-12-07",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-01-1",
+  "lang": "es",
+  "style": "long",
+  "kind": "prescription",
+  "text": "1 de diciembre de 2026\n\nHola Manuel Ortega:\nSu receta de donepezil 5 mg está lista en Corner Rx.\nPor favor recójala antes del 8 de diciembre de 2026. Después de esa fecha la devolvemos al inventario.\n¿Preguntas? Llame al (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "recog",
+     "receta",
+     "prescription",
+     "medic",
+     "refill"
+    ],
+    "due": "2026-12-08",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-01-2",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "prescription",
+  "text": "3 de diciembre de 2026\n\nHola Lucia Ferreira:\nSu receta de metformin 500 mg está lista en Sunrise Drug.\nPor favor recójala antes del 10 de diciembre. Después de esa fecha la devolvemos al inventario.\n¿Preguntas? Llame al (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "recog",
+     "receta",
+     "prescription",
+     "medic",
+     "refill"
+    ],
+    "due": "2026-12-10",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-01-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "prescription",
+  "text": "8 de diciembre de 2026\n\nHola Eleanor Price:\nSu receta de donepezil 5 mg está lista en Corner Rx.\nPor favor recójala antes del 12/15/2026. Después de esa fecha la devolvemos al inventario.\n¿Preguntas? Llame al (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "recog",
+     "receta",
+     "prescription",
+     "medic",
+     "refill"
+    ],
+    "due": "2026-12-15",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-01-4",
+  "lang": "es",
+  "style": "long",
+  "kind": "prescription",
+  "text": "15 de diciembre de 2026\n\nHola Lucia Ferreira:\nSu receta de metformin 500 mg está lista en Harbor Pharmacy.\nPor favor recójala antes del 22 de diciembre de 2026. Después de esa fecha la devolvemos al inventario.\n¿Preguntas? Llame al (555) 014-2290.",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "recog",
+     "receta",
+     "prescription",
+     "medic",
+     "refill"
+    ],
+    "due": "2026-12-22",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-02-1",
+  "lang": "es",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Recordatorio de cita - Northgate Primary Care\n\nManuel Ortega tiene una cita con Dr. Sofia Marquez el 15 de diciembre de 2026 a las 10:30 a. m.\nPor favor llene los formularios de admisión en el portal antes del 11 de diciembre de 2026.\nTraiga su tarjeta del seguro.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "cita",
+     "attend",
+     "visit",
+     "asist"
+    ],
+    "due": "2026-12-15",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "formulario",
+     "admis",
+     "intake"
+    ],
+    "due": "2026-12-11",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "tarjeta",
+     "traiga"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-02-2",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Recordatorio de cita - Cedar Hill Medical Group\n\nJoan Whitfield tiene una cita con Dr. Ken Abiola el 17 de diciembre a las 10:30 a. m.\nPor favor llene los formularios de admisión en el portal antes del 13 de diciembre.\nTraiga su tarjeta del seguro.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "cita",
+     "attend",
+     "visit",
+     "asist"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "formulario",
+     "admis",
+     "intake"
+    ],
+    "due": "2026-12-13",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "tarjeta",
+     "traiga"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-02-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "appointment",
+  "text": "Recordatorio de cita - Bayview Heart Clinic\n\nLucia Ferreira tiene una cita con Dr. Ken Abiola el 12/22/2026 a las 10:30 a. m.\nPor favor llene los formularios de admisión en el portal antes del 12/18/2026.\nTraiga su tarjeta del seguro.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "cita",
+     "attend",
+     "visit",
+     "asist"
+    ],
+    "due": "2026-12-22",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "formulario",
+     "admis",
+     "intake"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "tarjeta",
+     "traiga"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-02-4",
+  "lang": "es",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Recordatorio de cita - Northgate Primary Care\n\nDorothy Nash tiene una cita con Dr. Paul Greaves el 29 de diciembre de 2026 a las 10:30 a. m.\nPor favor llene los formularios de admisión en el portal antes del 25 de diciembre de 2026.\nTraiga su tarjeta del seguro.",
+  "tasks": [
+   {
+    "keys": [
+     "appointment",
+     "cita",
+     "attend",
+     "visit",
+     "asist"
+    ],
+    "due": "2026-12-29",
+    "required": true
+   },
+   {
+    "keys": [
+     "form",
+     "formulario",
+     "admis",
+     "intake"
+    ],
+    "due": "2026-12-25",
+    "required": true
+   },
+   {
+    "keys": [
+     "bring",
+     "card",
+     "tarjeta",
+     "traiga"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-03-1",
+  "lang": "es",
+  "style": "long",
+  "kind": "bill",
+  "text": "Bayview Heart Clinic - Estado de cuenta\nFecha del estado de cuenta: 1 de diciembre de 2026\nPaciente: Eleanor Price\nSu seguro procesó este reclamo el 19 de noviembre de 2026.\nSaldo a pagar: $212.40\nFecha límite de pago: 26 de diciembre de 2026.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "bill",
+     "balance",
+     "saldo",
+     "factura"
+    ],
+    "due": "2026-12-26",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-03-2",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "bill",
+  "text": "Northgate Primary Care - Estado de cuenta\nFecha del estado de cuenta: 3 de diciembre\nPaciente: Walter Kim\nSu seguro procesó este reclamo el 21 de noviembre.\nSaldo a pagar: $212.40\nFecha límite de pago: 28 de diciembre.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "bill",
+     "balance",
+     "saldo",
+     "factura"
+    ],
+    "due": "2026-12-28",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-03-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "bill",
+  "text": "Northgate Primary Care - Estado de cuenta\nFecha del estado de cuenta: 12/8/2026\nPaciente: Harold Baptiste\nSu seguro procesó este reclamo el 11/26/2026.\nSaldo a pagar: $212.40\nFecha límite de pago: 1/2/2027.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "bill",
+     "balance",
+     "saldo",
+     "factura"
+    ],
+    "due": "2027-01-02",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-03-4",
+  "lang": "es",
+  "style": "long",
+  "kind": "bill",
+  "text": "Bayview Heart Clinic - Estado de cuenta\nFecha del estado de cuenta: 15 de diciembre de 2026\nPaciente: Dorothy Nash\nSu seguro procesó este reclamo el 3 de diciembre de 2026.\nSaldo a pagar: $212.40\nFecha límite de pago: 9 de enero de 2027.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "bill",
+     "balance",
+     "saldo",
+     "factura"
+    ],
+    "due": "2027-01-09",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-04-1",
+  "lang": "es",
+  "style": "long",
+  "kind": "portal_message",
+  "text": "Mensaje de la oficina de Dr. Amara Lin\n\nSus resultados de laboratorio ya están en el portal.\nPor favor llame a la clínica antes del 10 de diciembre de 2026 para programar su cita de seguimiento.\nNo tiene que pagar la factura del laboratorio antes del 17 de diciembre de 2026; su seguro todavía la está revisando.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "follow",
+     "seguimiento",
+     "schedul",
+     "program"
+    ],
+    "due": "2026-12-10",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "lab"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-04-2",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "portal_message",
+  "text": "Mensaje de la oficina de Dr. Sofia Marquez\n\nSus resultados de laboratorio ya están en el portal.\nPor favor llame a la clínica antes del 12 de diciembre para programar su cita de seguimiento.\nNo tiene que pagar la factura del laboratorio antes del 19 de diciembre; su seguro todavía la está revisando.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "follow",
+     "seguimiento",
+     "schedul",
+     "program"
+    ],
+    "due": "2026-12-12",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "lab"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-04-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "portal_message",
+  "text": "Mensaje de la oficina de Dr. Paul Greaves\n\nSus resultados de laboratorio ya están en el portal.\nPor favor llame a la clínica antes del 12/17/2026 para programar su cita de seguimiento.\nNo tiene que pagar la factura del laboratorio antes del 12/24/2026; su seguro todavía la está revisando.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "follow",
+     "seguimiento",
+     "schedul",
+     "program"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "lab"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-04-4",
+  "lang": "es",
+  "style": "long",
+  "kind": "portal_message",
+  "text": "Mensaje de la oficina de Dr. Sofia Marquez\n\nSus resultados de laboratorio ya están en el portal.\nPor favor llame a la clínica antes del 24 de diciembre de 2026 para programar su cita de seguimiento.\nNo tiene que pagar la factura del laboratorio antes del 31 de diciembre de 2026; su seguro todavía la está revisando.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "follow",
+     "seguimiento",
+     "schedul",
+     "program"
+    ],
+    "due": "2026-12-24",
+    "required": true
+   },
+   {
+    "keys": [
+     "pay",
+     "pag",
+     "lab"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "es-05-1",
+  "lang": "es",
+  "style": "long",
+  "kind": "appointment",
+  "text": "1 de diciembre de 2026\n\nEstimado/a Joan Whitfield:\nSegún nuestros registros, ya le toca su visita anual de bienestar.\nPor favor llame a Lakeside Family Medicine al (555) 019-3301 para hacer una cita cuando le convenga.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "schedul",
+     "cita",
+     "wellness",
+     "bienestar",
+     "visit"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-05-2",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "3 de diciembre de 2026\n\nEstimado/a Walter Kim:\nSegún nuestros registros, ya le toca su visita anual de bienestar.\nPor favor llame a Bayview Heart Clinic al (555) 019-3301 para hacer una cita cuando le convenga.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "schedul",
+     "cita",
+     "wellness",
+     "bienestar",
+     "visit"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-05-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "appointment",
+  "text": "8 de diciembre de 2026\n\nEstimado/a Joan Whitfield:\nSegún nuestros registros, ya le toca su visita anual de bienestar.\nPor favor llame a Cedar Hill Medical Group al (555) 019-3301 para hacer una cita cuando le convenga.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "schedul",
+     "cita",
+     "wellness",
+     "bienestar",
+     "visit"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "es-05-4",
+  "lang": "es",
+  "style": "long",
+  "kind": "appointment",
+  "text": "15 de diciembre de 2026\n\nEstimado/a Lucia Ferreira:\nSegún nuestros registros, ya le toca su visita anual de bienestar.\nPor favor llame a Northgate Primary Care al (555) 019-3301 para hacer una cita cuando le convenga.",
+  "tasks": [
+   {
+    "keys": [
+     "call",
+     "llam",
+     "schedul",
+     "cita",
+     "wellness",
+     "bienestar",
+     "visit"
+    ],
+    "due": null,
+    "required": true
+   }
+  ]
+ }
+]

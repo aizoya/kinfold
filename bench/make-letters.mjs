@@ -85,7 +85,7 @@ const EN_TEMPLATES = [
   (base) => {
     const appt = add(base, 15); const confirm = add(base, 11);
     return { kind: 'appointment', text: `APPOINTMENT NOTICE\nPatient: ${pick(PEOPLE)}\nAppt: ${en(appt, 'num')} 2:15 PM with ${pick(DOCS)}\nCopay due at time of visit.\nPlease confirm by calling (555) 012-7781 by ${en(confirm, 'num')}.`,
-      tasks: [T(['appointment', 'appt', 'attend', 'visit', 'cita'], iso(appt)), T(['confirm', 'confirmar'], iso(confirm)), T(['copay'], 'any', false)] };
+      tasks: [T(['attend', 'go to', 'asist'], iso(appt)), T(['confirm', 'confirmar'], iso(confirm)), T(['copay'], 'any', false)] };
   },
   // 9 no deadline at all, only the letter date
   (base, s) => ({ kind: 'appointment', text: `${en(base, s === 'num' ? 'long' : s)}\n\nDear ${pick(PEOPLE)},\nOur records show you are due for your annual wellness visit.\nPlease call ${pick(CLINICS)} at (555) 019-3301 to schedule at a time that works for you.\nWe look forward to seeing you.`,
@@ -94,7 +94,7 @@ const EN_TEMPLATES = [
   (base) => {
     const end = new Date(Date.UTC(2026, 11, 7)); const start = new Date(Date.UTC(2027, 0, 1));
     return { kind: 'insurance', text: `${pick(PLANS)} - Annual Notice of Changes\nMember: ${pick(PEOPLE)}\nYour plan's monthly premium will change starting ${en(start, 'long')}.\nReview the changes and compare plans. To switch plans, enroll before open enrollment ends on ${en(end, 'long')}.\nIf you do nothing, you will stay in your current plan.`,
-      tasks: [T(['review', 'compare', 'enroll', 'switch', 'plan'], iso(end), false)] };
+      tasks: [T(['enroll', 'switch', 'inscrib'], iso(end), false), T(['review', 'compare'], 'any', false)] };
   },
 ];
 

@@ -83,6 +83,27 @@ export function dateAppearsIn(text, iso) {
   }));
 }
 
+/**
+ * A letter that never writes a year ("pick it up by Dec 9") leaves the year to the reader. Gemini Nano
+ * often guesses a past year (2022 to 2024 in our Dec 3 benchmark), and dateAppearsIn accepts any year when
+ * the letter has none. So when the letter has no year at all, code sets the year itself: the one that puts
+ * the date within 60 days before or about 10 months after today. The caregiver still confirms every date.
+ */
+export function inferYears(reading, text, today = new Date()) {
+  if (!reading || typeof text !== 'string' || /\b20\d\d\b/.test(text)) return reading;
+  const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const actions = reading.actions.map((a) => {
+    const d = cleanDate(a.due);
+    if (!d) return a;
+    const md = d.slice(5);
+    const fits = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
+      .map((y) => `${y}-${md}`).filter((c) => cleanDate(c))
+      .find((c) => { const days = (Date.parse(`${c}T00:00:00Z`) - t0) / 86400000; return days >= -60 && days <= 305; });
+    return fits && fits !== d ? { ...a, due: fits, dateFix: 'year' } : a;
+  });
+  return { ...reading, actions };
+}
+
 /** Apply the date check to a reading: unverified dates are removed and flagged, never shown as fact. */
 export function verifyDates(reading, text) {
   if (!reading || typeof text !== 'string') return reading;
@@ -98,7 +119,7 @@ export function verifyDates(reading, text) {
 }
 
 const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
-const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
+const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|recoj|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
 const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
 // Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
 // through the type verb (+1), never as identifying words.
@@ -159,6 +180,11 @@ function verbObject(type, line) {
   const obj = rest.split(/\b(?:by|before|due|deadline|antes|para el|a m[aá]s tardar|vence|so|to schedule|within)\b/)[0];
   return stems(obj).filter((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
 }
+/** The task kind named by the title's own first word, when the letter line uses that same kind of verb. */
+function titleVerbType(title, line) {
+  const first = String(title || '').toLowerCase().trim().split(/\s+/)[0] || '';
+  return Object.keys(VERBS).find((k) => VERBS[k].test(first) && VERBS[k].test(line)) || null;
+}
 /**
  * How clearly a line of the letter is about this task: identifying words count double, a matching action
  * verb adds one. A verb-only match ("Pay by December 20") counts only when the verb's object does not name
@@ -167,10 +193,13 @@ function verbObject(type, line) {
 export function taskLineScore(a, line) {
   const l = String(line || '').toLowerCase();
   const hits = taskWordHits(a, l);
-  const verb = VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0;
+  // The model's task type can be wrong ("Pick up prescription" typed as a payment), so the verb the title
+  // itself starts with counts too.
+  const type = VERBS[a.type] && VERBS[a.type].test(l) ? a.type : titleVerbType(a.title, l);
+  const verb = type ? 1 : 0;
   if (!hits && verb) {
     const own = idStems(a.title);
-    if (verbObject(a.type, l).some((w) => !own.includes(w))) return 0;
+    if (verbObject(type, l).some((w) => !own.includes(w))) return 0;
   }
   return hits * 2 + verb;
 }

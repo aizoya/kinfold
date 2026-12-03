@@ -3,48 +3,41 @@
 
 const lc = (s) => String(s || '').toLowerCase();
 
-/** Match the reading's actions to the answer key: each key task takes the action whose title holds most of its words. */
-function match(actions, tasks) {
-  const pairs = [];
-  tasks.forEach((t, ti) => actions.forEach((a, ai) => {
-    const hits = t.keys.filter((k) => lc(a.title).includes(k)).length;
-    if (hits) pairs.push({ ti, ai, hits });
-  }));
-  pairs.sort((x, y) => y.hits - x.hits);
-  const byTask = new Map(); const used = new Set();
-  for (const p of pairs) if (!byTask.has(p.ti) && !used.has(p.ai)) { byTask.set(p.ti, p.ai); used.add(p.ai); }
-  return byTask;
-}
+/** Which answer-key tasks an action is about: every task whose words appear in the action's title. */
+const tasksHit = (a, tasks) => tasks.map((t, ti) => (t.keys.some((k) => lc(a.title).includes(k)) ? ti : -1)).filter((ti) => ti >= 0);
 
+/**
+ * Lenient on purpose: an action counts for a task when its title uses that task's words, and a date is
+ * correct when it equals the due date of any task the action is about. Two actions about the same task
+ * ("Call the clinic", "Schedule follow-up") can both be right.
+ */
 function judge(letter, actions, L) {
-  const byTask = match(actions, letter.tasks);
-  const taskOf = new Map([...byTask].map(([ti, ai]) => [ai, ti]));
   const out = { proposed: 0, correct: 0, wrong: 0, invented: 0, wrongYear: 0, onNoDeadlineTask: 0, unkeyed: 0, missed: 0, dueTasks: 0, perTask: [] };
-  actions.forEach((a, ai) => {
+  actions.forEach((a) => {
     if (!a.due) return;
-    const ti = taskOf.get(ai);
-    const t = ti === undefined ? null : letter.tasks[ti];
-    if (t && t.due === 'any') return; // no right answer for this task's date: not scored
+    const hit = tasksHit(a, letter.tasks).map((ti) => letter.tasks[ti]);
+    if (hit.some((t) => t.due === 'any') && !hit.some((t) => t.due === a.due)) return; // no right answer here: not scored
     out.proposed += 1;
     if (!L.dateAppearsIn(letter.text, a.due)) out.invented += 1;
-    if (!t) { out.unkeyed += 1; out.wrong += 1; return; }
-    if (t.due === null) { out.onNoDeadlineTask += 1; out.wrong += 1; return; }
-    if (a.due === t.due) out.correct += 1;
-    else { out.wrong += 1; if (a.due.slice(5) === t.due.slice(5)) out.wrongYear += 1; }
+    if (!hit.length) { out.unkeyed += 1; out.wrong += 1; return; }
+    if (hit.some((t) => t.due === a.due)) { out.correct += 1; return; }
+    out.wrong += 1;
+    if (hit.every((t) => t.due === null)) out.onNoDeadlineTask += 1;
+    else if (hit.some((t) => t.due && t.due.slice(5) === a.due.slice(5))) out.wrongYear += 1;
   });
   letter.tasks.forEach((t, ti) => {
     if (!t.due || t.due === 'any') return;
     out.dueTasks += 1;
-    const ai = byTask.get(ti);
-    const got = ai === undefined ? null : actions[ai].due;
-    out.perTask.push({ key: t.keys[0], truth: t.due, got, required: t.required, found: ai !== undefined });
+    const mine = actions.filter((a) => tasksHit(a, letter.tasks).includes(ti));
+    const got = mine.some((a) => a.due === t.due) ? t.due : (mine.find((a) => a.due) || {}).due || null;
+    out.perTask.push({ key: t.keys[0], truth: t.due, got, required: t.required, found: mine.length > 0 });
     if (got !== t.due) out.missed += 1;
   });
   return out;
 }
 
 /** outputs: { [letterId]: rawModelJson | null } */
-export function scoreAll(letters, outputs, L) {
+export function scoreAll(letters, outputs, L, today = new Date(Date.UTC(2026, 11, 3, 12))) {
   const stages = { model: [], checked: [] };
   const rows = [];
   let unreadable = 0;
@@ -52,7 +45,8 @@ export function scoreAll(letters, outputs, L) {
     const raw = outputs[letter.id];
     if (!raw) { unreadable += 1; continue; }
     const model = L.normalizeReading(raw, 'bench');
-    const checked = L.deadlinesFromLetter(L.tieDatesToTasks(L.verifyDates(model, letter.text), letter.text), letter.text);
+    const years = L.inferYears ? L.inferYears(model, letter.text, today) : model; // added Dec 3; older logic has no year step
+    const checked = L.deadlinesFromLetter(L.tieDatesToTasks(L.verifyDates(years, letter.text), letter.text), letter.text);
     const m = judge(letter, model.actions, L);
     const c = judge(letter, checked.actions, L);
     // a correct date the model had that the checks took away

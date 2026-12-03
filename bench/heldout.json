@@ -1,0 +1,610 @@
+[
+ {
+  "id": "hen-1-1",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "other",
+  "text": "Lab order for Tomas Reyes\nYour doctor ordered fasting blood work before your next visit.\nPlease have your blood drawn at Valley Lab Services no later than December 14. Do not eat after midnight the night before.\nYour next appointment is December 24 at 11:00 AM.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "draw",
+     "fasting"
+    ],
+    "due": "2026-12-14",
+    "required": true
+   },
+   {
+    "keys": [
+     "attend",
+     "appointment",
+     "visit"
+    ],
+    "due": "2026-12-24",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-1-2",
+  "lang": "en",
+  "style": "num",
+  "kind": "other",
+  "text": "Lab order for Helen Park\nYour doctor ordered fasting blood work before your next visit.\nPlease have your blood drawn at Valley Lab Services no later than 12/17/2026. Do not eat after midnight the night before.\nYour next appointment is 12/27/2026 at 11:00 AM.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "draw",
+     "fasting"
+    ],
+    "due": "2026-12-17",
+    "required": true
+   },
+   {
+    "keys": [
+     "attend",
+     "appointment",
+     "visit"
+    ],
+    "due": "2026-12-27",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-1-3",
+  "lang": "en",
+  "style": "long",
+  "kind": "other",
+  "text": "Lab order for Victor Salas\nYour doctor ordered fasting blood work before your next visit.\nPlease have your blood drawn at Pine Ridge Lab no later than December 18, 2026. Do not eat after midnight the night before.\nYour next appointment is December 28, 2026 at 11:00 AM.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "draw",
+     "fasting"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   },
+   {
+    "keys": [
+     "attend",
+     "appointment",
+     "visit"
+    ],
+    "due": "2026-12-28",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-1-4",
+  "lang": "en",
+  "style": "short",
+  "kind": "other",
+  "text": "Lab order for Ernesto Vidal\nYour doctor ordered fasting blood work before your next visit.\nPlease have your blood drawn at Pine Ridge Lab no later than Dec. 25. Do not eat after midnight the night before.\nYour next appointment is Jan. 4 at 11:00 AM.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "draw",
+     "fasting"
+    ],
+    "due": "2026-12-25",
+    "required": true
+   },
+   {
+    "keys": [
+     "attend",
+     "appointment",
+     "visit"
+    ],
+    "due": "2027-01-04",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-2-1",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Bright Steps Nursing\nA nurse will visit Helen Park at home on December 7 between 9 and 11 AM to check the wound dressing.\nAn adult must be at home to let the nurse in. To reschedule, call (555) 013-8802 at least one day ahead.",
+  "tasks": [
+   {
+    "keys": [
+     "nurse",
+     "home",
+     "visit",
+     "be ",
+     "enfermer"
+    ],
+    "due": "2026-12-07",
+    "required": true
+   },
+   {
+    "keys": [
+     "reschedul",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-2-2",
+  "lang": "en",
+  "style": "num",
+  "kind": "appointment",
+  "text": "Comfort Home Health\nA nurse will visit Tomas Reyes at home on 12/10/2026 between 9 and 11 AM to check the wound dressing.\nAn adult must be at home to let the nurse in. To reschedule, call (555) 013-8802 at least one day ahead.",
+  "tasks": [
+   {
+    "keys": [
+     "nurse",
+     "home",
+     "visit",
+     "be ",
+     "enfermer"
+    ],
+    "due": "2026-12-10",
+    "required": true
+   },
+   {
+    "keys": [
+     "reschedul",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-2-3",
+  "lang": "en",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Bright Steps Nursing\nA nurse will visit Victor Salas at home on December 14, 2026 between 9 and 11 AM to check the wound dressing.\nAn adult must be at home to let the nurse in. To reschedule, call (555) 013-8802 at least one day ahead.",
+  "tasks": [
+   {
+    "keys": [
+     "nurse",
+     "home",
+     "visit",
+     "be ",
+     "enfermer"
+    ],
+    "due": "2026-12-14",
+    "required": true
+   },
+   {
+    "keys": [
+     "reschedul",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-2-4",
+  "lang": "en",
+  "style": "short",
+  "kind": "appointment",
+  "text": "Bright Steps Nursing\nA nurse will visit Helen Park at home on Dec. 18 between 9 and 11 AM to check the wound dressing.\nAn adult must be at home to let the nurse in. To reschedule, call (555) 013-8802 at least one day ahead.",
+  "tasks": [
+   {
+    "keys": [
+     "nurse",
+     "home",
+     "visit",
+     "be ",
+     "enfermer"
+    ],
+    "due": "2026-12-18",
+    "required": true
+   },
+   {
+    "keys": [
+     "reschedul",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-3-1",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "bill",
+  "text": "PAST DUE NOTICE\nPatient: Ruth Okafor\nThis account is past due. Balance: $264.00\nTo keep this account out of collections, pay the full balance on or before December 19.\nPayment plans are available; call (555) 016-2004.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "balance",
+     "payment",
+     "bill"
+    ],
+    "due": "2026-12-19",
+    "required": true
+   },
+   {
+    "keys": [
+     "plan",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-3-2",
+  "lang": "en",
+  "style": "num",
+  "kind": "bill",
+  "text": "PAST DUE NOTICE\nPatient: Victor Salas\nThis account is past due. Balance: $278.00\nTo keep this account out of collections, pay the full balance on or before 12/19/2026.\nPayment plans are available; call (555) 016-2004.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "balance",
+     "payment",
+     "bill"
+    ],
+    "due": "2026-12-19",
+    "required": true
+   },
+   {
+    "keys": [
+     "plan",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-3-3",
+  "lang": "en",
+  "style": "long",
+  "kind": "bill",
+  "text": "PAST DUE NOTICE\nPatient: Ruth Okafor\nThis account is past due. Balance: $259.00\nTo keep this account out of collections, pay the full balance on or before December 20, 2026.\nPayment plans are available; call (555) 016-2004.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "balance",
+     "payment",
+     "bill"
+    ],
+    "due": "2026-12-20",
+    "required": true
+   },
+   {
+    "keys": [
+     "plan",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-3-4",
+  "lang": "en",
+  "style": "short",
+  "kind": "bill",
+  "text": "PAST DUE NOTICE\nPatient: Ruth Okafor\nThis account is past due. Balance: $228.00\nTo keep this account out of collections, pay the full balance on or before Dec. 28.\nPayment plans are available; call (555) 016-2004.",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "balance",
+     "payment",
+     "bill"
+    ],
+    "due": "2026-12-28",
+    "required": true
+   },
+   {
+    "keys": [
+     "plan",
+     "call"
+    ],
+    "due": "any",
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "hen-4-1",
+  "lang": "en",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Medi-Cal Renewal Notice\nBeneficiary: Agnes Moreau\nIt is time to renew your coverage. Sign and return the enclosed renewal form by December 25.\nIf we do not receive it, your coverage may end on January 25.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "form",
+     "return",
+     "sign",
+     "send",
+     "mail"
+    ],
+    "due": "2026-12-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hen-4-2",
+  "lang": "en",
+  "style": "num",
+  "kind": "insurance",
+  "text": "Medi-Cal Renewal Notice\nBeneficiary: Ernesto Vidal\nIt is time to renew your coverage. Sign and return the enclosed renewal form by 12/25/2026.\nIf we do not receive it, your coverage may end on 1/25/2027.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "form",
+     "return",
+     "sign",
+     "send",
+     "mail"
+    ],
+    "due": "2026-12-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hen-4-3",
+  "lang": "en",
+  "style": "long",
+  "kind": "insurance",
+  "text": "Medi-Cal Renewal Notice\nBeneficiary: Helen Park\nIt is time to renew your coverage. Sign and return the enclosed renewal form by January 5, 2027.\nIf we do not receive it, your coverage may end on February 5, 2027.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "form",
+     "return",
+     "sign",
+     "send",
+     "mail"
+    ],
+    "due": "2027-01-05",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hen-4-4",
+  "lang": "en",
+  "style": "short",
+  "kind": "insurance",
+  "text": "Medi-Cal Renewal Notice\nBeneficiary: Agnes Moreau\nIt is time to renew your coverage. Sign and return the enclosed renewal form by Jan. 7.\nIf we do not receive it, your coverage may end on Feb. 7.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "form",
+     "return",
+     "sign",
+     "send",
+     "mail"
+    ],
+    "due": "2027-01-07",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-1-1",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Pine Ridge Lab\nHola Agnes Moreau:\nSu cita para análisis de sangre es el 13 de diciembre a las 8:00 a. m.\nVenga en ayunas: no coma nada después de la medianoche.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "sangre",
+     "análisis",
+     "analisis",
+     "attend",
+     "appointment",
+     "cita",
+     "test"
+    ],
+    "due": "2026-12-13",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-1-2",
+  "lang": "es",
+  "style": "long",
+  "kind": "appointment",
+  "text": "Valley Lab Services\nHola Ernesto Vidal:\nSu cita para análisis de sangre es el 13 de diciembre de 2026 a las 8:00 a. m.\nVenga en ayunas: no coma nada después de la medianoche.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "sangre",
+     "análisis",
+     "analisis",
+     "attend",
+     "appointment",
+     "cita",
+     "test"
+    ],
+    "due": "2026-12-13",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-1-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "appointment",
+  "text": "Valley Lab Services\nHola Ernesto Vidal:\nSu cita para análisis de sangre es el 12/20/2026 a las 8:00 a. m.\nVenga en ayunas: no coma nada después de la medianoche.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "sangre",
+     "análisis",
+     "analisis",
+     "attend",
+     "appointment",
+     "cita",
+     "test"
+    ],
+    "due": "2026-12-20",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-1-4",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "appointment",
+  "text": "Pine Ridge Lab\nHola Agnes Moreau:\nSu cita para análisis de sangre es el 21 de diciembre a las 8:00 a. m.\nVenga en ayunas: no coma nada después de la medianoche.",
+  "tasks": [
+   {
+    "keys": [
+     "blood",
+     "lab",
+     "sangre",
+     "análisis",
+     "analisis",
+     "attend",
+     "appointment",
+     "cita",
+     "test"
+    ],
+    "due": "2026-12-21",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-2-1",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Aviso de renovación de Medi-Cal\nBeneficiario: Tomas Reyes\nEs hora de renovar su cobertura. Firme y envíe el formulario de renovación a más tardar el 23 de diciembre.\nSi no lo recibimos, su cobertura podría terminar.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "renov",
+     "form",
+     "formulario",
+     "send",
+     "sign",
+     "envi",
+     "firm",
+     "return"
+    ],
+    "due": "2026-12-23",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-2-2",
+  "lang": "es",
+  "style": "long",
+  "kind": "insurance",
+  "text": "Aviso de renovación de Medi-Cal\nBeneficiario: Helen Park\nEs hora de renovar su cobertura. Firme y envíe el formulario de renovación a más tardar el 29 de diciembre de 2026.\nSi no lo recibimos, su cobertura podría terminar.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "renov",
+     "form",
+     "formulario",
+     "send",
+     "sign",
+     "envi",
+     "firm",
+     "return"
+    ],
+    "due": "2026-12-29",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-2-3",
+  "lang": "es",
+  "style": "num",
+  "kind": "insurance",
+  "text": "Aviso de renovación de Medi-Cal\nBeneficiario: Ernesto Vidal\nEs hora de renovar su cobertura. Firme y envíe el formulario de renovación a más tardar el 12/30/2026.\nSi no lo recibimos, su cobertura podría terminar.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "renov",
+     "form",
+     "formulario",
+     "send",
+     "sign",
+     "envi",
+     "firm",
+     "return"
+    ],
+    "due": "2026-12-30",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "hes-2-4",
+  "lang": "es",
+  "style": "noyear",
+  "kind": "insurance",
+  "text": "Aviso de renovación de Medi-Cal\nBeneficiario: Tomas Reyes\nEs hora de renovar su cobertura. Firme y envíe el formulario de renovación a más tardar el 5 de enero.\nSi no lo recibimos, su cobertura podría terminar.",
+  "tasks": [
+   {
+    "keys": [
+     "renew",
+     "renov",
+     "form",
+     "formulario",
+     "send",
+     "sign",
+     "envi",
+     "firm",
+     "return"
+    ],
+    "due": "2027-01-05",
+    "required": true
+   }
+  ]
+ }
+]

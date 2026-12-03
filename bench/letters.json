@@ -776,11 +776,9 @@
   "tasks": [
    {
     "keys": [
-     "appointment",
-     "appt",
      "attend",
-     "visit",
-     "cita"
+     "go to",
+     "asist"
     ],
     "due": "2026-12-16",
     "required": true
@@ -811,11 +809,9 @@
   "tasks": [
    {
     "keys": [
-     "appointment",
-     "appt",
      "attend",
-     "visit",
-     "cita"
+     "go to",
+     "asist"
     ],
     "due": "2026-12-18",
     "required": true
@@ -846,11 +842,9 @@
   "tasks": [
    {
     "keys": [
-     "appointment",
-     "appt",
      "attend",
-     "visit",
-     "cita"
+     "go to",
+     "asist"
     ],
     "due": "2026-12-23",
     "required": true
@@ -881,11 +875,9 @@
   "tasks": [
    {
     "keys": [
-     "appointment",
-     "appt",
      "attend",
-     "visit",
-     "cita"
+     "go to",
+     "asist"
     ],
     "due": "2026-12-30",
     "required": true
@@ -996,13 +988,19 @@
   "tasks": [
    {
     "keys": [
-     "review",
-     "compare",
      "enroll",
      "switch",
-     "plan"
+     "inscrib"
     ],
     "due": "2026-12-07",
+    "required": false
+   },
+   {
+    "keys": [
+     "review",
+     "compare"
+    ],
+    "due": "any",
     "required": false
    }
   ]
@@ -1016,13 +1014,19 @@
   "tasks": [
    {
     "keys": [
-     "review",
-     "compare",
      "enroll",
      "switch",
-     "plan"
+     "inscrib"
     ],
     "due": "2026-12-07",
+    "required": false
+   },
+   {
+    "keys": [
+     "review",
+     "compare"
+    ],
+    "due": "any",
     "required": false
    }
   ]
@@ -1036,13 +1040,19 @@
   "tasks": [
    {
     "keys": [
-     "review",
-     "compare",
      "enroll",
      "switch",
-     "plan"
+     "inscrib"
     ],
     "due": "2026-12-07",
+    "required": false
+   },
+   {
+    "keys": [
+     "review",
+     "compare"
+    ],
+    "due": "any",
     "required": false
    }
   ]
@@ -1056,13 +1066,19 @@
   "tasks": [
    {
     "keys": [
-     "review",
-     "compare",
      "enroll",
      "switch",
-     "plan"
+     "inscrib"
     ],
     "due": "2026-12-07",
+    "required": false
+   },
+   {
+    "keys": [
+     "review",
+     "compare"
+    ],
+    "due": "any",
     "required": false
    }
   ]

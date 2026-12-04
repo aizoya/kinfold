@@ -56,11 +56,19 @@ const MONTHS = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
 };
 
-// A year written in the letter: 20xx standing alone. Digits inside a phone or account number
-// ("(555) 016-2004") are not a year (held-out benchmark, Dec 3: a phone number set a 2004 deadline).
-// A year inside a written date with dashes ("2025-12-20", "12-20-2025") still counts.
-const YEAR_RE = /(?<![\d-])(20\d\d)(?![\d-])|(?<![\d-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])|(?<![\d-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g;
-const yearsIn = (t) => [...String(t).matchAll(YEAR_RE)].map((x) => x[1] || x[2] || x[3]);
+// The letter's year counts only where it is written as part of a date: "December 9, 2026", "December 2026",
+// "9 de diciembre de 2026", "12/09/2026", "12/09/26", "2026-12-09" or "12-09-2026". A 20xx anywhere else is
+// not a year: phone and account numbers ("(555) 016-2004", "555.016.2004"), amounts ("$2015.40"), street
+// numbers ("2020 Telegraph Ave") or codes ("FY2025") (held-out benchmark, Dec 3: a phone number set a 2004 deadline).
+const MONTH_WORDS = [...MONTHS.en, ...MONTHS.short, ...MONTHS.es].join('|');
+const YEAR_RES = [
+  new RegExp(`\\b(?:${MONTH_WORDS})\\.?\\s+(?:\\d{1,2}(?:st|nd|rd|th)?,?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
+  /\bde\s+(20\d\d)(?![\d-])/gi,
+  /(?<![\d/.-])\d{1,2}\/\d{1,2}\/(20\d\d|\d\d)(?![\d/])/g,
+  /(?<![\d.-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])/g,
+  /(?<![\d.-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g,
+];
+const yearsIn = (t) => YEAR_RES.flatMap((re) => [...String(t).matchAll(re)].map((x) => (x[1].length === 2 ? `20${x[1]}` : x[1])));
 
 /**
  * Deterministic check: does this ISO date actually appear in the document?
@@ -93,19 +101,26 @@ export function dateAppearsIn(text, iso) {
  * A letter that never writes a year ("pick it up by Dec 9") leaves the year to the reader. Gemini Nano
  * often guesses a past year (2022 to 2024 in our Dec 3 benchmark), and dateAppearsIn accepts any year when
  * the letter has none. So when the letter has no year at all, code sets the year itself: the one that puts
- * the date within 60 days before or about 10 months after today. The caregiver still confirms every date.
+ * the date within 60 days before or about 10 months after today, unless the model's own year already puts
+ * it within about 6 months back or 10 months ahead. The caregiver still confirms every date.
  */
 export function inferYears(reading, text, today = new Date()) {
   if (!reading || typeof text !== 'string' || yearsIn(text).length) return reading;
   const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const actions = reading.actions.map((a) => {
+  const daysFrom = (iso) => (Date.parse(`${iso}T00:00:00Z`) - t0) / 86400000;
+  const actions = (reading.actions || []).map((a) => {
     const d = cleanDate(a.due);
     if (!d) return a;
+    // The model's own year stands when it puts the date within about 6 months back or 10 months ahead,
+    // so an overdue notice ("was due October 1") keeps this year's date.
+    const own = daysFrom(d);
+    if (own >= -183 && own <= 305) return a;
     const md = d.slice(5);
     const fits = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
       .map((y) => `${y}-${md}`).filter((c) => cleanDate(c))
-      .find((c) => { const days = (Date.parse(`${c}T00:00:00Z`) - t0) / 86400000; return days >= -60 && days <= 305; });
-    return fits && fits !== d ? { ...a, due: fits, dateFix: 'year' } : a;
+      .find((c) => { const days = daysFrom(c); return days >= -60 && days <= 305; });
+    // No year fits (Feb 29 outside a leap year): no date is safer than the model's guess.
+    return fits ? { ...a, due: fits, dateFix: 'year' } : { ...a, due: null, dateFix: 'year' };
   });
   return { ...reading, actions };
 }
@@ -125,7 +140,7 @@ export function verifyDates(reading, text) {
 }
 
 const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
-const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|recoj|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
+const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|ll[aá]m)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|rec[oó]j|refill)/, form: /\b(send|return|submit|appeal|env[ií])/ };
 const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
 // Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
 // through the type verb (+1), never as identifying words.
@@ -248,9 +263,9 @@ export function deadlinesFromLetter(reading, text) {
   const deadlines = lines.map((line, i) => {
     // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
     if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
-    const dates = findDates(`${line} ${year}`);
+    const dates = findDates(line, year);
     if (dates.length !== 1) return null;
-    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(`${c} ${year}`).length) || line;
+    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(c, year).length) || line;
     return { iso: dates[0], line: dateContext(line, clause), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
@@ -278,11 +293,12 @@ export function deadlinesFromLetter(reading, text) {
 }
 
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
-export function findDates(text) {
+export function findDates(text, year = '') {
   if (typeof text !== 'string') return [];
   const t = text.toLowerCase();
   const out = new Set();
-  const yearHint = yearsIn(t)[0];
+  // the text's own year first, else the year the whole letter writes
+  const yearHint = yearsIn(t)[0] || year;
   const add = (y, m, d) => {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (cleanDate(iso)) out.add(iso);

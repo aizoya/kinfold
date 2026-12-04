@@ -26,7 +26,7 @@ Gemini Nano through Chrome's Prompt API on a 2019 Intel MacBook, using Kinfold's
 |---|---|---|---|---|---|---|
 | Gemini Nano alone | 52 | 33 | 19 | 16 | 0 | 33 |
 | + code checks on `main` | 27 | 17 | 10 | 10 | 0 | 15 |
-| + code checks on this branch | 31 | 31 | **0** | 0 | 0 | 29 |
+| + code checks on this branch | 35 | 35 | **0** | 0 | 0 | 33 |
 
 **Set 2: 24 held-out letters**
 
@@ -44,14 +44,15 @@ Gemini Nano through Chrome's Prompt API on a 2019 Intel MacBook, using Kinfold's
 
 ## What changed on this branch (`src/logic.js`)
 
-- `inferYears`: when a letter writes no year at all, code sets the year that puts the date within 60 days before or about 10 months after today.
-- A year must stand alone: digits inside a phone or account number are not a year.
-- The verb that starts the task's title counts as well as the model's task type, and Spanish "recójala" counts as a pickup.
-- 3 new unit tests (31 in all).
+- `inferYears`: when a letter writes no year at all, code sets the year that puts the date within 60 days before or about 10 months after today. The model's own year stands when it already puts the date within about 6 months back or 10 months ahead (an overdue notice keeps this year's date). A Feb 29 that fits no year is dropped.
+- A year counts only where it is written as part of a date ("December 9, 2026", "12/09/26", "2026-12-09", "9 de diciembre de 2026"). Phone and account numbers, amounts, street numbers and codes are not a year.
+- The verb that starts the task's title counts as well as the model's task type, and accented Spanish verbs ("recójala", "envíe", "llámenos") count.
+- Photos and PDFs have no letter text for code to check, so these checks apply to pasted text only.
+- 9 new unit tests (37 in all), after an independent review found the gaps above.
 
 ## Limits (read before quoting these numbers)
 
 - The rules were changed after looking at set 1, and the phone-number fix came from looking at set 2. So both sets are now "seen". The next step is a fresh set, ideally written by someone else, and then real letters with personal details removed.
-- The checks still miss most deadlines: on this branch they suggest 42 of the 96 true deadlines, about the same as the model alone (44), but with no wrong ones. Most misses are tasks the model never listed (for example "attend the appointment") or dates the checks could not tie to a task, especially when the model writes English task titles for a Spanish letter.
+- The checks still miss most deadlines: on this branch they suggest 46 of the 96 true deadlines, slightly more than the model alone (44), and none wrong. Most misses are tasks the model never listed (for example "attend the appointment") or dates the checks could not tie to a task, especially when the model writes English task titles for a Spanish letter.
 - 84 letters from 21 templates is small. Wording in real paperwork is far more varied.
 - One model, one laptop, one run. Gemini Nano's output can change between runs and Chrome versions.

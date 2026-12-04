@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseModelJson, cleanDate, normalizeReading, shareBlockReason, toFamilyTask, daysUntil, sortTasks, readPrompt,
-  dateAppearsIn, verifyDates, findDates, inferYears, tieDatesToTasks, deadlinesFromLetter,
+  dateAppearsIn, verifyDates, findDates, inferYears, tieDatesToTasks, deadlinesFromLetter, taskLineScore,
 } from '../src/logic.js';
 
 test('parses fenced JSON and rejects junk', () => {
@@ -315,7 +315,7 @@ test('a letter with no year gets the upcoming year, not the model\'s guess', () 
 test('digits in a phone number are not a year', () => {
   const text = 'Pay the full balance on or before December 19.\nPayment plans are available; call (555) 016-2004.';
   const filled = deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, text);
-  assert.notEqual(filled.actions[0].due, '2004-12-19');
+  assert.equal(filled.actions[0].due, null);
   const fixed = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, new Date(2026, 11, 3));
   assert.equal(fixed.actions[0].due, '2026-12-19'); // the phone number did not count as the letter's year
 });
@@ -335,4 +335,39 @@ test('a year written inside a dashed date still counts as the letter\'s year', (
   // a phone number with dashes still is not a year
   const phone = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, 'Pay by December 19. Call 1-800-555-2004.', new Date(2026, 11, 3));
   assert.equal(phone.actions[0].due, '2026-12-19');
+});
+
+test('amounts, street numbers, dotted phone numbers and codes are not a year', () => {
+  const T = new Date(2026, 11, 3);
+  for (const extra of ['Call 555.016.2004.', 'Balance: $2015.40.', 'Clinic, 2020 Telegraph Ave.', 'Account FY2025.', 'Ref ABC2023.']) {
+    const text = `Pay the full balance on or before December 19.\n${extra}`;
+    const filled = deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, text);
+    assert.equal(filled.actions[0].due, null, extra);
+    const fixed = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, T);
+    assert.equal(fixed.actions[0].due, '2026-12-19', extra);
+  }
+  assert.ok(!findDates('Total due: $2019.00 by Dec 9.').includes('2019-12-09'));
+});
+
+test('a two-digit year in a slashed date counts as the letter\'s year', () => {
+  const r = inferYears({ actions: [{ title: 'Return form', due: '2025-09-15', type: 'form' }] }, 'Return the form by 9/15/25.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2025-09-15');
+});
+
+test('an overdue notice with no year keeps this year\'s date', () => {
+  const r = inferYears({ actions: [{ title: 'Pay balance', due: '2026-10-01', type: 'payment' }] }, 'Your payment was due October 1.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2026-10-01');
+});
+
+test('Feb 29 with no year that fits is dropped, and a reading with no actions does not throw', () => {
+  const r = inferYears({ actions: [{ title: 'Renew', due: '2024-02-29', type: 'form' }] }, 'Renew by Feb 29.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, null);
+  assert.doesNotThrow(() => inferYears({}, 'Pay by Dec 9.'));
+});
+
+test('accented Spanish verbs count as the task\'s verb', () => {
+  const pick = { title: 'Recoger medicina', due: null, type: 'refill' };
+  assert.ok(taskLineScore(pick, 'Por favor recójala antes del 9 de diciembre.') > 0);
+  const send = { title: 'Enviar formulario', due: null, type: 'form' };
+  assert.ok(taskLineScore(send, 'Envíe el formulario antes del 15 de diciembre.') > 0);
 });

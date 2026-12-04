@@ -8,7 +8,7 @@
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   toSuggestions, READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
-  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter, tieDatesToTasks,
+  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter, tieDatesToTasks, inferYears,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -128,7 +128,7 @@ async function readDirect(input, lang) {
   let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
   if (lang === 'es' && raw) raw = mergeTranslation(raw, parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA })));
   s.destroy();
-  const reading = toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text), input.text));
+  const reading = toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates(inferYears(normalizeReading(raw, 'on_device'), input.text), input.text), input.text), input.text));
   reading.ms = Math.round(performance.now() - started);
   reading.dev = true;
   return reading;
@@ -170,7 +170,7 @@ export async function readDocument(input, lang, where = 'device') {
   // Code, not AI, decides whether each date is real: it must appear in the document's text, on a line
   // about that task. These checks run on the reading in the letter's own words, BEFORE any translation.
   let reading = normalizeReading(raw, source);
-  if (input.text && !input.file) reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(reading, input.text), input.text), input.text);
+  if (input.text && !input.file) reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(inferYears(reading, input.text), input.text), input.text), input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
   reading = toSuggestions(reading); // no deadline is set until the caregiver confirms it
   reading.lang = 'en';

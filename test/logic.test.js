@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseModelJson, cleanDate, normalizeReading, shareBlockReason, toFamilyTask, daysUntil, sortTasks, readPrompt,
-  dateAppearsIn, verifyDates, findDates,
+  dateAppearsIn, verifyDates, findDates, inferYears, tieDatesToTasks, deadlinesFromLetter, taskLineScore,
 } from '../src/logic.js';
 
 test('parses fenced JSON and rejects junk', () => {
@@ -298,4 +298,130 @@ test('Grace round 5: no deadline is set by code; dates become suggestions the ca
   assert.equal(r[0].due, null); assert.equal(r[0].suggested ?? null, null);
   const ai = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
   assert.ok(ai.includes('reading = toSuggestions(reading)') && ai.includes('toSuggestions(deadlinesFromLetter('));
+});
+
+// Benchmark findings, Dec 3 2026 (bench/README.md)
+test('a letter with no year gets the upcoming year, not the model\'s guess', () => {
+  const text = 'Please pick it up by Dec 9. Prescriptions not picked up are returned to stock.';
+  const r = inferYears({ actions: [{ title: 'Pick up prescription', due: '2024-12-09', type: 'refill' }] }, text, new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2026-12-09');
+  const jan = inferYears({ actions: [{ title: 'Return form', due: '2024-01-07', type: 'form' }] }, 'Return the form by Jan. 7.', new Date(2026, 11, 3));
+  assert.equal(jan.actions[0].due, '2027-01-07');
+  // a letter that writes its year keeps the model's date for the date check to judge
+  const kept = inferYears({ actions: [{ title: 'Pay', due: '2024-12-09', type: 'payment' }] }, 'Pay by December 9, 2026.', new Date(2026, 11, 3));
+  assert.equal(kept.actions[0].due, '2024-12-09');
+});
+
+test('digits in a phone number are not a year', () => {
+  const text = 'Pay the full balance on or before December 19.\nPayment plans are available; call (555) 016-2004.';
+  const filled = deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, text);
+  assert.equal(filled.actions[0].due, null);
+  const fixed = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, new Date(2026, 11, 3));
+  assert.equal(fixed.actions[0].due, '2026-12-19'); // the phone number did not count as the letter's year
+});
+
+test('the title\'s own verb counts when the model picked the wrong task type', () => {
+  const text = 'Your prescription for metformin 500 mg is ready.\nPlease pick it up by December 9, 2026. Call us with questions.';
+  const r = tieDatesToTasks(verifyDates({ actions: [{ title: 'Pick up prescription', due: '2026-12-09', type: 'payment' }] }, text), text);
+  assert.equal(r.actions[0].due, '2026-12-09');
+});
+
+test('a year written inside a dashed date still counts as the letter\'s year', () => {
+  // The letter writes its year, so the model's past-due date is kept for the date check to judge.
+  const iso = inferYears({ actions: [{ title: 'Pay balance', due: '2025-12-20', type: 'payment' }] }, 'Your balance was due 2025-12-20.', new Date(2026, 11, 3));
+  assert.equal(iso.actions[0].due, '2025-12-20');
+  const us = inferYears({ actions: [{ title: 'Pay balance', due: '2025-12-20', type: 'payment' }] }, 'Your balance was due 12-20-2025.', new Date(2026, 11, 3));
+  assert.equal(us.actions[0].due, '2025-12-20');
+  // a phone number with dashes still is not a year
+  const phone = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, 'Pay by December 19. Call 1-800-555-2004.', new Date(2026, 11, 3));
+  assert.equal(phone.actions[0].due, '2026-12-19');
+});
+
+test('amounts, street numbers, dotted phone numbers and codes are not a year', () => {
+  const T = new Date(2026, 11, 3);
+  for (const extra of ['Call 555.016.2004.', 'Balance: $2015.40.', 'Clinic, 2020 Telegraph Ave.', 'Account FY2025.', 'Ref ABC2023.']) {
+    const text = `Pay the full balance on or before December 19.\n${extra}`;
+    const filled = deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, text);
+    assert.equal(filled.actions[0].due, null, extra);
+    const fixed = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, T);
+    assert.equal(fixed.actions[0].due, '2026-12-19', extra);
+  }
+  assert.ok(!findDates('Total due: $2019.00 by Dec 9.').includes('2019-12-09'));
+});
+
+test('a two-digit year in a slashed date counts as the letter\'s year', () => {
+  const r = inferYears({ actions: [{ title: 'Return form', due: '2025-09-15', type: 'form' }] }, 'Return the form by 9/15/25.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2025-09-15');
+});
+
+test('an overdue notice with no year keeps this year\'s date', () => {
+  const r = inferYears({ actions: [{ title: 'Pay balance', due: '2026-10-01', type: 'payment' }] }, 'Your payment was due October 1.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, '2026-10-01');
+});
+
+test('Feb 29 with no year that fits is dropped, and a reading with no actions does not throw', () => {
+  const r = inferYears({ actions: [{ title: 'Renew', due: '2024-02-29', type: 'form' }] }, 'Renew by Feb 29.', new Date(2026, 11, 3));
+  assert.equal(r.actions[0].due, null);
+  assert.doesNotThrow(() => inferYears({}, 'Pay by Dec 9.'));
+});
+
+test('accented Spanish verbs count as the task\'s verb', () => {
+  const pick = { title: 'Recoger medicina', due: null, type: 'refill' };
+  assert.ok(taskLineScore(pick, 'Por favor recójala antes del 9 de diciembre.') > 0);
+  const send = { title: 'Enviar formulario', due: null, type: 'form' };
+  assert.ok(taskLineScore(send, 'Envíe el formulario antes del 15 de diciembre.') > 0);
+});
+
+test('a date of birth, an older claim date or an amount does not set the deadline year (review round 2)', () => {
+  const dob = 'DOB: 03/14/47\nPlease pick up your prescription by December 9.';
+  const r = deadlinesFromLetter(verifyDates({ actions: [{ title: 'Pick up prescription', due: '2026-12-09', type: 'refill' }] }, dob), dob);
+  assert.equal(r.actions[0].due, '2026-12-09');
+  const claim = 'Letter date: 12/01/2026\nYour claim from March 2025 was reprocessed.\nPlease pay the bill by December 20.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the bill', due: null, type: 'payment' }] }, claim).actions[0].due, '2026-12-20');
+  const es = 'Su deducible es de 2000 dólares.\nPague la factura antes del 15 de diciembre.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Pague la factura', due: null, type: 'payment' }] }, es).actions[0].due, '2000-12-15');
+  assert.deepEqual(findDates('Please renew coverage by December 2026.'), []);
+});
+
+test('an overdue notice keeps this year even when the model guessed an old year', () => {
+  const r = inferYears({ actions: [{ title: 'Pay balance', due: '2024-10-01', type: 'payment' }] }, 'Your payment was due October 1.', new Date(2026, 11, 4));
+  assert.equal(r.actions[0].due, '2026-10-01');
+});
+
+test('a slashed date with a two-digit year near today is found', () => {
+  const yy = String(new Date().getFullYear()).slice(2);
+  assert.deepEqual(findDates(`Return the form by 12/15/${yy}.`), [`20${yy}-12-15`]);
+  assert.deepEqual(findDates('Born 12/15/47.'), []);
+});
+
+test('review round 3: a DOB beside the letter date, a year elsewhere on the line, long-overdue bills, far two-digit years', () => {
+  const hdr = 'Patient: Jane Doe  DOB: 03/14/1947  Date: 12/01/2026\nPlease pay the bill by December 20.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the bill', due: null, type: 'payment' }] }, hdr).actions[0].due, '2026-12-20');
+  const kid = 'Child DOB: 04-15-2019\nPlease call by December 12 to schedule the checkup. Letter date December 1, 2026.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Call to schedule checkup', due: null, type: 'call' }] }, kid).actions[0].due, '2019-12-12');
+  const enroll = 'Statement date: December 1, 2026\nEnroll by December 15 for coverage starting January 2027.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Enroll in coverage', due: null, type: 'form' }] }, enroll).actions[0].due, '2027-12-15');
+  const T = new Date(2026, 11, 4);
+  assert.equal(inferYears({ actions: [{ title: 'Pay', due: '2026-08-01', type: 'payment' }] }, 'Your payment was due August 1.', T).actions[0].due, '2026-08-01');
+  assert.equal(inferYears({ actions: [{ title: 'Return form', due: '2030-12-15', type: 'form' }] }, 'Return the form by 12/15/30.', T).actions[0].due, '2030-12-15');
+});
+
+test('final regression check: next year written on the deadline line, long-overdue notices, YYYY/MM/DD', () => {
+  const T = new Date(2026, 11, 4);
+  const enroll = 'Open enrollment\nEnroll by December 15 to keep coverage starting January 2027.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Enroll in coverage', due: null, type: 'form' }] }, enroll, T).actions[0].due, null);
+  for (const [text, guess, want] of [
+    ['PAST DUE\nPayment was due June 1. Call (510) 555-0100.', '2026-06-01', '2026-06-01'],
+    ['COLLECTIONS NOTICE\nYour balance was due March 10. Pay $410 now.', '2024-03-10', '2026-03-10'],
+    ['Reminder: your annual visit was due January 15.', '2026-01-15', '2026-01-15'],
+    ['Payment was due August 1.', '2023-08-01', '2026-08-01'],
+    // an overdue word on another line does not push an upcoming deadline into the past
+    ['If your account is past due, call us.\nPay by Dec 19.', '2024-12-19', '2026-12-19'],
+  ]) assert.equal(inferYears({ actions: [{ title: 'Pay', due: guess, type: 'payment' }] }, text, T).actions[0].due, want, text);
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, 'Date 2026/11/30\nPay the balance by Dec 19.', T).actions[0].due, '2026-12-19');
+});
+
+test('a past-due notice that asks for payment by a coming date keeps the coming date', () => {
+  const text = 'PAST DUE NOTICE\nThis account is past due.\nTo keep this account out of collections, pay the full balance on or before December 19.';
+  assert.equal(inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, new Date(2026, 11, 4)).actions[0].due, '2026-12-19');
 });

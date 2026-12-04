@@ -58,8 +58,9 @@ const MONTHS = {
 
 // A year written in the letter: 20xx standing alone. Digits inside a phone or account number
 // ("(555) 016-2004") are not a year (held-out benchmark, Dec 3: a phone number set a 2004 deadline).
-const YEAR_RE = /(?<![\d-])(20\d\d)(?![\d-])/g;
-const yearsIn = (t) => [...String(t).matchAll(YEAR_RE)].map((x) => x[1]);
+// A year inside a written date with dashes ("2025-12-20", "12-20-2025") still counts.
+const YEAR_RE = /(?<![\d-])(20\d\d)(?![\d-])|(?<![\d-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])|(?<![\d-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g;
+const yearsIn = (t) => [...String(t).matchAll(YEAR_RE)].map((x) => x[1] || x[2] || x[3]);
 
 /**
  * Deterministic check: does this ISO date actually appear in the document?

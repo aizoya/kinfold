@@ -66,6 +66,7 @@ const YEAR_RES = [
   new RegExp(`\\b(?:${MONTHS.es.join('|')})\\s+(?:del?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
   /(?<![\d/.-])\d{1,2}\/\d{1,2}\/(20\d\d|\d\d)(?![\d/])/g,
   /(?<![\d.-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])/g,
+  /(?<![\d./-])(20\d\d)\/\d{1,2}\/\d{1,2}(?![\d/])/g,
   /(?<![\d.-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g,
 ];
 // A date of birth is not the letter's year ("DOB: 03/14/47" must not make 2047 the year). Only the date
@@ -131,6 +132,8 @@ export function dateAppearsIn(text, iso) {
  * the date within 4 months before or about 10 months after today, unless the model's own year already puts it
  * within about 6 months before (an overdue notice stays this year) or 10 months after. The caregiver still confirms every date.
  */
+// Only words that say the date itself has passed: "to keep this out of collections, pay by Dec 19" is not overdue.
+const OVERDUE = /\b(?:was due|were due|was overdue|venci[oó]|venc[ií]a|deb[ií]a pagarse)\b/i;
 export function inferYears(reading, text, today = new Date()) {
   if (!reading || typeof text !== 'string' || yearsIn(text, today, true).length) return reading;
   const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
@@ -141,11 +144,16 @@ export function inferYears(reading, text, today = new Date()) {
     // The model's own year stands when it puts the date within about 6 months back or 10 months ahead,
     // so an overdue notice ("was due August 1") keeps this year's date.
     const own = daysFrom(d);
-    if (own >= -183 && own <= 305) return a;
+    // An overdue notice ("was due June 1") on the date's own line means the date has passed.
+    const overdue = text.split('\n').some((l) => OVERDUE.test(l) && dateAppearsIn(l, d));
+    if (own >= -183 && own <= 305 && !(overdue && own > 0)) return a;
     const md = d.slice(5);
-    const fits = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
-      .map((y) => `${y}-${md}`).filter((c) => cleanDate(c))
-      .find((c) => { const days = daysFrom(c); return days >= -120 && days <= 305; });
+    const years = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
+      .map((y) => `${y}-${md}`).filter((c) => cleanDate(c));
+    // overdue: the latest such date within a year back
+    const fits = overdue
+      ? years.filter((c) => daysFrom(c) <= 0 && daysFrom(c) > -366).pop()
+      : years.find((c) => { const days = daysFrom(c); return days >= -120 && days <= 305; });
     // No year fits (Feb 29 outside a leap year): no date is safer than the model's guess.
     return fits ? { ...a, due: fits, dateFix: 'year' } : { ...a, due: null, dateFix: 'year' };
   });
@@ -283,16 +291,22 @@ export function tieDatesToTasks(reading, text) {
  * "antes del 8 de diciembre") about the same task and uses that exact date. Never a guess: the date is
  * copied from the letter, and only when the line and the task clearly match.
  */
-export function deadlinesFromLetter(reading, text) {
+export function deadlinesFromLetter(reading, text, today = new Date()) {
   if (!reading || typeof text !== 'string') return reading;
-  const year = letterYear(text);
+  const year = letterYear(text, today);
+  const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  // A date the letter writes without its own year borrows the letter's year only when that puts it within
+  // about 6 months back or 10 months ahead ("Enroll by December 15 ... coverage starting January 2027" must
+  // not become Dec 15, 2027). Otherwise nothing is copied: a missing date is safe, a wrong one is not.
+  const plausible = (iso, line) => findDates(line, '', today).includes(iso)
+    || ((d) => d >= -183 && d <= 305)((Date.parse(`${iso}T00:00:00Z`) - t0) / 86400000);
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const deadlines = lines.map((line, i) => {
     // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
     if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
-    const dates = findDates(line, year);
-    if (dates.length !== 1) return null;
-    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(c, year).length) || line;
+    const dates = findDates(line, year, today);
+    if (dates.length !== 1 || !plausible(dates[0], line)) return null;
+    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(c, year, today).length) || line;
     return { iso: dates[0], line: dateContext(line, clause), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line

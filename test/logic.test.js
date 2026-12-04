@@ -405,3 +405,23 @@ test('review round 3: a DOB beside the letter date, a year elsewhere on the line
   assert.equal(inferYears({ actions: [{ title: 'Pay', due: '2026-08-01', type: 'payment' }] }, 'Your payment was due August 1.', T).actions[0].due, '2026-08-01');
   assert.equal(inferYears({ actions: [{ title: 'Return form', due: '2030-12-15', type: 'form' }] }, 'Return the form by 12/15/30.', T).actions[0].due, '2030-12-15');
 });
+
+test('final regression check: next year written on the deadline line, long-overdue notices, YYYY/MM/DD', () => {
+  const T = new Date(2026, 11, 4);
+  const enroll = 'Open enrollment\nEnroll by December 15 to keep coverage starting January 2027.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Enroll in coverage', due: null, type: 'form' }] }, enroll, T).actions[0].due, null);
+  for (const [text, guess, want] of [
+    ['PAST DUE\nPayment was due June 1. Call (510) 555-0100.', '2026-06-01', '2026-06-01'],
+    ['COLLECTIONS NOTICE\nYour balance was due March 10. Pay $410 now.', '2024-03-10', '2026-03-10'],
+    ['Reminder: your annual visit was due January 15.', '2026-01-15', '2026-01-15'],
+    ['Payment was due August 1.', '2023-08-01', '2026-08-01'],
+    // an overdue word on another line does not push an upcoming deadline into the past
+    ['If your account is past due, call us.\nPay by Dec 19.', '2024-12-19', '2026-12-19'],
+  ]) assert.equal(inferYears({ actions: [{ title: 'Pay', due: guess, type: 'payment' }] }, text, T).actions[0].due, want, text);
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay balance', due: null, type: 'payment' }] }, 'Date 2026/11/30\nPay the balance by Dec 19.', T).actions[0].due, '2026-12-19');
+});
+
+test('a past-due notice that asks for payment by a coming date keeps the coming date', () => {
+  const text = 'PAST DUE NOTICE\nThis account is past due.\nTo keep this account out of collections, pay the full balance on or before December 19.';
+  assert.equal(inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, text, new Date(2026, 11, 4)).actions[0].due, '2026-12-19');
+});

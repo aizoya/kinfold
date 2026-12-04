@@ -325,3 +325,14 @@ test('the title\'s own verb counts when the model picked the wrong task type', (
   const r = tieDatesToTasks(verifyDates({ actions: [{ title: 'Pick up prescription', due: '2026-12-09', type: 'payment' }] }, text), text);
   assert.equal(r.actions[0].due, '2026-12-09');
 });
+
+test('a year written inside a dashed date still counts as the letter\'s year', () => {
+  // The letter writes its year, so the model's past-due date is kept for the date check to judge.
+  const iso = inferYears({ actions: [{ title: 'Pay balance', due: '2025-12-20', type: 'payment' }] }, 'Your balance was due 2025-12-20.', new Date(2026, 11, 3));
+  assert.equal(iso.actions[0].due, '2025-12-20');
+  const us = inferYears({ actions: [{ title: 'Pay balance', due: '2025-12-20', type: 'payment' }] }, 'Your balance was due 12-20-2025.', new Date(2026, 11, 3));
+  assert.equal(us.actions[0].due, '2025-12-20');
+  // a phone number with dashes still is not a year
+  const phone = inferYears({ actions: [{ title: 'Pay balance', due: '2024-12-19', type: 'payment' }] }, 'Pay by December 19. Call 1-800-555-2004.', new Date(2026, 11, 3));
+  assert.equal(phone.actions[0].due, '2026-12-19');
+});

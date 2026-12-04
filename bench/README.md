@@ -44,11 +44,11 @@ Gemini Nano through Chrome's Prompt API on a 2019 Intel MacBook, using Kinfold's
 
 ## What changed on this branch (`src/logic.js`)
 
-- `inferYears`: when a letter writes no year at all, code sets the year that puts the date within 60 days before or about 10 months after today. The model's own year stands when it already puts the date within about 6 months back or 10 months ahead (an overdue notice keeps this year's date). A Feb 29 that fits no year is dropped.
-- A year counts only where it is written as part of a date ("December 9, 2026", "12/09/26", "2026-12-09", "9 de diciembre de 2026"). Phone and account numbers, amounts, street numbers and codes are not a year.
+- `inferYears`: when a letter writes no year at all, code sets the year that puts the date within 60 days before or about 10 months after today. An overdue notice (up to 4 months back) keeps this year's date. A Feb 29 that fits no year is dropped.
+- A year counts only where it is written as part of a date ("December 9, 2026", "12/09/26", "2026-12-09", "9 de diciembre de 2026"). Phone and account numbers, amounts, street numbers, codes and dates of birth are not a year, and when a letter writes several years, the one closest to today counts. A two-digit year counts only within 2 years of today.
 - The verb that starts the task's title counts as well as the model's task type, and accented Spanish verbs ("recójala", "envíe", "llámenos") count.
 - Photos and PDFs have no letter text for code to check, so these checks apply to pasted text only.
-- 9 new unit tests (37 in all), after an independent review found the gaps above.
+- 12 new unit tests (40 in all), after two rounds of independent review found the gaps above.
 
 ## Limits (read before quoting these numbers)
 

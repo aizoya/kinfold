@@ -63,12 +63,37 @@ const MONTHS = {
 const MONTH_WORDS = [...MONTHS.en, ...MONTHS.short, ...MONTHS.es].join('|');
 const YEAR_RES = [
   new RegExp(`\\b(?:${MONTH_WORDS})\\.?\\s+(?:\\d{1,2}(?:st|nd|rd|th)?,?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
-  /\bde\s+(20\d\d)(?![\d-])/gi,
+  new RegExp(`\\b(?:${MONTHS.es.join('|')})\\s+(?:del?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
   /(?<![\d/.-])\d{1,2}\/\d{1,2}\/(20\d\d|\d\d)(?![\d/])/g,
   /(?<![\d.-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])/g,
   /(?<![\d.-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g,
 ];
-const yearsIn = (t) => YEAR_RES.flatMap((re) => [...String(t).matchAll(re)].map((x) => (x[1].length === 2 ? `20${x[1]}` : x[1])));
+// A date of birth is not the letter's year ("DOB: 03/14/47" must not make 2047 the year).
+const BIRTH_LINE = /\b(?:dob|d\.o\.b|date of birth|birth ?date|born|nacimiento|fecha de nac)/i;
+// A two-digit year counts only when it is within 2 years of today ("12/15/26"), never "/47" or "/99".
+const twoDigit = (yy, today) => { const y = 2000 + Number(yy); return Math.abs(y - today.getFullYear()) <= 2 ? String(y) : null; };
+/** The years the letter writes as part of a date, in the order they appear. */
+function yearsIn(t, today = new Date()) {
+  const found = [];
+  let offset = 0;
+  for (const line of String(t).split('\n')) {
+    if (!BIRTH_LINE.test(line)) {
+      for (const re of YEAR_RES) for (const x of line.matchAll(re)) {
+        const y = x[1].length === 2 ? twoDigit(x[1], today) : x[1];
+        if (y) found.push({ at: offset + x.index, y });
+      }
+    }
+    offset += line.length + 1;
+  }
+  return found.sort((p, q) => p.at - q.at).map((f) => f.y);
+}
+/** The letter's own year: of the years it writes, the one closest to today (an older claim date or a
+ *  child's birth year must not date this month's bill). The later year wins a tie. */
+function letterYear(t, today = new Date()) {
+  const now = today.getFullYear();
+  return yearsIn(t, today).reduce((best, y) => (!best || Math.abs(y - now) < Math.abs(best - now)
+    || (Math.abs(y - now) === Math.abs(best - now) && y > best) ? y : best), '');
+}
 
 /**
  * Deterministic check: does this ISO date actually appear in the document?
@@ -101,8 +126,8 @@ export function dateAppearsIn(text, iso) {
  * A letter that never writes a year ("pick it up by Dec 9") leaves the year to the reader. Gemini Nano
  * often guesses a past year (2022 to 2024 in our Dec 3 benchmark), and dateAppearsIn accepts any year when
  * the letter has none. So when the letter has no year at all, code sets the year itself: the one that puts
- * the date within 60 days before or about 10 months after today, unless the model's own year already puts
- * it within about 6 months back or 10 months ahead. The caregiver still confirms every date.
+ * the date within 4 months before or about 10 months after today (an overdue notice stays this year), unless
+ * the model's own year already does. The caregiver still confirms every date.
  */
 export function inferYears(reading, text, today = new Date()) {
   if (!reading || typeof text !== 'string' || yearsIn(text).length) return reading;
@@ -111,14 +136,14 @@ export function inferYears(reading, text, today = new Date()) {
   const actions = (reading.actions || []).map((a) => {
     const d = cleanDate(a.due);
     if (!d) return a;
-    // The model's own year stands when it puts the date within about 6 months back or 10 months ahead,
+    // The model's own year stands when it puts the date within 4 months back or 10 months ahead,
     // so an overdue notice ("was due October 1") keeps this year's date.
     const own = daysFrom(d);
-    if (own >= -183 && own <= 305) return a;
+    if (own >= -120 && own <= 305) return a;
     const md = d.slice(5);
     const fits = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
       .map((y) => `${y}-${md}`).filter((c) => cleanDate(c))
-      .find((c) => { const days = daysFrom(c); return days >= -60 && days <= 305; });
+      .find((c) => { const days = daysFrom(c); return days >= -120 && days <= 305; });
     // No year fits (Feb 29 outside a leap year): no date is safer than the model's guess.
     return fits ? { ...a, due: fits, dateFix: 'year' } : { ...a, due: null, dateFix: 'year' };
   });
@@ -258,7 +283,7 @@ export function tieDatesToTasks(reading, text) {
  */
 export function deadlinesFromLetter(reading, text) {
   if (!reading || typeof text !== 'string') return reading;
-  const year = yearsIn(text)[0] || '';
+  const year = letterYear(text);
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const deadlines = lines.map((line, i) => {
     // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
@@ -298,20 +323,21 @@ export function findDates(text, year = '') {
   const t = text.toLowerCase();
   const out = new Set();
   // the text's own year first, else the year the whole letter writes
-  const yearHint = yearsIn(t)[0] || year;
+  const yearHint = letterYear(t) || year;
   const add = (y, m, d) => {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (cleanDate(iso)) out.add(iso);
   };
   for (const [i, name] of MONTHS.en.entries()) {
-    const re = new RegExp(`\\b(?:${name}|${name.slice(0, 3)}\\.?)\\s+(\\d{1,2})(?:,?\\s+(20\\d\\d))?`, 'g');
+    const re = new RegExp(`\\b(?:${name}|${name.slice(0, 3)}\\.?)\\s+(\\d{1,2})(?!\\d)(?:,?\\s+(20\\d\\d))?`, 'g');
     for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
   }
   for (const [i, name] of MONTHS.es.entries()) {
-    const re = new RegExp(`(\\d{1,2})\\s+de\\s+${name}(?:\\s+de\\s+(20\\d\\d))?`, 'g');
+    const re = new RegExp(`(?<!\\d)(\\d{1,2})\\s+de\\s+${name}(?:\\s+de\\s+(20\\d\\d))?`, 'g');
     for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
   }
   for (const mm of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/g)) add(mm[3], Number(mm[1]), Number(mm[2]));
+  for (const mm of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d\d)(?![\d/])/g)) { const y = twoDigit(mm[3], new Date()); if (y) add(y, Number(mm[1]), Number(mm[2])); }
   return [...out].sort();
 }
 

@@ -371,3 +371,25 @@ test('accented Spanish verbs count as the task\'s verb', () => {
   const send = { title: 'Enviar formulario', due: null, type: 'form' };
   assert.ok(taskLineScore(send, 'Envíe el formulario antes del 15 de diciembre.') > 0);
 });
+
+test('a date of birth, an older claim date or an amount does not set the deadline year (review round 2)', () => {
+  const dob = 'DOB: 03/14/47\nPlease pick up your prescription by December 9.';
+  const r = deadlinesFromLetter(verifyDates({ actions: [{ title: 'Pick up prescription', due: '2026-12-09', type: 'refill' }] }, dob), dob);
+  assert.equal(r.actions[0].due, '2026-12-09');
+  const claim = 'Letter date: 12/01/2026\nYour claim from March 2025 was reprocessed.\nPlease pay the bill by December 20.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the bill', due: null, type: 'payment' }] }, claim).actions[0].due, '2026-12-20');
+  const es = 'Su deducible es de 2000 dólares.\nPague la factura antes del 15 de diciembre.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Pague la factura', due: null, type: 'payment' }] }, es).actions[0].due, '2000-12-15');
+  assert.deepEqual(findDates('Please renew coverage by December 2026.'), []);
+});
+
+test('an overdue notice keeps this year even when the model guessed an old year', () => {
+  const r = inferYears({ actions: [{ title: 'Pay balance', due: '2024-10-01', type: 'payment' }] }, 'Your payment was due October 1.', new Date(2026, 11, 4));
+  assert.equal(r.actions[0].due, '2026-10-01');
+});
+
+test('a slashed date with a two-digit year near today is found', () => {
+  const yy = String(new Date().getFullYear()).slice(2);
+  assert.deepEqual(findDates(`Return the form by 12/15/${yy}.`), [`20${yy}-12-15`]);
+  assert.deepEqual(findDates('Born 12/15/47.'), []);
+});

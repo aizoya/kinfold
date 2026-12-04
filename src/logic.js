@@ -68,22 +68,24 @@ const YEAR_RES = [
   /(?<![\d.-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])/g,
   /(?<![\d.-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g,
 ];
-// A date of birth is not the letter's year ("DOB: 03/14/47" must not make 2047 the year).
-const BIRTH_LINE = /\b(?:dob|d\.o\.b|date of birth|birth ?date|born|nacimiento|fecha de nac)/i;
+// A date of birth is not the letter's year ("DOB: 03/14/47" must not make 2047 the year). Only the date
+// right after the birth word is skipped; the rest of the line (a letter date beside it) still counts.
+const BIRTH_DATE = /\b(?:dob|d\.o\.b\.?|date of birth|birth ?date|born|fecha de nacimiento|nacimiento)\s*:?\s*[^\s,;]+(?:\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})?(?:\s+de\s+\S+\s+de\s+\d{4})?/gi;
+const blankBirth = (line) => line.replace(BIRTH_DATE, (m) => ' '.repeat(m.length));
 // A two-digit year counts only when it is within 2 years of today ("12/15/26"), never "/47" or "/99".
 const twoDigit = (yy, today) => { const y = 2000 + Number(yy); return Math.abs(y - today.getFullYear()) <= 2 ? String(y) : null; };
-/** The years the letter writes as part of a date, in the order they appear. */
-function yearsIn(t, today = new Date()) {
+/** The years the letter writes as part of a date, in the order they appear. With `any`, a two-digit
+ *  year far from today still counts (to know that the letter writes a year at all). */
+function yearsIn(t, today = new Date(), any = false) {
   const found = [];
   let offset = 0;
-  for (const line of String(t).split('\n')) {
-    if (!BIRTH_LINE.test(line)) {
-      for (const re of YEAR_RES) for (const x of line.matchAll(re)) {
-        const y = x[1].length === 2 ? twoDigit(x[1], today) : x[1];
-        if (y) found.push({ at: offset + x.index, y });
-      }
+  for (const raw of String(t).split('\n')) {
+    const line = blankBirth(raw);
+    for (const re of YEAR_RES) for (const x of line.matchAll(re)) {
+      const y = x[1].length === 2 ? (any ? String(2000 + Number(x[1])) : twoDigit(x[1], today)) : x[1];
+      if (y) found.push({ at: offset + x.index, y });
     }
-    offset += line.length + 1;
+    offset += raw.length + 1;
   }
   return found.sort((p, q) => p.at - q.at).map((f) => f.y);
 }
@@ -126,20 +128,20 @@ export function dateAppearsIn(text, iso) {
  * A letter that never writes a year ("pick it up by Dec 9") leaves the year to the reader. Gemini Nano
  * often guesses a past year (2022 to 2024 in our Dec 3 benchmark), and dateAppearsIn accepts any year when
  * the letter has none. So when the letter has no year at all, code sets the year itself: the one that puts
- * the date within 4 months before or about 10 months after today (an overdue notice stays this year), unless
- * the model's own year already does. The caregiver still confirms every date.
+ * the date within 4 months before or about 10 months after today, unless the model's own year already puts it
+ * within about 6 months before (an overdue notice stays this year) or 10 months after. The caregiver still confirms every date.
  */
 export function inferYears(reading, text, today = new Date()) {
-  if (!reading || typeof text !== 'string' || yearsIn(text).length) return reading;
+  if (!reading || typeof text !== 'string' || yearsIn(text, today, true).length) return reading;
   const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const daysFrom = (iso) => (Date.parse(`${iso}T00:00:00Z`) - t0) / 86400000;
   const actions = (reading.actions || []).map((a) => {
     const d = cleanDate(a.due);
     if (!d) return a;
-    // The model's own year stands when it puts the date within 4 months back or 10 months ahead,
-    // so an overdue notice ("was due October 1") keeps this year's date.
+    // The model's own year stands when it puts the date within about 6 months back or 10 months ahead,
+    // so an overdue notice ("was due August 1") keeps this year's date.
     const own = daysFrom(d);
-    if (own >= -120 && own <= 305) return a;
+    if (own >= -183 && own <= 305) return a;
     const md = d.slice(5);
     const fits = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
       .map((y) => `${y}-${md}`).filter((c) => cleanDate(c))
@@ -318,12 +320,13 @@ export function deadlinesFromLetter(reading, text) {
 }
 
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
-export function findDates(text, year = '') {
+export function findDates(text, year, today = new Date()) {
   if (typeof text !== 'string') return [];
   const t = text.toLowerCase();
   const out = new Set();
-  // the text's own year first, else the year the whole letter writes
-  const yearHint = letterYear(t) || year;
+  // A date written without a year takes the whole letter's year when the caller gives it (even '' for none),
+  // never a year that only appears elsewhere on the same line ("Enroll by December 15 ... January 2027").
+  const yearHint = year !== undefined ? year : letterYear(t, today);
   const add = (y, m, d) => {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (cleanDate(iso)) out.add(iso);
@@ -337,7 +340,7 @@ export function findDates(text, year = '') {
     for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
   }
   for (const mm of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/g)) add(mm[3], Number(mm[1]), Number(mm[2]));
-  for (const mm of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d\d)(?![\d/])/g)) { const y = twoDigit(mm[3], new Date()); if (y) add(y, Number(mm[1]), Number(mm[2])); }
+  for (const mm of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d\d)(?![\d/])/g)) { const y = twoDigit(mm[3], today); if (y) add(y, Number(mm[1]), Number(mm[2])); }
   return [...out].sort();
 }
 

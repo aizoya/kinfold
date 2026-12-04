@@ -393,3 +393,15 @@ test('a slashed date with a two-digit year near today is found', () => {
   assert.deepEqual(findDates(`Return the form by 12/15/${yy}.`), [`20${yy}-12-15`]);
   assert.deepEqual(findDates('Born 12/15/47.'), []);
 });
+
+test('review round 3: a DOB beside the letter date, a year elsewhere on the line, long-overdue bills, far two-digit years', () => {
+  const hdr = 'Patient: Jane Doe  DOB: 03/14/1947  Date: 12/01/2026\nPlease pay the bill by December 20.';
+  assert.equal(deadlinesFromLetter({ actions: [{ title: 'Pay the bill', due: null, type: 'payment' }] }, hdr).actions[0].due, '2026-12-20');
+  const kid = 'Child DOB: 04-15-2019\nPlease call by December 12 to schedule the checkup. Letter date December 1, 2026.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Call to schedule checkup', due: null, type: 'call' }] }, kid).actions[0].due, '2019-12-12');
+  const enroll = 'Statement date: December 1, 2026\nEnroll by December 15 for coverage starting January 2027.';
+  assert.notEqual(deadlinesFromLetter({ actions: [{ title: 'Enroll in coverage', due: null, type: 'form' }] }, enroll).actions[0].due, '2027-12-15');
+  const T = new Date(2026, 11, 4);
+  assert.equal(inferYears({ actions: [{ title: 'Pay', due: '2026-08-01', type: 'payment' }] }, 'Your payment was due August 1.', T).actions[0].due, '2026-08-01');
+  assert.equal(inferYears({ actions: [{ title: 'Return form', due: '2030-12-15', type: 'form' }] }, 'Return the form by 12/15/30.', T).actions[0].due, '2030-12-15');
+});

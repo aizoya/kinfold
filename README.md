@@ -53,7 +53,7 @@ Other Firebase products: **App Check** (reCAPTCHA Enterprise; Firebase AI Logic 
 npm install
 cp .env.example .env.local   # Firebase web config (public identifiers, not secrets)
 npm run dev                  # open in desktop Chrome
-npm test                     # 40 unit tests, no network
+npm test                     # 41 unit tests, no network
 node bench/run-score.mjs     # date benchmark on saved Gemini Nano readings (see bench/README.md)
 ```
 

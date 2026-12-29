@@ -1,3 +1,5 @@
+import { recallDeadlines, literalDates } from './deadline-recall.js';
+
 // Kinfold core rules. Pure functions: no network, no AI. Every rule here is unit-tested.
 
 export const ACTION_TYPES = ['appointment', 'refill', 'payment', 'call', 'form', 'other'];
@@ -119,6 +121,9 @@ export function dateAppearsIn(text, iso) {
     `(?<!\\d)0?${m}/0?${day}(?:/(\\d{4}|\\d{2}))?(?!\\d)`,
   ];
   if (t.includes(d)) return true;
+  // Explicit unambiguous literal dates (e.g. Spanish 23/12/2026 or
+  // YYYY/MM/DD) are supported without guessing numeric order or year.
+  if (literalDates(text).some(x => !x.ambiguous && x.y === y && x.m === m && x.d === day)) return true;
   return pats.some((p) => [...t.matchAll(new RegExp(p, 'g'))].some((mm) => {
     const w = mm[1] && mm[1].length === 2 ? `20${mm[1]}` : mm[1];
     return yearOk(w);
@@ -331,6 +336,13 @@ export function deadlinesFromLetter(reading, text, today = new Date()) {
     return { ...a, due: assigned.get(i), dateCheck: 'verified', dateFrom: 'letter' };
   });
   return { ...reading, actions, datesFilled: filled };
+}
+
+/** Shared pasted-text path: run the prior checks, then conservative recall recovery. */
+export function checkPastedDeadlines(reading, text, today = new Date()) {
+  const model = inferYears(reading, text, today);
+  const checked = deadlinesFromLetter(tieDatesToTasks(verifyDates(model, text), text), text, today);
+  return recallDeadlines(checked, text, model.actions || [], today, contextScore);
 }
 
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */

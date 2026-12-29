@@ -1,0 +1,529 @@
+[
+  {
+    "id": "ih-en-01",
+    "lang": "en",
+    "kind": "appointment",
+    "text": "Maple Lantern Clinic (fictional). Letter issued December 22, 2026. Your check-in is January 14, 2027 at 10:30 a.m. Call us if you need to move it.",
+    "tasks": [
+      {
+        "keys": [
+          "attend",
+          "check-in"
+        ],
+        "due": "2027-01-14",
+        "required": true
+      },
+      {
+        "keys": [
+          "call",
+          "reschedule"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-02",
+    "lang": "en",
+    "kind": "bill",
+    "text": "Pine Bell Services (fictional). Invoice issued Dec 21. Remit $42 by January 9. Account 2027-0101.",
+    "tasks": [
+      {
+        "keys": [
+          "pay",
+          "invoice"
+        ],
+        "due": "2027-01-09",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-03",
+    "lang": "en",
+    "kind": "insurance",
+    "text": "Blue Lantern Benefit Office (fictional): your coverage was reviewed 12/02/2026. Send your renewal form no later than 01/17/2027. You may ask for a paper copy anytime.",
+    "tasks": [
+      {
+        "keys": [
+          "renewal",
+          "form"
+        ],
+        "due": "2027-01-17",
+        "required": true
+      },
+      {
+        "keys": [
+          "copy"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-04",
+    "lang": "en",
+    "kind": "portal_message",
+    "text": "There is no need to attend the session formerly scheduled for January 6, 2027. It has been canceled. We'll send a new date later.",
+    "tasks": [
+      {
+        "keys": [
+          "attend",
+          "session"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-05",
+    "lang": "en",
+    "kind": "other",
+    "text": "Your membership starts February 1, 2027. No payment is due. For questions call 555-2027.",
+    "tasks": [
+      {
+        "keys": [
+          "pay",
+          "membership"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-06",
+    "lang": "en",
+    "kind": "appointment",
+    "text": "Please return the consent packet by January 5, 2027; your visit is January 12, 2027 at noon. Pinewood Fictional Center.",
+    "tasks": [
+      {
+        "keys": [
+          "consent",
+          "packet"
+        ],
+        "due": "2027-01-05",
+        "required": true
+      },
+      {
+        "keys": [
+          "visit",
+          "attend"
+        ],
+        "due": "2027-01-12",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-07",
+    "lang": "en",
+    "kind": "other",
+    "text": "Workshop date: Jan 18. This is an informational notice. If you decide to participate, RSVP by Jan 10.",
+    "tasks": [
+      {
+        "keys": [
+          "rsvp"
+        ],
+        "due": "2027-01-10",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-08",
+    "lang": "en",
+    "kind": "bill",
+    "text": "Account statement: Jan 3, 2027 is the statement date; payment deadline is Jan 25, 2027.",
+    "tasks": [
+      {
+        "keys": [
+          "pay",
+          "statement"
+        ],
+        "due": "2027-01-25",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-09",
+    "lang": "en",
+    "kind": "prescription",
+    "text": "Label printed 2026-12-21. Refill request must be sent before the end of January 15, 2027. No prescription changes are requested.",
+    "tasks": [
+      {
+        "keys": [
+          "refill"
+        ],
+        "due": "2027-01-15",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-10",
+    "lang": "en",
+    "kind": "test_result",
+    "text": "A report was generated on 12/27/2026. No follow-up is required. This letter has no appointment.",
+    "tasks": [
+      {
+        "keys": [
+          "follow-up"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-11",
+    "lang": "en",
+    "kind": "other",
+    "text": "Application window opens 5 January 2027 and closes 22 January 2027. Submit the completed application by the closing date.",
+    "tasks": [
+      {
+        "keys": [
+          "application",
+          "submit"
+        ],
+        "due": "2027-01-22",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-12",
+    "lang": "en",
+    "kind": "appointment",
+    "text": "Your appointment has moved from Jan 4 to Jan 8, 2027. Please keep only the new appointment.",
+    "tasks": [
+      {
+        "keys": [
+          "attend",
+          "appointment"
+        ],
+        "due": "2027-01-08",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-en-13",
+    "lang": "en",
+    "kind": "bill",
+    "text": "The balance is $0. On January 16, 2027 we will send your next statement. No action needed.",
+    "tasks": [
+      {
+        "keys": [
+          "pay",
+          "balance"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-14",
+    "lang": "en",
+    "kind": "portal_message",
+    "text": "Please send the signed questionnaire by December 31, 2026, and call to verify receipt after sending it. No exact date is given for the call.",
+    "tasks": [
+      {
+        "keys": [
+          "send",
+          "questionnaire"
+        ],
+        "due": "2026-12-31",
+        "required": true
+      },
+      {
+        "keys": [
+          "call",
+          "verify"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-01",
+    "lang": "es",
+    "kind": "appointment",
+    "text": "Centro ficticio Sol de Papel. Aviso del 19 de diciembre de 2026. Su cita será el 13 de enero de 2027, a las 9. Puede llamar si necesita cambiarla.",
+    "tasks": [
+      {
+        "keys": [
+          "attend",
+          "appointment"
+        ],
+        "due": "2027-01-13",
+        "required": true
+      },
+      {
+        "keys": [
+          "change"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-02",
+    "lang": "es",
+    "kind": "bill",
+    "text": "Factura de Río de Cartón. Emitida el 20 de diciembre. Pague a más tardar el 11 de enero. Referencia 2026-771.",
+    "tasks": [
+      {
+        "keys": [
+          "pagar",
+          "factura"
+        ],
+        "due": "2027-01-11",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-03",
+    "lang": "es",
+    "kind": "insurance",
+    "text": "La revisión fue el 09/12/2026 (día/mes/año). Entregue el formulario antes de que termine el 18/01/2027.",
+    "tasks": [
+      {
+        "keys": [
+          "form",
+          "submit"
+        ],
+        "due": "2027-01-18",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-04",
+    "lang": "es",
+    "kind": "portal_message",
+    "text": "La reunión del 7 de enero de 2027 queda cancelada. No asista. Se enviará una nueva fecha.",
+    "tasks": [
+      {
+        "keys": [
+          "asistir",
+          "reunión"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-05",
+    "lang": "es",
+    "kind": "bill",
+    "text": "No debe realizar ningún pago. El próximo estado de cuenta saldrá el 22 de enero de 2027.",
+    "tasks": [
+      {
+        "keys": [
+          "pay",
+          "balance"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-06",
+    "lang": "es",
+    "kind": "appointment",
+    "text": "Devuelva el cuestionario hasta el 4 de enero de 2027. La cita es el 19 de enero de 2027. Centro ficticio Lucero.",
+    "tasks": [
+      {
+        "keys": [
+          "questionnaire",
+          "return"
+        ],
+        "due": "2027-01-04",
+        "required": true
+      },
+      {
+        "keys": [
+          "attend",
+          "visit"
+        ],
+        "due": "2027-01-19",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-07",
+    "lang": "es",
+    "kind": "other",
+    "text": "La jornada es el 20 de enero. Si desea participar, confirme su asistencia antes de finalizar el 15 de enero.",
+    "tasks": [
+      {
+        "keys": [
+          "confirm",
+          "attendance"
+        ],
+        "due": "2027-01-15",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-08",
+    "lang": "es",
+    "kind": "bill",
+    "text": "Fecha de emisión: 8 de enero de 2027. Vencimiento: 26 de enero de 2027. Importe ficticio: 27 dólares.",
+    "tasks": [
+      {
+        "keys": [
+          "pagar",
+          "saldo"
+        ],
+        "due": "2027-01-26",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-09",
+    "lang": "es",
+    "kind": "prescription",
+    "text": "Este aviso se imprimió el 21 de diciembre de 2026. Solicite la renovación como máximo el 16 de enero de 2027.",
+    "tasks": [
+      {
+        "keys": [
+          "refill"
+        ],
+        "due": "2027-01-16",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-10",
+    "lang": "es",
+    "kind": "test_result",
+    "text": "El informe se archivó el 26 de diciembre de 2026. No se necesita cita ni seguimiento; la información es solo para sus archivos.",
+    "tasks": [
+      {
+        "keys": [
+          "follow-up"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-11",
+    "lang": "es",
+    "kind": "other",
+    "text": "Las inscripciones abren el 2 de enero de 2027 y cierran el 24 de enero de 2027. Envíe su solicitud antes del cierre.",
+    "tasks": [
+      {
+        "keys": [
+          "enviar",
+          "solicitud"
+        ],
+        "due": "2027-01-24",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-12",
+    "lang": "es",
+    "kind": "appointment",
+    "text": "Se cambia su cita del 6 al 10 de enero de 2027. Descarte la primera fecha.",
+    "tasks": [
+      {
+        "keys": [
+          "asistir",
+          "cita"
+        ],
+        "due": "2027-01-10",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "ih-es-13",
+    "lang": "es",
+    "kind": "other",
+    "text": "La fecha 30 de diciembre de 2026 corresponde al sello del documento. Llame si necesita otra copia. No existe fecha límite.",
+    "tasks": [
+      {
+        "keys": [
+          "call",
+          "copy"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-14",
+    "lang": "es",
+    "kind": "portal_message",
+    "text": "Por favor, envíe el formulario firmado a más tardar el 31 de diciembre de 2026. Llame después para confirmar que llegó.",
+    "tasks": [
+      {
+        "keys": [
+          "submit",
+          "signed form"
+        ],
+        "due": "2026-12-31",
+        "required": true
+      },
+      {
+        "keys": [
+          "call",
+          "confirm"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-en-15",
+    "lang": "en",
+    "kind": "other",
+    "text": "This is a fictional mock notice. Phone reference 202-555-0136. On 02/03/2027, the office changes its address. No reply requested.",
+    "tasks": [
+      {
+        "keys": [
+          "reply"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ih-es-15",
+    "lang": "es",
+    "kind": "other",
+    "text": "Aviso ficticio. Las oficinas estarán cerradas el 3 de febrero de 2027. Puede consultar por teléfono, sin plazo alguno.",
+    "tasks": [
+      {
+        "keys": [
+          "consultar"
+        ],
+        "due": null,
+        "required": false
+      }
+    ]
+  }
+]

@@ -57,3 +57,11 @@ Gemini Nano through Chrome's Prompt API on a 2019 Intel MacBook, using Kinfold's
 - The checks still miss most deadlines: on this branch they suggest 46 of the 96 true deadlines, slightly more than the model alone (44), and none wrong. Most misses are tasks the model never listed (for example "attend the appointment") or dates the checks could not tie to a task, especially when the model writes English task titles for a Spanish letter.
 - 84 letters from 21 templates is small. Wording in real paperwork is far more varied.
 - One model, one laptop, one run. Gemini Nano's output can change between runs and Chrome versions.
+
+## Dec 29 recall candidate (unmerged)
+
+See [recall evidence and research](RECALL-2026-12-29.md) for the new candidate's
+exact-head offline rescore, separately authored frozen novel holdout,
+limitations and Stage 1 factual summary. The historical Dec 3 results above
+are unchanged. The new heldout recall remains low; no release or clinical
+accuracy claim is supported.

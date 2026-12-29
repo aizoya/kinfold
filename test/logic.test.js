@@ -297,7 +297,7 @@ test('Grace round 5: no deadline is set by code; dates become suggestions the ca
   r = chain(neg, [{ title: 'Pay the lab bill', due: '2026-12-15', type: 'payment' }]);
   assert.equal(r[0].due, null); assert.equal(r[0].suggested ?? null, null);
   const ai = fs.readFileSync(new URL('../src/ai.js', import.meta.url), 'utf8');
-  assert.ok(ai.includes('reading = toSuggestions(reading)') && ai.includes('toSuggestions(deadlinesFromLetter('));
+  assert.ok(ai.includes('reading = toSuggestions(reading)') && ai.includes('toSuggestions(checkPastedDeadlines('));
 });
 
 // Benchmark findings, Dec 3 2026 (bench/README.md)

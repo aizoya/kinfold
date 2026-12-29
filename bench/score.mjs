@@ -46,7 +46,7 @@ export function scoreAll(letters, outputs, L, today = new Date(Date.UTC(2026, 11
     if (!raw) { unreadable += 1; continue; }
     const model = L.normalizeReading(raw, 'bench');
     const years = L.inferYears ? L.inferYears(model, letter.text, today) : model; // added Dec 3; older logic has no year step
-    const checked = L.deadlinesFromLetter(L.tieDatesToTasks(L.verifyDates(years, letter.text), letter.text), letter.text);
+    const checked = L.checkPastedDeadlines ? L.checkPastedDeadlines(model, letter.text, today) : L.deadlinesFromLetter(L.tieDatesToTasks(L.verifyDates(years, letter.text), letter.text), letter.text, today);
     const m = judge(letter, model.actions, L);
     const c = judge(letter, checked.actions, L);
     // a correct date the model had that the checks took away

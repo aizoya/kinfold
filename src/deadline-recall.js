@@ -67,7 +67,7 @@ const hardUnsafe = (s) => {
   return /\b(?:not|never|don't|do not|does not|no necesita|no tiene que|no debe|no hace falta|no es necesario|no se requiere|no deadline|sin fecha limite|no hay plazo|no payment required|sin obligacion|no (?:pague|pagar|llame|llamar|envie|enviar|firme|asista|recoja|recoger|retire|presente|devuelva|confirme|complete|llene)|cancel(?:led|ed|ation|ado|ada)|anulad[oa]|tentative|tentativ[oa]|provisional|postponed|pospuest[oa]|rescheduled from|previous|last visit|last appointment|prior visit|was reviewed|was processed|was paid|already (?:paid|completed|submitted)|ya (?:pago|pagado|envio|enviado|completo)|pagad[oa]|was cancelled|fecha de nacimiento|date of birth|dob)\b/.test(t)
     || /\b(?:if|unless|si)\b/.test(t) || /\b(?:might|could|may be|podria|tal vez|quizas)\b/.test(t);
 };
-const cue = /\b(?:by|before|no later than|on or before|due|deadline|must (?:reach|be received)|antes del?|a mas tardar|no mas tarde|para el|vence|fecha limite|plazo)\b/;
+const cue = /\b(?:by|before|no later than|on or before|due|deadline|must (?:reach|be received)|within \d+ days|antes del?|a mas tardar|no mas tarde|para el|vence|fecha limite|plazo|dentro de \d+ dias)\b/;
 const titleKind=(a)=>{
   const t=flat(a.title);
   if(/\b(?:confirm|confirmar|confirme)\b/.test(t)&&!/\b(?:payment|receipt|pago|recibo)\b/.test(t))return 'confirm';
@@ -79,9 +79,11 @@ const titleKind=(a)=>{
   if(/\b(?:blood|lab|analisis de sangre|sangre)\b/.test(t)&&/\b(?:draw|test|blood work|attend|complete|get|schedul\w*|asist\w*|realiz\w*)\b/.test(t)&&!/\bfollow fasting\b/.test(t))return 'blood';
   if(/\b(?:mammogram|screening mammogram|mamograf\w*)\b/.test(t)&&!/\b(?:call|schedule|book|llam\w*|program\w*)\b/.test(t))return 'mammogram';
   if(/^(?:pay\b|make (?:a )?payment\b|pagar\b|pague\b|realizar (?:el )?pago\b)/.test(t)&&!/\b(?:copay|copago|payment plan|plan de pago)\b/.test(t))return 'payment';
-  if(/\b(?:form\w*|release|formulario\w*)\b/.test(t)&&/\b(?:sign|return|send|mail|upload|complete|fill|submit|firm\w*|envi\w*|devuelv\w*|llen\w*)\b/.test(t))return 'form';
+  if(/\b(?:form\w*|release|formulario\w*|packet|paquete|worksheet|hoja|report|informe|log|registro|comprobante)\b/.test(t)&&/\b(?:sign|return|send|mail|upload|complete|fill|submit|file|deliver|firm\w*|envi\w*|devolv\w*|devuelv\w*|llen\w*|present\w*|entreg\w*)\b/.test(t))return 'form';
+  if(/\b(?:recertif\w*|renewal|renovacion)\b/.test(t)&&/\b(?:return|send|mail|complete|submit|devolv\w*|devuelv\w*|envi\w*|complet\w*)\b/.test(t))return 'form';
+  if(/\b(?:prior authorization|autorizacion previa)\b/.test(t))return 'auth';
   if(/\b(?:call|phone|llam\w*|schedul\w*|program\w*)\b/.test(t)&&/\b(?:clinic\w*|follow[- ]?up|seguimiento|consultorio)\b/.test(t)&&!/\b(?:insur\w*|seguro|asegur\w*)\b/.test(t))return 'followup';
-  if(/^(?:attend|go to|asist\w*|acud\w*)\b/.test(t)&&/\b(?:appointment|visit|cita|consulta)\b/.test(t))return 'appointment';
+  if(/^(?:attend|go to|asist\w*|acud\w*)\b/.test(t)&&/\b(?:appointment|visit|cita|consulta|hearing|audiencia)\b/.test(t))return 'appointment';
   return null;
 };
 const make=(kind,title,type,canCreate=true)=>({kind,title,type,canCreate});
@@ -92,15 +94,17 @@ function candidateFor(scope, previous, text){
     if(/\b(?:blood|sangre)\b/.test(t))return make('blood','Attend blood test appointment','appointment');
     return make('appointment','Attend appointment','appointment');
   }
+  if(/\b(?:hearing|audiencia)\b/.test(t)&&/\b(?:attend|asista|set for|el)\b/.test(t)&&!/\b(?:cancel(?:led|ed|ada)|anulad)\b/.test(t))return make('appointment','Attend hearing','appointment');
   if(/\b(?:screening mammogram|mammogram|mamografia)\b.{0,30}\b(?:scheduled for|programada para|es el)\b/.test(t))return make('mammogram','Attend mammogram','appointment');
   if(/\b(?:nurse will visit|nurse visit scheduled)\b.{0,80}\b(?:at home|home)\b/.test(t)&&/\b(?:adult must be at home|adult must be home|adult needs to be at home)\b/.test(whole))return make('home','Be home for nurse visit','appointment');
   if(!cue.test(t))return null;
   if(/\b(?:confirm(?:e|ar)?|confirmacion)\b/.test(t)&&/\b(?:appointment|appt|cita)\b/.test(whole)&&!/\b(?:receipt|claim|payment|pago|recibo)\b/.test(t))return make('confirm','Confirm appointment','call');
-  if(/\b(?:appeal must (?:reach|be received|be filed|be submitted)|apelacion debe (?:llegar|recibirse|presentarse))\b/.test(t))return make('appeal','File appeal (if desired)','form');
-  if(/\b(?:fecha limite de pago|payment (?:due|deadline)|pay (?:the )?(?:full )?(?:balance|bill)|pague (?:el |la )?(?:saldo|factura))\b/.test(t)&&!/\b(?:this is not a bill|esto no es una factura)\b/.test(whole)&&!/\b(?:copay|copago|payment plan|plan de pago)\b/.test(t))return make('payment','Pay bill','payment',false);
+  if(/\b(?:appeal must (?:reach|be received|be filed|be submitted)|file the appeal|send the appeal|apelacion debe (?:llegar|recibirse|presentarse)|presente la apelacion|envie el paquete de apelacion)\b/.test(t))return make('appeal','File appeal (if desired)','form');
+  if(/\b(?:fecha limite de pago|payment (?:due|deadline)|pay (?:the )?(?:full )?(?:[a-z]+ )?(?:balance|bill|statement)|pague (?:el |la )?(?:saldo|factura|estado de cuenta)|pague la factura del [a-z]+)\b/.test(t)&&!/\b(?:this is not a bill|esto no es una factura|no payment is due|no hay pago pendiente|usage summary|resumen de uso)\b/.test(whole)&&!/\b(?:copay|copago|payment plan|plan de pago)\b/.test(t))return make('payment','Pay bill','payment',false);
+  if(/\b(?:prior authorization|autorizacion previa)\b/.test(t))return make('auth','Send prior authorization','call',false);
   if(/\b(?:llame|llamar|call|phone)\b/.test(t)&&/\b(?:clinic\w*|consultorio)\b/.test(t)&&/\b(?:follow[- ]?up|seguimiento|schedul\w*|program\w*)\b/.test(t)&&!/\b(?:insur\w*|asegur\w*|seguro)\b/.test(t))return make('followup','Call clinic to schedule follow-up','call',false);
-  if(/\b(?:return(?:ed)?|send|submit|mail|upload|complete|fill|firm\w*|envi\w*|devuelv\w*|llen\w*)\b/.test(t)&&/\b(?:form\w*|formulario\w*)\b/.test(t)){
-    const title=/\b(?:renewal|renovacion)\b/.test(t)?'Return renewal form':/\b(?:medical release|release form)\b/.test(t)?'Return medical release form':'Return form';
+  if(/\b(?:return(?:ed)?|send|submit|mail|upload|complete|fill|file|deliver|firm\w*|envi\w*|devolv\w*|devuelv\w*|llen\w*|present\w*|entreg\w*)\b/.test(t)&&/\b(?:form\w*|formulario\w*|packet|paquete|worksheet|hoja|report|informe|log|registro|comprobante|recertif\w*)\b/.test(t)){
+    const title=/\b(?:renewal|renovacion)\b/.test(t)?'Return renewal form':/\b(?:medical release|release form)\b/.test(t)?'Return medical release form':/\b(?:recertif\w*)\b/.test(t)?'Return recertification form':'Return form';
     return make('form',title,'form',false);
   }
   if(/\b(?:have your blood drawn|complete (?:the )?blood draw|blood work must be completed|realice (?:el )?analisis de sangre)\b/.test(t))return make('blood','Complete blood draw','appointment');
@@ -123,6 +127,19 @@ function directDate(scope,m,c){
   if(['appointment','mammogram','blood','home'].includes(c.kind)&&/\b(?:on|for|is|el|para el|es el)\s*$|:\s*$/.test(prefix))return true;
   return false;
 }
+function relativeDays(scope){
+  const t=flat(scope);
+  const m=t.match(/\b(?:within|no later than|dentro de|a mas tardar)\s+(\d{1,2})\s+(?:days|dias)\b/);
+  if(!m)return null;
+  if(!/\b(?:this notice|this letter|the date of this (?:notice|letter)|este aviso|esta carta|esta notificacion|fecha de este aviso)\b/.test(t))return null;
+  const n=Number(m[1]);
+  return n>=1&&n<=90?n:null;
+}
+function addDays(isoDate, days){
+  const d=new Date(isoDate+'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate()+days);
+  return iso(d.getUTCFullYear(), d.getUTCMonth()+1, d.getUTCDate());
+}
 // Cross-language equivalence is deliberately limited to generic, named
 // actions (not model type). Additional object words must match source text.
 function compatible(a,c,scope,text,legacyScore){
@@ -142,11 +159,12 @@ function compatible(a,c,scope,text,legacyScore){
     refill:/^(?:pick up (?:the )?(?:prescription|refill)|recoger (?:la )?receta)$/,
     home:/^(?:be home for (?:the )?nurse visit|greet (?:the )?nurse|ensure adult presence)$/,
     enroll:/^(?:enroll in (?:a )?(?:new )?plan|switch plans|inscribirse en (?:el )?plan)$/,
+    auth:/^(?:(?:ask|send|request).{0,40}prior authorization|pedir.{0,40}autorizacion previa)$/,
   };
   if(c.kind==='form'){
-    if(/\b(?:renewal|renovacion)\b/.test(flat(scope))&&/^(?:sign(?: and return)?|return|send|submit) (?:the )?renewal form$/.test(t))return true;
+    if(/\b(?:renewal|renovacion)\b/.test(flat(scope))&&/^(?:sign(?: and return)?|return|send|submit|mail) (?:the )?(?:completed )?(?:medicaid )?renewal (?:form|packet)$/.test(t))return true;
     if(/\b(?:medical release|release form)\b/.test(flat(scope))&&/^(?:mail|return|send|sign) (?:the )?(?:medical )?release form$/.test(t))return true;
-    return /^(?:return|send|submit|complete|fill(?: out)?) (?:the )?form$/.test(t);
+    return /^(?:return|send|submit|complete|fill(?: out)?|mail|file|deliver|devolver|enviar|presentar|entregar|completar) /.test(t);
   }
   return !!generic[c.kind]?.test(t);
 }
@@ -160,7 +178,7 @@ function headerReference(text,order){
     const t=flat(line).trim();
     // Only an explicitly labelled or standalone document date; never a
     // service/birth/coverage date elsewhere in a notice.
-    if(!/^(?:statement date|letter date|issued(?: on)?|date|fecha del estado de cuenta|fecha de emision|fecha de la carta)\s*:|^(?:\d{1,2}\s+de\s+\w+|\w+\.?\s+\d{1,2})(?:,?\s+(?:de\s+)?(?:19|20)\d\d)\.?$/i.test(t))continue;
+    if(!/^(?:statement date|letter date|notice date|date of (?:this )?notice|issued(?: on)?|date|fecha del estado de cuenta|fecha de emision|fecha de la carta|fecha del aviso|fecha de la notificacion)\s*:|^(?:\d{1,2}\s+de\s+\w+|\w+\.?\s+\d{1,2})(?:,?\s+(?:de\s+)?(?:19|20)\d\d)\.?$/i.test(t))continue;
     const ms=literalDates(line,order);
     if(ms.length===1&&ms[0].y&&!ms[0].ambiguous){const d=iso(ms[0].y,ms[0].m,ms[0].d);if(d)found.add(d);}
   }
@@ -191,15 +209,20 @@ export function recallDeadlines(checked, text, modelActions, today, legacyScore)
   const records=clauses.map((scope,i)=>{
     const mentions=literalDates(scope,order,today.getFullYear());
     const c=candidateFor(scope,clauses[i-1],text);
+    const rel=relativeDays(scope);
     const direct=mentions.length===1&&directDate(scope,mentions[0],c)&&!/(?:reviewed by|processed by|sent by|signed by|approved by)\b/.test(flat(scope));
-    return {scope,mentions,c,direct};
+    return {scope,mentions,c,direct,rel};
   });
   let removed=0, recovered=0;
   const actions=checked.actions.map(a=>{
     if(!a.due)return {...a};
     const lineOf=(scope)=>String(text).split(/\n+/).find((l)=>l.includes(scope))||scope;
     const supported=records.some(r=>{
-      if(hardUnsafe(r.scope)||!r.direct||r.mentions.length!==1||!matchesDate(r.mentions[0],a.due))return false;
+      if(hardUnsafe(r.scope))return false;
+      if(r.rel&&ref!==null&&r.mentions.length===0){
+        const notice=new Date(ref).toISOString().slice(0,10);
+        if(addDays(notice,r.rel)!==a.due)return false;
+      }else if(!r.direct||r.mentions.length!==1||!matchesDate(r.mentions[0],a.due))return false;
       if(r.c&&compatible(a,r.c,r.scope,text,legacyScore))return true;
       // A continuation sentence ("Please call by December 12") may not rename
       // the task. Look back on the same line, never forward to a later task.
@@ -214,7 +237,14 @@ export function recallDeadlines(checked, text, modelActions, today, legacyScore)
   });
   const candidates=[];
   for(const r of records){
-    if(!r.c||!r.direct||r.mentions.length!==1)continue;
+    if(!r.c)continue;
+    if(r.rel&&ref!==null&&r.mentions.length===0){
+      const notice=new Date(ref).toISOString().slice(0,10);
+      const due=addDays(notice,r.rel);
+      if(due)candidates.push({...r.c,scope:r.scope,due,inferredYear:false,relative:true});
+      continue;
+    }
+    if(!r.direct||r.mentions.length!==1)continue;
     const due=resolve(r.mentions[0],ref,today,modelActions,r.c.kind);
     if(due)candidates.push({...r.c,scope:r.scope,due,inferredYear:!r.mentions[0].y});
   }
@@ -247,7 +277,7 @@ export function recallDeadlines(checked, text, modelActions, today, legacyScore)
     if(unique){
       actions[unique.i]={...clarify(unique.a),...dateMeta};
       recovered++;
-    }else if(!matching.length&&c.canCreate&&actions.length<8){
+    }else if(!matching.length&&c.canCreate&&actions.length<8&&!actions.some(a=>!a.due&&titleKind(a)===c.kind)){
       actions.push({title:c.title,type:c.type,...dateMeta});recovered++;
     }
   }

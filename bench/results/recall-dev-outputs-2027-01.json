@@ -1,0 +1,605 @@
+{
+ "model": "synthetic-imperfect-readings",
+ "date": "2027-01-01",
+ "note": "Fictional model-shaped outputs for offline scoring. Not a Gemini run.",
+ "outputs": {
+  "rd-en-01": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Return the signed Extra Help worksheet",
+     "due": null,
+     "type": "form"
+    },
+    {
+     "title": "Call Member Services",
+     "due": "2027-01-06",
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-02": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Mail the completed Medicaid renewal packet",
+     "due": "2026-01-29",
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-03": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Send the other-coverage form",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-01": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Devolver el paquete de renovacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-02": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Enviar la copia de la tarjeta",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-03": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Entregar el comprobante de ingresos",
+     "due": "2025-01-22",
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-04": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pick up the amlodipine prescription",
+     "due": null,
+     "type": "refill"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-05": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Ask the clinic to send the prior authorization",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-06": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Call the pharmacy about the inhaler refill",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-04": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Recoger la receta de metformina",
+     "due": null,
+     "type": "refill"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-05": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pedir a la clinica la autorizacion previa",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-06": {
+   "kind": "prescription",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Llamar a la farmacia por el resurtido de insulina",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-07": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pay the electric balance",
+     "due": "2026-12-08",
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-08": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pay the water bill",
+     "due": null,
+     "type": "payment"
+    },
+    {
+     "title": "Request a payment plan",
+     "due": "2027-01-07",
+     "type": "call"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-09": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pay the gas statement",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-07": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pagar el saldo electrico",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-08": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pagar la factura del agua",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-09": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pagar el estado de cuenta de gas",
+     "due": "2026-01-24",
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-10": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "File appeal",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-11": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "File the appeal",
+     "due": "2027-01-13",
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-12": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Send the appeal packet",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-10": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Presentar una apelacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-11": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Presentar la apelacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-12": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Enviar el paquete de apelacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-13": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "File the annual guardianship report",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-14": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Attend the conservatorship hearing",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-15": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Return the visitor log",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-13": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Presentar el informe anual de tutela",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-14": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Asistir a la audiencia de curatela",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-15": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Devolver el registro de visitas",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-16": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Return the recertification form",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-17": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Complete the recertification interview",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-18": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Mail the voucher recertification packet",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-16": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Devolver el formulario de recertificacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-17": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Completar la entrevista de recertificacion",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-18": {
+   "kind": "form",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Enviar el paquete de recertificacion del vale",
+     "due": null,
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-19": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Return the Extra Help worksheet",
+     "due": "2027-01-31",
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-20": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pay the electric balance",
+     "due": "2027-01-15",
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-en-21": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Attend the hearing",
+     "due": "2027-03-03",
+     "type": "appointment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-19": {
+   "kind": "insurance",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Devolver la hoja de Ayuda Extra",
+     "due": "2027-01-31",
+     "type": "form"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-20": {
+   "kind": "bill",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Pagar el saldo electrico",
+     "due": "2027-01-15",
+     "type": "payment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  },
+  "rd-es-21": {
+   "kind": "other",
+   "summary": "Fictional caregiver notice.",
+   "actions": [
+    {
+     "title": "Asistir a la audiencia",
+     "due": "2027-03-03",
+     "type": "appointment"
+    }
+   ],
+   "questions": [
+    "What should the family do first?"
+   ]
+  }
+ }
+}

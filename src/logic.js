@@ -124,10 +124,35 @@ export function dateAppearsIn(text, iso) {
   // Explicit unambiguous literal dates (e.g. Spanish 23/12/2026 or
   // YYYY/MM/DD) are supported without guessing numeric order or year.
   if (literalDates(text).some(x => !x.ambiguous && x.y === y && x.m === m && x.d === day)) return true;
+  if (relativeDeadlineAppears(text, d)) return true;
   return pats.some((p) => [...t.matchAll(new RegExp(p, 'g'))].some((mm) => {
     const w = mm[1] && mm[1].length === 2 ? `20${mm[1]}` : mm[1];
     return yearOk(w);
   }));
+}
+
+/** A computed "within N days of this notice" date counts only when the notice date and day count are both written. */
+function relativeDeadlineAppears(text, isoDate) {
+  const notice = noticeDateIso(text);
+  if (!notice) return false;
+  const t = String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  for (const m of t.matchAll(/\b(?:within|no later than|dentro de|a mas tardar)\s+(\d{1,2})\s+(?:days|dias)\b/g)) {
+    const n = Number(m[1]);
+    if (n < 1 || n > 90) continue;
+    const dt = new Date(`${notice}T12:00:00Z`);
+    dt.setUTCDate(dt.getUTCDate() + n);
+    if (dt.toISOString().slice(0, 10) === isoDate) return true;
+  }
+  return false;
+}
+
+function noticeDateIso(text) {
+  for (const line of String(text || '').split('\n')) {
+    if (!/^(?:notice date|date of (?:this )?notice|letter date|statement date|fecha del aviso|fecha de la carta|fecha de la notificacion)\s*:/i.test(line.trim())) continue;
+    const found = findDates(line);
+    if (found.length === 1) return found[0];
+  }
+  return null;
 }
 
 /**
@@ -225,9 +250,10 @@ function contextScore(a, ctx, text) {
   if (NEGATED.test(ctx)) return 0; // "You do not need to pay the lab bill by Dec 15" is not a deadline
   const s = taskLineScore(a, ctx);
   if (!s) return 0;
+  const c = String(ctx || '').toLowerCase();
   const t = String(text || '').toLowerCase();
   // only when the context names the task partly ("the clinic BILL" for "Pay the LAB bill"); a bare "pay by" stays fine
-  if (taskWordHits(a, ctx) && idStems(a.title).some((w) => !has(ctx, w) && has(t, w))) return 0;
+  if (taskWordHits(a, c) && idStems(a.title).some((w) => !has(c, w) && has(t, w))) return 0;
   return s;
 }
 const MONTH_STEMS = /^(janu|febr|marc|apri|june|july|augu|sept|octo|nove|dece|ener|abri|mayo|juni|juli|agos|octu|novi|dici)/;
@@ -629,7 +655,7 @@ export function sentencesOf(text) {
  */
 export function locateDeadlineSource(text, iso, action) {
   if (typeof text !== 'string' || !cleanDate(iso)) return null;
-  const hits = sentencesOf(text).filter((x) => dateAppearsIn(x.sentence, iso));
+  const hits = sentencesOf(text).filter((x) => dateAppearsIn(x.sentence, iso) || (/\b(?:within|dentro de|days|d[ií]as)\b/i.test(x.sentence) && relativeDeadlineAppears(`${x.sentence}\n${text}`, iso)));
   if (!hits.length) {
     let lineStart = 0;
     for (const line of String(text).split('\n')) {

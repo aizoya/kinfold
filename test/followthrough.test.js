@@ -102,6 +102,25 @@ test('caregiver date confirmation is unchanged: suggestions start with no deadli
   assert.equal(reading.actions[0].suggested, '2026-12-12');
 });
 
+test('a relative deadline is counted from the notice date and stays a suggestion', () => {
+  const text = 'Fictional Medicaid office\nNotice date: January 6, 2027\nReturn the signed Extra Help worksheet within 30 days of this notice.';
+  const reading = toSuggestions(checkPastedDeadlines(normalizeReading({
+    summary: 'Return the worksheet.',
+    actions: [{ title: 'Return the signed Extra Help worksheet', due: null, type: 'form' }],
+  }), text, new Date('2027-01-01T12:00:00Z')));
+  assert.equal(reading.actions[0].due, null);
+  assert.equal(reading.actions[0].suggested, '2027-02-05');
+});
+
+test('a negated relative deadline is not suggested', () => {
+  const text = 'Notice date: January 15, 2027\nYou do not need to return the Extra Help worksheet within 30 days of this notice.';
+  const reading = checkPastedDeadlines(normalizeReading({
+    summary: 'No action.',
+    actions: [{ title: 'Return the Extra Help worksheet', due: '2027-02-14', type: 'form' }],
+  }), text, new Date('2027-01-01T12:00:00Z'));
+  assert.equal(reading.actions[0].due, null);
+});
+
 test('pasted-letter date checks stay local: no cloud model call is added for parsing', async () => {
   const fs = await import('node:fs');
   const recall = fs.readFileSync(new URL('../src/deadline-recall.js', import.meta.url), 'utf8');

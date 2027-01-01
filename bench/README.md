@@ -58,6 +58,10 @@ Gemini Nano through Chrome's Prompt API on a 2019 Intel MacBook, using Kinfold's
 - 84 letters from 21 templates is small. Wording in real paperwork is far more varied.
 - One model, one laptop, one run. Gemini Nano's output can change between runs and Chrome versions.
 
+## Jan 1, 2027 recall development set
+
+`recall-dev-2027-01.json` has 42 fictional letters (21 English, 21 Spanish) in a different style from the Dec 3 sets: Medicare/Medicaid, pharmacy, utilities, appeals, court/guardianship, benefit recertification, and relative deadlines such as "within 30 days of this notice". Deadlines were labeled before extractor changes. Model-shaped outputs in `results/recall-dev-outputs-2027-01.json` are synthetic, not a Gemini run. Score with as-of `2027-01-01T12:00:00Z`. This set is development data after that round; it is not an independent holdout.
+
 ## Dec 29 recall candidate (unmerged)
 
 See [recall evidence and research](RECALL-2026-12-29.md) for the new candidate's

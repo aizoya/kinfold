@@ -600,3 +600,91 @@ export function toSuggestions(reading) {
   const actions = reading.actions.map((a) => (a.due ? { ...a, suggested: a.due, due: null, dateCheck: a.dateCheck === 'photo' ? 'photo' : 'suggested' } : a));
   return { ...reading, actions };
 }
+
+/** Split pasted letter text into sentences, keeping original offsets for highlighting. */
+export function sentencesOf(text) {
+  const s = String(text || '');
+  const out = [];
+  let lineStart = 0;
+  for (const line of s.split('\n')) {
+    const cuts = [0];
+    for (const m of line.matchAll(/[.!?]+(?=\s|$)/g)) cuts.push(m.index + m[0].length);
+    if (cuts[cuts.length - 1] !== line.length) cuts.push(line.length);
+    for (let i = 0; i < cuts.length - 1; i += 1) {
+      const raw = line.slice(cuts[i], cuts[i + 1]);
+      const sentence = raw.trim();
+      if (!sentence) continue;
+      const lead = raw.indexOf(sentence[0]);
+      const start = lineStart + cuts[i] + Math.max(0, lead);
+      out.push({ sentence, start, end: start + sentence.length });
+    }
+    lineStart += line.length + 1;
+  }
+  return out;
+}
+
+/**
+ * Find the letter sentence that carries this deadline, preferring the sentence
+ * that also names the task. Used only on the device; never stored with the family plan.
+ */
+export function locateDeadlineSource(text, iso, action) {
+  if (typeof text !== 'string' || !cleanDate(iso)) return null;
+  const hits = sentencesOf(text).filter((x) => dateAppearsIn(x.sentence, iso));
+  if (!hits.length) {
+    let lineStart = 0;
+    for (const line of String(text).split('\n')) {
+      if (dateAppearsIn(line, iso)) {
+        const sentence = line.trim();
+        const start = lineStart + line.indexOf(sentence);
+        return { sentence, start, end: start + sentence.length };
+      }
+      lineStart += line.length + 1;
+    }
+    return null;
+  }
+  if (action) {
+    const ranked = hits.map((h) => ({ h, s: taskLineScore(action, h.sentence) })).sort((a, b) => b.s - a.s);
+    if (ranked[0].s > 0) return ranked[0].h;
+  }
+  return hits.find((h) => DEADLINE_WORD.test(h.sentence)) || hits[0];
+}
+
+/** Attach the source sentence and its offsets to each suggested or confirmed deadline. */
+export function attachDeadlineSources(reading, text) {
+  if (!reading) return reading;
+  if (typeof text !== 'string' || !text.trim()) return { ...reading, letterText: text || '' };
+  const actions = (reading.actions || []).map((a) => {
+    const iso = a.suggested || a.due;
+    if (!iso) return a;
+    const src = locateDeadlineSource(text, iso, a);
+    return src ? { ...a, sourceSentence: src.sentence, sourceStart: src.start, sourceEnd: src.end } : a;
+  });
+  return { ...reading, actions, letterText: text };
+}
+
+/**
+ * Warnings so a missing extraction is never read as "the letter has no deadline".
+ * Low confidence covers photos, inferred years, removed dates, ambiguous numbers,
+ * and letter dates that were not tied to a task.
+ */
+export function deadlineWarnings(reading, text, opts = {}) {
+  const actions = reading?.actions || [];
+  const dated = actions.filter((a) => a.suggested || a.due);
+  const letterDates = typeof text === 'string' && text.trim() ? findDates(text) : [];
+  const photo = !!opts.photo;
+  const inferredYear = actions.some((a) => a.dateFix === 'year');
+  const removed = (reading?.datesRemoved || 0) > 0 || actions.some((a) => a.dateCheck === 'removed');
+  const ambiguous = typeof text === 'string' && literalDates(text).some((d) => d.ambiguous);
+  const noneFound = dated.length === 0;
+  const untied = letterDates.length > 0 && actions.some((a) => !a.suggested && !a.due);
+  const low = photo || inferredYear || removed || ambiguous || untied;
+  return { noneFound, low, photo, inferredYear, removed, ambiguous, untied, letterDates };
+}
+
+/** Record who confirmed a task done, and when. Returns null if a name is required and missing. */
+export function completionPatch(done, name, now = new Date()) {
+  if (!done) return { done: false, doneBy: '', doneAt: null };
+  const who = cleanName(name);
+  if (!who) return null;
+  return { done: true, doneBy: who, doneAt: now.toISOString() };
+}

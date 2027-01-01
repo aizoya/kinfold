@@ -140,6 +140,10 @@ button:focus-visible, .consent:focus-visible { outline: 3px solid var(--gold); o
   .summary { font-size: 17px; }
 }
 
+.source { margin: 0; padding: 8px 10px; background: #F8FAFD; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.source q { font-style: italic; }
+.warn-banner { margin: 0 0 12px; padding: 10px 12px; background: var(--warn-bg); color: var(--warn); border-radius: 10px; font-size: 14px; line-height: 1.45; }
+.done-meta { font-size: 13px; color: var(--ok); margin-top: 4px; }
 .pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; min-height: 32px; }
 .chip-btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }

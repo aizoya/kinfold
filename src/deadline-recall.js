@@ -197,12 +197,18 @@ export function recallDeadlines(checked, text, modelActions, today, legacyScore)
   let removed=0, recovered=0;
   const actions=checked.actions.map(a=>{
     if(!a.due)return {...a};
-    const supported=records.some(r=>!hardUnsafe(r.scope)&&r.direct&&r.mentions.length===1&&matchesDate(r.mentions[0],a.due)&&(
-      r.c&&compatible(a,r.c,r.scope,text,legacyScore) || !r.c&&legacyScore(a,r.scope,text)>0 ||
+    const lineOf=(scope)=>String(text).split(/\n+/).find((l)=>l.includes(scope))||scope;
+    const supported=records.some(r=>{
+      if(hardUnsafe(r.scope)||!r.direct||r.mentions.length!==1||!matchesDate(r.mentions[0],a.due))return false;
+      if(r.c&&compatible(a,r.c,r.scope,text,legacyScore))return true;
+      // A continuation sentence ("Please call by December 12") may not rename
+      // the task. Look back on the same line, never forward to a later task.
+      const ctx=legacyScore(a,r.scope,text)>0?r.scope:lineOf(r.scope);
+      if(!r.c&&legacyScore(a,ctx,text)>0)return true;
       // Retain independently verified existing task on an unambiguous
       // obligation even if candidate class is more specific than title.
-      r.c&&titleKind(a)===null&&(!['appointment','mammogram','blood','home'].includes(r.c.kind)||!/^(?:book|schedule|call|reschedul|program|llam)/.test(flat(a.title)))&&legacyScore(a,r.scope,text)>0
-    ));
+      return !!(r.c&&titleKind(a)===null&&(!['appointment','mammogram','blood','home'].includes(r.c.kind)||!/^(?:book|schedule|call|reschedul|program|llam)/.test(flat(a.title)))&&legacyScore(a,ctx,text)>0);
+    });
     if(supported)return {...a};
     removed++;return {...a,due:null,dateCheck:'removed'};
   });
@@ -230,7 +236,13 @@ export function recallDeadlines(checked, text, modelActions, today, legacyScore)
       continue;
     }
     if(matching.some(x=>x.a.due))continue;
-    const unique=matching.length===1?matching[0]:matching.length>1&&matching.every(x=>flat(x.a.title)===flat(matching[0].a.title))?matching[0]:null;
+    // One clear match wins. If several titles share the action kind, keep the
+    // unique best word-overlap with this sentence; a tie still abstains.
+    const ranked=matching.map(x=>({...x,s:legacyScore(x.a,c.scope,text)})).sort((x,y)=>y.s-x.s);
+    const unique=matching.length===1?matching[0]
+      :matching.length>1&&matching.every(x=>flat(x.a.title)===flat(matching[0].a.title))?matching[0]
+      :ranked[0]&&ranked[0].s>0&&ranked[0].s>(ranked[1]?.s??-1)?ranked[0]
+      :null;
     const dateMeta={due:c.due,dateCheck:'verified',dateFrom:'letter',...(c.inferredYear?{dateFix:'year'}:{})};
     if(unique){
       actions[unique.i]={...clarify(unique.a),...dateMeta};

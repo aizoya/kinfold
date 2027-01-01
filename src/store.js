@@ -75,12 +75,17 @@ export async function addTask(circleId, action, who) {
 export async function patchTask(circleId, id, patch) {
   const c = circleId ? await cloud() : null;
   if (!c) {
-    const all = JSON.parse(localStorage.getItem(LS) || '[]').map((t) => (t.id === id ? { ...t, ...patch } : t));
+    const safePatch = { ...patch };
+    if ('doneBy' in safePatch) safePatch.doneBy = cleanName(safePatch.doneBy);
+    const all = JSON.parse(localStorage.getItem(LS) || '[]').map((t) => (t.id === id ? { ...t, ...safePatch } : t));
     localStorage.setItem(LS, JSON.stringify(all));
     dispatchEvent(new StorageEvent('storage', { key: LS }));
     return;
   }
-  await updateDoc(doc(c.db, 'circles', circleId, 'tasks', id), patch);
+  // Completion metadata stays on the task line; letter text never enters this patch.
+  const safePatch = { ...patch };
+  if ('doneBy' in safePatch) safePatch.doneBy = cleanName(safePatch.doneBy);
+  await updateDoc(doc(c.db, 'circles', circleId, 'tasks', id), safePatch);
 }
 
 export async function removeTask(circleId, id) {

@@ -8,7 +8,7 @@
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
   toSuggestions, READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, checkPastedDeadlines,
-  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate,
+  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, attachDeadlineSources, deadlineWarnings,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -126,7 +126,8 @@ async function readDirect(input, lang) {
   await warmDevice();
   const s = await warmSession.clone();
   const raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
-  let reading = toSuggestions(checkPastedDeadlines(normalizeReading(raw, 'on_device'), input.text));
+  let reading = attachDeadlineSources(toSuggestions(checkPastedDeadlines(normalizeReading(raw, 'on_device'), input.text)), input.text);
+  reading.warnings = deadlineWarnings(reading, input.text);
   reading.lang = 'en';
   if (lang === 'es' && raw) {
     const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions,
@@ -178,6 +179,12 @@ export async function readDocument(input, lang, where = 'device') {
   if (input.text && !input.file) reading = checkPastedDeadlines(reading, input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
   reading = toSuggestions(reading); // no deadline is set until the caregiver confirms it
+  if (input.text && !input.file) {
+    reading = attachDeadlineSources(reading, input.text);
+    reading.warnings = deadlineWarnings(reading, input.text);
+  } else {
+    reading.warnings = deadlineWarnings(reading, '', { photo: true });
+  }
   reading.lang = 'en';
 
   // Spanish is a second step on the SAME side (device stays device, cloud stays cloud); dates stay as checked.

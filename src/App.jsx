@@ -3,7 +3,7 @@ import { STRINGS } from './i18n.js';
 import { SAMPLES } from './samples.js';
 import { configured } from './firebase.js';
 import { deviceStatus, prepareDevice, readDocument, translateReading, writeFamilyUpdate, warmDevice } from './ai.js';
-import { findDates, shareBlockReason, sortTasks, daysUntil } from './logic.js';
+import { findDates, shareBlockReason, sortTasks, daysUntil, completionPatch } from './logic.js';
 import { cleanName } from './logic.js';
 import { watchTasks, addTask, patchTask, removeTask, circleIdFromUrl, newCircleId, ensureCircle, localTasks, clearLocalTasks } from './store.js';
 import { Icon } from './icons.jsx';
@@ -42,6 +42,17 @@ export default function App() {
   const [update, setUpdate] = useState(null);
   const [copied, setCopied] = useState('');
   const fileRef = useRef(null);
+  const docRef = useRef(null);
+  const fmtWhen = (iso) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  };
+  function showSource(action) {
+    const el = docRef.current;
+    if (!el || action?.sourceStart == null) return;
+    el.focus();
+    el.setSelectionRange(action.sourceStart, action.sourceEnd);
+  }
 
   useEffect(() => { localStorage.setItem('kinfold.lang', lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { localStorage.setItem('kinfold.me', me); }, [me]);
@@ -217,7 +228,7 @@ export default function App() {
               ))}
             </div>
             <label className="sr" htmlFor="doc">{t.pastePlaceholder}</label>
-            <textarea id="doc" value={text} placeholder={t.pastePlaceholder} onChange={(e) => { setText(e.target.value); setReading(null); }} rows={12} />
+            <textarea id="doc" ref={docRef} value={text} placeholder={t.pastePlaceholder} onChange={(e) => { setText(e.target.value); setReading(null); }} rows={12} />
             {file && (
               <div className="file"><Icon name="image" /><span>{file.name}</span>
                 <button type="button" className="link" onClick={() => setFile(null)}>{t.clear}</button></div>
@@ -278,6 +289,8 @@ export default function App() {
                 <p className="summary">{reading.summary}</p>
 
                 <h3>{t.actionsTitle}</h3>
+                {reading.warnings?.noneFound && <p className="warn-banner" role="alert">{t.noDeadlineFound}</p>}
+                {reading.warnings?.low && <p className="warn-banner" role="status">{reading.warnings.photo ? t.photoDeadline : t.lowConfidence}</p>}
                 {reading.actions.length === 0 && <p className="muted">{t.noActions}</p>}
                 <ul className="actions">
                   {reading.actions.map((a, i) => {
@@ -296,6 +309,12 @@ export default function App() {
                         {a.dateCheck === 'removed' && <p className="note warn"><Icon name="alert" />{t.dateRemoved}</p>}
                         {a.suggested && !dueEdits[i] && !addedIdx[i] && <p className="note">{t.dateSuggested(fmtDate(a.suggested, lang))}</p>}
                         {dueEdits[i] && !addedIdx[i] && <p className="note ok"><Icon name="check" />{t.dateConfirmed}</p>}
+                        {a.sourceSentence && (
+                          <p className="source">{t.sourceSentence} <q>{a.sourceSentence}</q>{' '}
+                            <button type="button" className="link" onClick={() => showSource(a)}>{t.showInLetter}</button>
+                          </p>
+                        )}
+                        {!a.suggested && !due && <p className="note warn"><Icon name="alert" />{t.noDeadlineTask}</p>}
                         {!a.due && (dates.length > 0 || a.suggested) && !addedIdx[i] && (
                           <div className="pick"><span className="label">{a.suggested ? t.confirmDate : t.pickDate}</span>
                             {[...new Set([a.suggested, ...dates].filter(Boolean))].map((d) => (
@@ -348,7 +367,11 @@ export default function App() {
               {sorted.map((task) => (
                 <li key={task.id} className={`task ${task.done ? 'is-done' : ''}`}>
                   <label className="check">
-                    <input type="checkbox" checked={!!task.done} onChange={(e) => { const done = e.target.checked; safe(() => patchTask(circle, task.id, { done })); }} />
+                    <input type="checkbox" checked={!!task.done} onChange={(e) => {
+                      const patch = completionPatch(e.target.checked, me);
+                      if (!patch) { setPlanMsg(t.needNameToConfirm); return; }
+                      safe(() => patchTask(circle, task.id, patch));
+                    }} />
                     <span className="sr">{t.done}: {task.title}</span>
                   </label>
                   <div className="task-body">
@@ -359,6 +382,7 @@ export default function App() {
                       {task.owner ? <span className="chip chip-navy"><Icon name="person" />{task.owner}</span>
                         : <button type="button" className="link" disabled={!cleanName(me)} onClick={() => safe(() => patchTask(circle, task.id, { owner: cleanName(me) }))}>{t.iWill}</button>}
                     </div>
+                    {task.done && task.doneBy && <div className="done-meta">{t.doneBy(task.doneBy, task.doneAt ? fmtWhen(task.doneAt) : '')}</div>}
                   </div>
                   <button type="button" className="icon-btn" aria-label={t.remove} onClick={() => safe(() => removeTask(circle, task.id))}><Icon name="x" /></button>
                 </li>

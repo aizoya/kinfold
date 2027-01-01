@@ -1,0 +1,782 @@
+[
+ {
+  "id": "rd-en-01",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Northbridge Medicare Advantage\nNotice date: January 6, 2027\nMember: Elena Voss    Member ID: 5501 2290 44\n\nYour 2027 plan materials are enclosed. This notice is not a bill.\nReturn the signed Extra Help worksheet within 30 days of this notice.\nIf you have questions, call Member Services at (555) 014-2201.\n",
+  "tasks": [
+   {
+    "keys": [
+     "worksheet",
+     "extra help",
+     "return",
+     "signed"
+    ],
+    "due": "2027-02-05",
+    "required": true
+   },
+   {
+    "keys": [
+     "call",
+     "member"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-en-02",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "County Medicaid Office\nFecha omitted on purpose\nNotice date: January 8, 2027\nRe: Helen Cho, case 19-4402\n\nYour Medicaid renewal packet is ready.\nMail the completed renewal packet no later than January 29, 2027.\nA home visit is not required.\n",
+  "tasks": [
+   {
+    "keys": [
+     "renewal",
+     "packet",
+     "mail",
+     "medicaid"
+    ],
+    "due": "2027-01-29",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-03",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Silver Lake Medicare\nNotice date: January 4, 2027\nPatient: Omar Haddad\n\nWe need proof of other coverage.\nSend the other-coverage form by January 20, 2027.\nThe premium draft on January 3, 2027 already posted.\n",
+  "tasks": [
+   {
+    "keys": [
+     "coverage",
+     "form",
+     "send",
+     "proof"
+    ],
+    "due": "2027-01-20",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-01",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Ventura Medicaid\nFecha del aviso: 7 de enero de 2027\nBeneficiaria: Lucía Navarro\n\nSu renovación de Medicaid está pendiente.\nDevuelva el paquete de renovación dentro de 21 días de este aviso.\nEsta carta no es una factura.\n",
+  "tasks": [
+   {
+    "keys": [
+     "paquete",
+     "renov",
+     "devuelv",
+     "medicaid"
+    ],
+    "due": "2027-01-28",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-02",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Plan Medicare del Valle\nFecha del aviso: 9 de enero de 2027\nAfiliado: Ramón Ibarra\n\nNecesitamos una copia de su tarjeta actual.\nEnvíe la copia de la tarjeta antes del 25 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "tarjeta",
+     "copia",
+     "envi"
+    ],
+    "due": "2027-01-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-03",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Oficina de Medicaid del Condado\nFecha del aviso: 5 de enero de 2027\nCaso: Marta Solís\n\nFalta el comprobante de ingresos.\nEntregue el comprobante de ingresos a más tardar el 22 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "comprobante",
+     "ingreso",
+     "entreg"
+    ],
+    "due": "2027-01-22",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-04",
+  "lang": "en",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Harborlight Pharmacy\nNotice date: January 10, 2027\nRx ready for Priya Shah\n\nAmlodipine 5 mg is ready at the counter.\nPick up the amlodipine prescription by January 17, 2027.\nThe last fill was December 12, 2026.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pick",
+     "amlodipine",
+     "prescription",
+     "refill"
+    ],
+    "due": "2027-01-17",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-05",
+  "lang": "en",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Westbridge Pharmacy\nNotice date: January 11, 2027\n\nPrior authorization for Eliquis is pending.\nAsk the clinic to send the prior authorization within 10 days of this notice.\nDo not stop the current supply unless the pharmacist tells you to.\n",
+  "tasks": [
+   {
+    "keys": [
+     "prior",
+     "authorization",
+     "clinic",
+     "send"
+    ],
+    "due": "2027-01-21",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-06",
+  "lang": "en",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Cornerwell Pharmacy\nNotice date: January 3, 2027\n\nYour inhaler refill is on hold.\nCall the pharmacy about the inhaler refill by January 9, 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "inhaler",
+     "refill",
+     "call",
+     "pharmacy"
+    ],
+    "due": "2027-01-09",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-04",
+  "lang": "es",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Farmacia Luz del Río\nFecha del aviso: 10 de enero de 2027\nPaciente: Diego Palma\n\nLa receta de metformina está lista.\nRecoja la receta de metformina antes del 16 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "recoj",
+     "metformina",
+     "receta"
+    ],
+    "due": "2027-01-16",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-05",
+  "lang": "es",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Farmacia Norte\nFecha del aviso: 12 de enero de 2027\n\nLa autorización previa del inhalador sigue abierta.\nPida a la clínica que envíe la autorización previa dentro de 7 días de este aviso.\n",
+  "tasks": [
+   {
+    "keys": [
+     "autoriz",
+     "clinica",
+     "envi",
+     "inhal"
+    ],
+    "due": "2027-01-19",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-06",
+  "lang": "es",
+  "kind": "prescription",
+  "style": "recall-dev-2027-01",
+  "text": "Farmacia del Parque\nFecha del aviso: 4 de enero de 2027\n\nSu resurtido de insulina está retenido.\nLlame a la farmacia por el resurtido de insulina antes del 11 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "llam",
+     "farmacia",
+     "insulina",
+     "resurt"
+    ],
+    "due": "2027-01-11",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-07",
+  "lang": "en",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Redcedar Power\nNotice date: January 5, 2027\nAccount ending 4419\nService address on file\n\nPast due electric balance: $186.40\nPay the electric balance by January 19, 2027 to avoid shutoff.\nThe December 8, 2026 meter read is listed for your records.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "electric",
+     "balance",
+     "shutoff"
+    ],
+    "due": "2027-01-19",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-08",
+  "lang": "en",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Clearwell Water District\nNotice date: January 7, 2027\n\nFinal notice for water service.\nPay the water bill within 14 days of this notice.\nA payment plan can be requested by phone at (555) 016-1188.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "water",
+     "bill"
+    ],
+    "due": "2027-01-21",
+    "required": true
+   },
+   {
+    "keys": [
+     "plan",
+     "phone",
+     "request"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-en-09",
+  "lang": "en",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Hearthgas Utility\nNotice date: January 2, 2027\n\nYour January gas statement is enclosed.\nPay the gas statement by January 23, 2027.\nThis is not a shutoff notice.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "gas",
+     "statement"
+    ],
+    "due": "2027-01-23",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-07",
+  "lang": "es",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Energía Roble Rojo\nFecha del aviso: 6 de enero de 2027\nCuenta terminada en 2281\n\nSaldo eléctrico vencido: $142.10\nPague el saldo eléctrico antes del 20 de enero de 2027 para evitar el corte.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pag",
+     "saldo",
+     "electr"
+    ],
+    "due": "2027-01-20",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-08",
+  "lang": "es",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Distrito de Agua Clara\nFecha del aviso: 8 de enero de 2027\n\nAviso final del servicio de agua.\nPague la factura del agua dentro de 10 días de este aviso.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pag",
+     "agua",
+     "factura"
+    ],
+    "due": "2027-01-18",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-09",
+  "lang": "es",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Gas del Hogar\nFecha del aviso: 3 de enero de 2027\n\nEstado de cuenta de gas de enero.\nPague el estado de cuenta de gas antes del 24 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pag",
+     "gas",
+     "estado"
+    ],
+    "due": "2027-01-24",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-10",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "BrightPath Health Plan\nNotice date: January 9, 2027\nClaim for CT scan, December 18, 2026\n\nThe claim was denied.\nYour appeal must reach us by February 8, 2027.\nThis letter is not a bill.\n",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "reach",
+     "file"
+    ],
+    "due": "2027-02-08",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-11",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Northbridge Medicare Advantage\nNotice date: January 13, 2027\n\nPhysical therapy visits were not approved.\nFile the appeal within 30 days of this notice.\nThe denial date is January 13, 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "file"
+    ],
+    "due": "2027-02-12",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-12",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "County Care Plan\nNotice date: January 6, 2027\n\nYou asked for a review of the wheelchair denial.\nSend the appeal packet by January 27, 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "appeal",
+     "packet",
+     "send"
+    ],
+    "due": "2027-01-27",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-10",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Plan de Salud BrightPath\nFecha del aviso: 9 de enero de 2027\nReclamo de tomografía, 18 de diciembre de 2026\n\nEl reclamo fue denegado.\nLa apelación debe llegar antes del 8 de febrero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "apel",
+     "lleg",
+     "present"
+    ],
+    "due": "2027-02-08",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-11",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Medicare Ventura\nFecha del aviso: 14 de enero de 2027\n\nNo se aprobaron las visitas de terapia.\nPresente la apelación dentro de 30 días de este aviso.\n",
+  "tasks": [
+   {
+    "keys": [
+     "apel",
+     "present"
+    ],
+    "due": "2027-02-13",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-12",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Plan de Cuidado del Condado\nFecha del aviso: 6 de enero de 2027\n\nUsted pidió revisión de la denegación de la silla de ruedas.\nEnvíe el paquete de apelación antes del 28 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "apel",
+     "paquete",
+     "envi"
+    ],
+    "due": "2027-01-28",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-13",
+  "lang": "en",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Superior Court of Lumen County\nNotice date: January 5, 2027\nGuardianship of Arthur Pell, case G-2044\n\nThe annual guardianship report is due.\nFile the annual guardianship report by February 1, 2027.\nThe last hearing was November 2, 2026.\n",
+  "tasks": [
+   {
+    "keys": [
+     "guardianship",
+     "report",
+     "file",
+     "annual"
+    ],
+    "due": "2027-02-01",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-14",
+  "lang": "en",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Lumen County Probate Clerk\nNotice date: January 12, 2027\n\nA status hearing is set for the conservatorship.\nAttend the conservatorship hearing on January 26, 2027 at 9:00 AM.\n",
+  "tasks": [
+   {
+    "keys": [
+     "hearing",
+     "conservatorship",
+     "attend"
+    ],
+    "due": "2027-01-26",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-15",
+  "lang": "en",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Office of the Public Guardian\nNotice date: January 8, 2027\n\nPlease return the visitor log.\nReturn the visitor log within 10 days of this notice.\n",
+  "tasks": [
+   {
+    "keys": [
+     "visitor",
+     "log",
+     "return"
+    ],
+    "due": "2027-01-18",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-13",
+  "lang": "es",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Tribunal Superior del Condado Lumen\nFecha del aviso: 5 de enero de 2027\nTutela de Arturo Pell, caso G-2044\n\nEl informe anual de tutela está pendiente.\nPresente el informe anual de tutela antes del 1 de febrero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "informe",
+     "tutela",
+     "present"
+    ],
+    "due": "2027-02-01",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-14",
+  "lang": "es",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Secretaría de Sucesiones de Lumen\nFecha del aviso: 12 de enero de 2027\n\nHay una audiencia de estado de la curatela.\nAsista a la audiencia de curatela el 27 de enero de 2027 a las 9:00.\n",
+  "tasks": [
+   {
+    "keys": [
+     "audiencia",
+     "curatela",
+     "asist"
+    ],
+    "due": "2027-01-27",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-15",
+  "lang": "es",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Oficina del Tutor Público\nFecha del aviso: 8 de enero de 2027\n\nDevuelva el registro de visitas.\nDevuelva el registro de visitas dentro de 10 días de este aviso.\n",
+  "tasks": [
+   {
+    "keys": [
+     "registro",
+     "visita",
+     "devuelv"
+    ],
+    "due": "2027-01-18",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-16",
+  "lang": "en",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "County Human Services\nNotice date: January 7, 2027\nSNAP / CalFresh household of June Park\n\nYour benefits must be recertified.\nReturn the recertification form by January 28, 2027.\nAn interview may be scheduled later.\n",
+  "tasks": [
+   {
+    "keys": [
+     "recertification",
+     "form",
+     "return",
+     "snap"
+    ],
+    "due": "2027-01-28",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-17",
+  "lang": "en",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "Area Agency on Aging\nNotice date: January 10, 2027\n\nIn-home support hours must be recertified.\nComplete the recertification interview by January 24, 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "recertification",
+     "interview",
+     "complete"
+    ],
+    "due": "2027-01-24",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-18",
+  "lang": "en",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "Housing Choice Voucher Office\nNotice date: January 4, 2027\n\nAnnual recertification is open.\nMail the voucher recertification packet within 21 days of this notice.\n",
+  "tasks": [
+   {
+    "keys": [
+     "voucher",
+     "recertification",
+     "packet",
+     "mail"
+    ],
+    "due": "2027-01-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-16",
+  "lang": "es",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "Servicios Humanos del Condado\nFecha del aviso: 7 de enero de 2027\nHogar de Juana Parra\n\nDebe recertificar los beneficios.\nDevuelva el formulario de recertificación antes del 29 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "recertif",
+     "formulario",
+     "devuelv"
+    ],
+    "due": "2027-01-29",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-17",
+  "lang": "es",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "Agencia del Área sobre Envejecimiento\nFecha del aviso: 11 de enero de 2027\n\nLas horas de apoyo en el hogar deben recertificarse.\nComplete la entrevista de recertificación antes del 25 de enero de 2027.\n",
+  "tasks": [
+   {
+    "keys": [
+     "entrevista",
+     "recertif",
+     "complet"
+    ],
+    "due": "2027-01-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-es-18",
+  "lang": "es",
+  "kind": "form",
+  "style": "recall-dev-2027-01",
+  "text": "Oficina de Vales de Vivienda\nFecha del aviso: 4 de enero de 2027\n\nLa recertificación anual está abierta.\nEnvíe el paquete de recertificación del vale dentro de 21 días de este aviso.\n",
+  "tasks": [
+   {
+    "keys": [
+     "paquete",
+     "recertif",
+     "vale",
+     "envi"
+    ],
+    "due": "2027-01-25",
+    "required": true
+   }
+  ]
+ },
+ {
+  "id": "rd-en-19",
+  "lang": "en",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Northbridge Medicare\nNotice date: January 15, 2027\n\nYou do not need to return the Extra Help worksheet by January 31, 2027.\nNo action is required this month.\n",
+  "tasks": [
+   {
+    "keys": [
+     "worksheet",
+     "return"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-en-20",
+  "lang": "en",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Redcedar Power\nNotice date: January 15, 2027\n\nThis is a usage summary only.\nThe January 15, 2027 statement date is not a payment deadline.\nNo payment is due with this summary.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pay",
+     "balance"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-en-21",
+  "lang": "en",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Lumen County Court\nNotice date: January 9, 2027\n\nThe March 3, 2027 hearing was cancelled.\nDo not attend the cancelled hearing.\n",
+  "tasks": [
+   {
+    "keys": [
+     "hearing",
+     "attend"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-es-19",
+  "lang": "es",
+  "kind": "insurance",
+  "style": "recall-dev-2027-01",
+  "text": "Medicare Ventura\nFecha del aviso: 15 de enero de 2027\n\nNo necesita devolver la hoja de Ayuda Extra antes del 31 de enero de 2027.\nNo se requiere ninguna acción este mes.\n",
+  "tasks": [
+   {
+    "keys": [
+     "hoja",
+     "ayuda",
+     "devuelv"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-es-20",
+  "lang": "es",
+  "kind": "bill",
+  "style": "recall-dev-2027-01",
+  "text": "Energía Roble Rojo\nFecha del aviso: 15 de enero de 2027\n\nEste es solo un resumen de uso.\nLa fecha del aviso no es una fecha límite de pago.\nNo hay pago pendiente con este resumen.\n",
+  "tasks": [
+   {
+    "keys": [
+     "pag",
+     "saldo"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ },
+ {
+  "id": "rd-es-21",
+  "lang": "es",
+  "kind": "other",
+  "style": "recall-dev-2027-01",
+  "text": "Tribunal del Condado Lumen\nFecha del aviso: 9 de enero de 2027\n\nLa audiencia del 3 de marzo de 2027 fue cancelada.\nNo asista a la audiencia cancelada.\n",
+  "tasks": [
+   {
+    "keys": [
+     "audiencia",
+     "asist"
+    ],
+    "due": null,
+    "required": false
+   }
+  ]
+ }
+]

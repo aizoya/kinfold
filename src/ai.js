@@ -7,8 +7,8 @@
 //                                 If the cloud can't be reached, code writes the update on the device.
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import {
-  toSuggestions, READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, verifyDates,
-  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, deadlinesFromLetter, tieDatesToTasks,
+  toSuggestions, READ_SCHEMA, readPrompt, translatePrompt, familyUpdatePrompt, parseModelJson, normalizeReading, checkPastedDeadlines,
+  mergeTranslation, pseudonymize, restoreNames, finishUpdate, cleanUpdate, codeUpdate, attachDeadlineSources, deadlineWarnings,
 } from './logic.js';
 import { firebaseApp } from './firebase.js';
 
@@ -125,10 +125,16 @@ async function readDirect(input, lang) {
   const started = performance.now();
   await warmDevice();
   const s = await warmSession.clone();
-  let raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
-  if (lang === 'es' && raw) raw = mergeTranslation(raw, parseModelJson(await s.prompt(translatePrompt(raw), { responseConstraint: READ_SCHEMA })));
+  const raw = parseModelJson(await s.prompt(`${readPrompt()}\n\nDOCUMENT:\n${input.text}`, { responseConstraint: READ_SCHEMA }));
+  let reading = attachDeadlineSources(toSuggestions(checkPastedDeadlines(normalizeReading(raw, 'on_device'), input.text)), input.text);
+  reading.warnings = deadlineWarnings(reading, input.text);
+  reading.lang = 'en';
+  if (lang === 'es' && raw) {
+    const plain = { kind: reading.kind, summary: reading.summary, questions: reading.questions,
+      actions: reading.actions.map(a => ({ title: a.title, due: a.due, type: a.type })) };
+    reading = { ...mergeTranslation(reading, parseModelJson(await s.prompt(translatePrompt(plain), { responseConstraint: READ_SCHEMA }))), lang: 'es', en: reading };
+  }
   s.destroy();
-  const reading = toSuggestions(deadlinesFromLetter(tieDatesToTasks(verifyDates(normalizeReading(raw, 'on_device'), input.text), input.text), input.text));
   reading.ms = Math.round(performance.now() - started);
   reading.dev = true;
   return reading;
@@ -170,9 +176,15 @@ export async function readDocument(input, lang, where = 'device') {
   // Code, not AI, decides whether each date is real: it must appear in the document's text, on a line
   // about that task. These checks run on the reading in the letter's own words, BEFORE any translation.
   let reading = normalizeReading(raw, source);
-  if (input.text && !input.file) reading = deadlinesFromLetter(tieDatesToTasks(verifyDates(reading, input.text), input.text), input.text);
+  if (input.text && !input.file) reading = checkPastedDeadlines(reading, input.text);
   else reading = { ...reading, actions: reading.actions.map((a) => (a.due ? { ...a, dateCheck: 'photo' } : a)) };
   reading = toSuggestions(reading); // no deadline is set until the caregiver confirms it
+  if (input.text && !input.file) {
+    reading = attachDeadlineSources(reading, input.text);
+    reading.warnings = deadlineWarnings(reading, input.text);
+  } else {
+    reading.warnings = deadlineWarnings(reading, '', { photo: true });
+  }
   reading.lang = 'en';
 
   // Spanish is a second step on the SAME side (device stays device, cloud stays cloud); dates stay as checked.

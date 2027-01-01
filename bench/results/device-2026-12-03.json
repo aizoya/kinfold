@@ -1,0 +1,915 @@
+{
+ "model": "Gemini Nano (Chrome built-in Prompt API) on a 2019 Intel MacBook",
+ "date": "2026-12-03",
+ "prompt": "src/logic.js readPrompt() + responseConstraint READ_SCHEMA, one fresh session clone per letter (same as readDirect)",
+ "first_read_ms": 73819,
+ "median_ms": 5259,
+ "max_ms": 7816,
+ "outputs": {
+  "en-01-1": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up prescription",
+     "due": "2026-12-09",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-01-2": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up medicine",
+     "due": "2026-12-10",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-01-3": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up donepezil",
+     "due": "2026-12-17",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-01-4": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up prescription",
+     "due": "2026-12-24",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-02-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Complete new-patient intake forms",
+     "due": "2026-12-19",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-02-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "complete new-patient intake forms",
+     "due": "2024-12-19",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-02-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Complete new-patient intake forms",
+     "due": "2023-12-21",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-02-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Complete intake forms",
+     "due": "2026-12-24",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-03-1": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Make payment",
+     "due": "2026-12-26",
+     "type": "payment"
+    },
+    {
+     "title": "Call billing office",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-03-2": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Make payment",
+     "due": "2022-12-26",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-03-3": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Make Payment",
+     "due": "2024-12-29",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-03-4": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call billing office",
+     "due": "2027-01-05",
+     "type": "call"
+    },
+    {
+     "title": "Pay bill",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-04-1": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "File appeal",
+     "due": "2027-01-30",
+     "type": "appointment"
+    },
+    {
+     "title": "File appeal",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-04-2": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "File appeal",
+     "due": "2024-02-01",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-04-3": {
+   "kind": "insurance",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Appeal",
+     "due": "2023-02-06",
+     "type": "other"
+    },
+    {
+     "title": "File an appeal",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-04-4": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "File an appeal",
+     "due": "2027-02-13",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-05-1": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule follow-up visit",
+     "due": null,
+     "type": "appointment"
+    },
+    {
+     "title": "Contact clinic",
+     "due": "2026-12-08",
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-05-2": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call clinic",
+     "due": "2024-12-10",
+     "type": "call"
+    },
+    {
+     "title": "Respond to portal message",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-05-3": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule follow-up visit",
+     "due": "2024-12-17",
+     "type": "appointment"
+    },
+    {
+     "title": "Await insurance bill payment",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-05-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call clinic",
+     "due": "2026-12-26",
+     "type": "call"
+    },
+    {
+     "title": "Schedule follow-up visit",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "en-06-1": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Return signed medical release form",
+     "due": "2026-12-14",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-06-2": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Mail medical release form",
+     "due": "2024-12-18",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-06-3": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Return medical release form",
+     "due": "2024-12-18",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-06-4": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Return medical release form",
+     "due": "2026-12-30",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "en-07-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend mammogram",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "en-07-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend mammogram",
+     "due": "2024-12-15",
+     "type": "appointment"
+    },
+    {
+     "title": "Pick up glasses",
+     "due": "2024-12-09",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-07-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend appointment",
+     "due": "2024-12-17",
+     "type": "appointment"
+    },
+    {
+     "title": "Pick up glasses",
+     "due": "2024-12-13",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "en-07-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend mammogram appointment",
+     "due": "2026-12-26",
+     "type": "appointment"
+    },
+    {
+     "title": "Pick up glasses",
+     "due": "2026-12-21",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-08-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Confirm appointment",
+     "due": "2026-12-12",
+     "type": "call"
+    },
+    {
+     "title": "Pay copay",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-08-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Confirm appointment",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Pay copay",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-08-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Confirm appointment",
+     "due": "2026-12-19",
+     "type": "call"
+    },
+    {
+     "title": "Pay copay",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "en-08-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Confirm appointment",
+     "due": "2026-12-2ன்னை-26",
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-09-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call Lakeside Family Medicine",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Attend wellness visit",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "en-09-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule visit",
+     "due": "2024-12-03",
+     "type": "call"
+    },
+    {
+     "title": "Call Bayview Heart Clinic",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-09-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule appointment",
+     "due": null,
+     "type": "appointment"
+    },
+    {
+     "title": "Call Bayview Heart Clinic",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-09-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule visit",
+     "due": null,
+     "type": "appointment"
+    },
+    {
+     "title": "Call Northgate Primary Care",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "en-10-1": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Review plan changes",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Compare plans",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Enroll in new plan",
+     "due": "2026-12-07",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-10-2": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Review plan changes",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Compare plans",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Enroll in a new plan",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "en-10-3": {
+   "kind": "insurance",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Review plan changes",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Compare plans",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Enroll in a new plan",
+     "due": "2026-12-07",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "en-10-4": {
+   "kind": "insurance",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Review plan changes",
+     "due": "null",
+     "type": "other"
+    },
+    {
+     "title": "Compare plans",
+     "due": "null",
+     "type": "other"
+    },
+    {
+     "title": "Enroll before open enrollment",
+     "due": "2026-12-07",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-01-1": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up prescription",
+     "due": "2026-12-08",
+     "type": "refill"
+    }
+   ],
+   "questions": []
+  },
+  "es-01-2": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up prescription",
+     "due": "2026-12-10",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "es-01-3": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up donepezil prescription",
+     "due": "2026-12-15",
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "es-01-4": {
+   "kind": "prescription",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pick up prescription",
+     "due": "2026-12-22",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-02-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Fill out admission forms",
+     "due": "2026-12-11",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "es-02-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Complete admission forms",
+     "due": "2024-12-13",
+     "type": "form"
+    },
+    {
+     "title": "Bring insurance card",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "es-02-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Fill admission forms",
+     "due": "2026-12-18",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "es-02-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Complete admission forms",
+     "due": "2026-12-25",
+     "type": "form"
+    },
+    {
+     "title": "Bring insurance card",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "es-03-1": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Make payment",
+     "due": "2026-12-26",
+     "type": "payment"
+    },
+    {
+     "title": "Confirm payment receipt",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Ask about statement",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "es-03-2": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Make payment",
+     "due": "2024-12-28",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "es-03-3": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay bill",
+     "due": "2027-01-02",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "es-03-4": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay bill",
+     "due": null,
+     "type": "payment"
+    },
+    {
+     "title": "Do nothing",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "es-04-1": {
+   "kind": "portal_message",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call clinic",
+     "due": "2026-12-10",
+     "type": "appointment"
+    },
+    {
+     "title": "Pay lab bill",
+     "due": "2026-12-17",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "es-04-2": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule follow-up appointment",
+     "due": "2023-12-12",
+     "type": "appointment"
+    },
+    {
+     "title": "Wait for insurance approval",
+     "due": null,
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "es-04-3": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule follow-up appointment",
+     "due": "2026-12-17",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-04-4": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule follow-up appointment",
+     "due": "2026-12-24",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-05-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call Lakeside Family Medicine",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Attend appointment",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-05-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call Bayview Heart Clinic",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Attend appointment",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-05-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call for appointment",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Make appointment",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "es-05-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Call Northgate Primary Care",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Schedule an annual wellness visit",
+     "due": null,
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  }
+ }
+}

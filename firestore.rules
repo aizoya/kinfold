@@ -5,7 +5,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function validTask(d) {
-      return d.keys().hasOnly(['title', 'due', 'type', 'owner', 'done', 'createdAt'])
+      return d.keys().hasOnly(['title', 'due', 'type', 'owner', 'done', 'createdAt', 'doneBy', 'doneAt'])
         && d.title is string && d.title.size() >= 3 && d.title.size() <= 140
         && !d.title.matches('.*[0-9]{8,}.*')
         && !d.title.matches('.*[^ ]+@[^ ]+[.][^ ]+.*')
@@ -13,7 +13,9 @@ service cloud.firestore {
         && d.type in ['appointment', 'refill', 'payment', 'call', 'form', 'other']
         && d.owner is string && d.owner.size() <= 40
         && !d.owner.matches('.*[0-9@].*')
-        && d.done is bool;
+        && d.done is bool
+        && (!d.keys().hasAny(['doneBy']) || (d.doneBy is string && d.doneBy.size() <= 40 && !d.doneBy.matches('.*[0-9@].*')))
+        && (!d.keys().hasAny(['doneAt']) || d.doneAt == null || (d.doneAt is string && d.doneAt.size() <= 40));
     }
     match /circles/{circleId} {
       // get only (no list): you must already hold the private link to see a circle.

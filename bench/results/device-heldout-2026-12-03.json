@@ -1,0 +1,374 @@
+{
+ "model": "Gemini Nano (Chrome built-in Prompt API) on a 2019 Intel MacBook",
+ "date": "2026-12-03",
+ "letters": "heldout",
+ "prompt": "src/logic.js readPrompt() + responseConstraint READ_SCHEMA, one fresh session clone per letter",
+ "first_read_ms": 72483,
+ "median_ms": 5352,
+ "max_ms": 7635,
+ "outputs": {
+  "hen-1-1": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Schedule blood draw",
+     "due": "2023-12-14",
+     "type": "appointment"
+    },
+    {
+     "title": "Follow fasting instructions",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "hen-1-2": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend appointment",
+     "due": "2026-12-27",
+     "type": "appointment"
+    },
+    {
+     "title": "Follow fasting instructions",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "hen-1-3": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend appointment",
+     "due": "2026-12-28",
+     "type": "appointment"
+    },
+    {
+     "title": "Bring blood to lab",
+     "due": "2026-12-18",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hen-1-4": {
+   "kind": "test_result",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Book appointment",
+     "due": "2024-01-04",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hen-2-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend home wound dressing check",
+     "due": "2024-12-07",
+     "type": "appointment"
+    },
+    {
+     "title": "Reschedule appointment",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "hen-2-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend appointment",
+     "due": "2026-12-10",
+     "type": "appointment"
+    },
+    {
+     "title": "Call to reschedule",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "hen-2-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Greet nurse",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Ensure adult presence",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Call for rescheduling",
+     "due": null,
+     "type": "call"
+    },
+    {
+     "title": "Reschedule appointment",
+     "due": "2026-12-13",
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "hen-2-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend wound dressing check.",
+     "due": "2024-12-18",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hen-3-1": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay balance",
+     "due": "2024-12-19",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "hen-3-2": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay the full balance",
+     "due": "2026-12-19",
+     "type": "payment"
+    }
+   ],
+   "questions": []
+  },
+  "hen-3-3": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay bill",
+     "due": "2026-12-20",
+     "type": "payment"
+    },
+    {
+     "title": "Call for payment plan",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "hen-3-4": {
+   "kind": "bill",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Pay balance",
+     "due": "2024-12-28",
+     "type": "payment"
+    },
+    {
+     "title": "Call for payment plan",
+     "due": null,
+     "type": "call"
+    }
+   ],
+   "questions": []
+  },
+  "hen-4-1": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Sign and return renewal form",
+     "due": "2024-12-25",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hen-4-2": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Sign renewal form",
+     "due": null,
+     "type": "form"
+    },
+    {
+     "title": "Return signed form",
+     "due": "2026-12-25",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hen-4-3": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Receive renewal form",
+     "due": null,
+     "type": "form"
+    },
+    {
+     "title": "Sign renewal form",
+     "due": null,
+     "type": "form"
+    },
+    {
+     "title": "Return renewal form",
+     "due": "2027-01-05",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hen-4-4": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Sign renewal form",
+     "due": "2024-01-07",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hes-1-1": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend blood test appointment",
+     "due": "2024-12-13",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hes-1-2": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend blood test appointment",
+     "due": "2026-12-13",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hes-1-3": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend blood test appointment",
+     "due": "2026-12-20",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hes-1-4": {
+   "kind": "appointment",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Attend blood test appointment",
+     "due": "2023-12-21",
+     "type": "appointment"
+    }
+   ],
+   "questions": []
+  },
+  "hes-2-1": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Sign and mail renewal form",
+     "due": "2023-12-23",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hes-2-2": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Submit renewal form",
+     "due": "2026-12-29",
+     "type": "form"
+    },
+    {
+     "title": "Understand renewal consequences",
+     "due": null,
+     "type": "other"
+    },
+    {
+     "title": "Confirm coverage termination",
+     "due": null,
+     "type": "other"
+    }
+   ],
+   "questions": []
+  },
+  "hes-2-3": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Send renewal form",
+     "due": "2026-12-30",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  },
+  "hes-2-4": {
+   "kind": "other",
+   "summary": "(not kept)",
+   "actions": [
+    {
+     "title": "Submit renewal form",
+     "due": "2025-01-05",
+     "type": "form"
+    }
+   ],
+   "questions": []
+  }
+ }
+}

@@ -1,3 +1,5 @@
+import { recallDeadlines, literalDates } from './deadline-recall.js';
+
 // Kinfold core rules. Pure functions: no network, no AI. Every rule here is unit-tested.
 
 export const ACTION_TYPES = ['appointment', 'refill', 'payment', 'call', 'form', 'other'];
@@ -56,6 +58,48 @@ const MONTHS = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
 };
 
+// The letter's year counts only where it is written as part of a date: "December 9, 2026", "December 2026",
+// "9 de diciembre de 2026", "12/09/2026", "12/09/26", "2026-12-09" or "12-09-2026". A 20xx anywhere else is
+// not a year: phone and account numbers ("(555) 016-2004", "555.016.2004"), amounts ("$2015.40"), street
+// numbers ("2020 Telegraph Ave") or codes ("FY2025") (held-out benchmark, Dec 3: a phone number set a 2004 deadline).
+const MONTH_WORDS = [...MONTHS.en, ...MONTHS.short, ...MONTHS.es].join('|');
+const YEAR_RES = [
+  new RegExp(`\\b(?:${MONTH_WORDS})\\.?\\s+(?:\\d{1,2}(?:st|nd|rd|th)?,?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
+  new RegExp(`\\b(?:${MONTHS.es.join('|')})\\s+(?:del?\\s+)?(20\\d\\d)(?![\\d-])`, 'gi'),
+  /(?<![\d/.-])\d{1,2}\/\d{1,2}\/(20\d\d|\d\d)(?![\d/])/g,
+  /(?<![\d.-])(20\d\d)-\d{1,2}-\d{1,2}(?![\d-])/g,
+  /(?<![\d./-])(20\d\d)\/\d{1,2}\/\d{1,2}(?![\d/])/g,
+  /(?<![\d.-])\d{1,2}-\d{1,2}-(20\d\d)(?![\d-])/g,
+];
+// A date of birth is not the letter's year ("DOB: 03/14/47" must not make 2047 the year). Only the date
+// right after the birth word is skipped; the rest of the line (a letter date beside it) still counts.
+const BIRTH_DATE = /\b(?:dob|d\.o\.b\.?|date of birth|birth ?date|born|fecha de nacimiento|nacimiento)\s*:?\s*[^\s,;]+(?:\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})?(?:\s+de\s+\S+\s+de\s+\d{4})?/gi;
+const blankBirth = (line) => line.replace(BIRTH_DATE, (m) => ' '.repeat(m.length));
+// A two-digit year counts only when it is within 2 years of today ("12/15/26"), never "/47" or "/99".
+const twoDigit = (yy, today) => { const y = 2000 + Number(yy); return Math.abs(y - today.getFullYear()) <= 2 ? String(y) : null; };
+/** The years the letter writes as part of a date, in the order they appear. With `any`, a two-digit
+ *  year far from today still counts (to know that the letter writes a year at all). */
+function yearsIn(t, today = new Date(), any = false) {
+  const found = [];
+  let offset = 0;
+  for (const raw of String(t).split('\n')) {
+    const line = blankBirth(raw);
+    for (const re of YEAR_RES) for (const x of line.matchAll(re)) {
+      const y = x[1].length === 2 ? (any ? String(2000 + Number(x[1])) : twoDigit(x[1], today)) : x[1];
+      if (y) found.push({ at: offset + x.index, y });
+    }
+    offset += raw.length + 1;
+  }
+  return found.sort((p, q) => p.at - q.at).map((f) => f.y);
+}
+/** The letter's own year: of the years it writes, the one closest to today (an older claim date or a
+ *  child's birth year must not date this month's bill). The later year wins a tie. */
+function letterYear(t, today = new Date()) {
+  const now = today.getFullYear();
+  return yearsIn(t, today).reduce((best, y) => (!best || Math.abs(y - now) < Math.abs(best - now)
+    || (Math.abs(y - now) === Math.abs(best - now) && y > best) ? y : best), '');
+}
+
 /**
  * Deterministic check: does this ISO date actually appear in the document?
  * Accepts "December 12", "Dec 12", "12 de diciembre", "12/12/2026", "12/12", "2026-12-12".
@@ -66,7 +110,7 @@ export function dateAppearsIn(text, iso) {
   if (!d || typeof text !== 'string') return false;
   const [y, m, day] = d.split('-').map(Number);
   const t = text.toLowerCase();
-  const years = [...t.matchAll(/\b(20\d\d)\b/g)].map((x) => Number(x[1]));
+  const years = yearsIn(t).map(Number);
   // A date written without a year counts only for a year the document mentions (or any year if none).
   const yearOk = (written) => (written ? Number(written) === y : years.length === 0 || years.includes(y));
   const yr = '(?:,?\\s+(20\\d\\d))?';
@@ -77,10 +121,73 @@ export function dateAppearsIn(text, iso) {
     `(?<!\\d)0?${m}/0?${day}(?:/(\\d{4}|\\d{2}))?(?!\\d)`,
   ];
   if (t.includes(d)) return true;
+  // Explicit unambiguous literal dates (e.g. Spanish 23/12/2026 or
+  // YYYY/MM/DD) are supported without guessing numeric order or year.
+  if (literalDates(text).some(x => !x.ambiguous && x.y === y && x.m === m && x.d === day)) return true;
+  if (relativeDeadlineAppears(text, d)) return true;
   return pats.some((p) => [...t.matchAll(new RegExp(p, 'g'))].some((mm) => {
     const w = mm[1] && mm[1].length === 2 ? `20${mm[1]}` : mm[1];
     return yearOk(w);
   }));
+}
+
+/** A computed "within N days of this notice" date counts only when the notice date and day count are both written. */
+function relativeDeadlineAppears(text, isoDate) {
+  const notice = noticeDateIso(text);
+  if (!notice) return false;
+  const t = String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  for (const m of t.matchAll(/\b(?:within|no later than|dentro de|a mas tardar)\s+(\d{1,2})\s+(?:days|dias)\b/g)) {
+    const n = Number(m[1]);
+    if (n < 1 || n > 90) continue;
+    const dt = new Date(`${notice}T12:00:00Z`);
+    dt.setUTCDate(dt.getUTCDate() + n);
+    if (dt.toISOString().slice(0, 10) === isoDate) return true;
+  }
+  return false;
+}
+
+function noticeDateIso(text) {
+  for (const line of String(text || '').split('\n')) {
+    if (!/^(?:notice date|date of (?:this )?notice|letter date|statement date|fecha del aviso|fecha de la carta|fecha de la notificacion)\s*:/i.test(line.trim())) continue;
+    const found = findDates(line);
+    if (found.length === 1) return found[0];
+  }
+  return null;
+}
+
+/**
+ * A letter that never writes a year ("pick it up by Dec 9") leaves the year to the reader. Gemini Nano
+ * often guesses a past year (2022 to 2024 in our Dec 3 benchmark), and dateAppearsIn accepts any year when
+ * the letter has none. So when the letter has no year at all, code sets the year itself: the one that puts
+ * the date within 4 months before or about 10 months after today, unless the model's own year already puts it
+ * within about 6 months before (an overdue notice stays this year) or 10 months after. The caregiver still confirms every date.
+ */
+// Only words that say the date itself has passed: "to keep this out of collections, pay by Dec 19" is not overdue.
+const OVERDUE = /\b(?:was due|were due|was overdue|venci[oó]|venc[ií]a|deb[ií]a pagarse)\b/i;
+export function inferYears(reading, text, today = new Date()) {
+  if (!reading || typeof text !== 'string' || yearsIn(text, today, true).length) return reading;
+  const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const daysFrom = (iso) => (Date.parse(`${iso}T00:00:00Z`) - t0) / 86400000;
+  const actions = (reading.actions || []).map((a) => {
+    const d = cleanDate(a.due);
+    if (!d) return a;
+    // The model's own year stands when it puts the date within about 6 months back or 10 months ahead,
+    // so an overdue notice ("was due August 1") keeps this year's date.
+    const own = daysFrom(d);
+    // An overdue notice ("was due June 1") on the date's own line means the date has passed.
+    const overdue = text.split('\n').some((l) => OVERDUE.test(l) && dateAppearsIn(l, d));
+    if (own >= -183 && own <= 305 && !(overdue && own > 0)) return a;
+    const md = d.slice(5);
+    const years = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]
+      .map((y) => `${y}-${md}`).filter((c) => cleanDate(c));
+    // overdue: the latest such date within a year back
+    const fits = overdue
+      ? years.filter((c) => daysFrom(c) <= 0 && daysFrom(c) > -366).pop()
+      : years.find((c) => { const days = daysFrom(c); return days >= -120 && days <= 305; });
+    // No year fits (Feb 29 outside a leap year): no date is safer than the model's guess.
+    return fits ? { ...a, due: fits, dateFix: 'year' } : { ...a, due: null, dateFix: 'year' };
+  });
+  return { ...reading, actions };
 }
 
 /** Apply the date check to a reading: unverified dates are removed and flagged, never shown as fact. */
@@ -98,7 +205,7 @@ export function verifyDates(reading, text) {
 }
 
 const STOP = new Set(['please', 'your', 'with', 'that', 'this', 'from', 'about', 'before', 'after', 'have', 'will', 'para', 'por', 'favor', 'antes', 'el', 'los', 'las', 'del', 'una', 'the', 'and', 'for']);
-const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|llam)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|refill)/, form: /\b(send|return|submit|appeal|envi)/ };
+const VERBS = { appointment: /\b(schedul|book|visit|appointment|cita|programar)/, call: /\b(call|phone|ll[aá]m)/, payment: /\b(pay|pague|pagar)/, refill: /\b(pick|recog|rec[oó]j|refill)/, form: /\b(send|return|submit|appeal|env[ií])/ };
 const stems = (t) => String(t || '').toLowerCase().split(/[^a-zà-ü0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5));
 // Action words say what KIND of task it is, not WHICH task: "call" fits every call. They count only
 // through the type verb (+1), never as identifying words.
@@ -143,9 +250,10 @@ function contextScore(a, ctx, text) {
   if (NEGATED.test(ctx)) return 0; // "You do not need to pay the lab bill by Dec 15" is not a deadline
   const s = taskLineScore(a, ctx);
   if (!s) return 0;
+  const c = String(ctx || '').toLowerCase();
   const t = String(text || '').toLowerCase();
   // only when the context names the task partly ("the clinic BILL" for "Pay the LAB bill"); a bare "pay by" stays fine
-  if (taskWordHits(a, ctx) && idStems(a.title).some((w) => !has(ctx, w) && has(t, w))) return 0;
+  if (taskWordHits(a, c) && idStems(a.title).some((w) => !has(c, w) && has(t, w))) return 0;
   return s;
 }
 const MONTH_STEMS = /^(janu|febr|marc|apri|june|july|augu|sept|octo|nove|dece|ener|abri|mayo|juni|juli|agos|octu|novi|dici)/;
@@ -159,6 +267,11 @@ function verbObject(type, line) {
   const obj = rest.split(/\b(?:by|before|due|deadline|antes|para el|a m[aá]s tardar|vence|so|to schedule|within)\b/)[0];
   return stems(obj).filter((w) => !GENERIC.has(w) && !MONTH_STEMS.test(w));
 }
+/** The task kind named by the title's own first word, when the letter line uses that same kind of verb. */
+function titleVerbType(title, line) {
+  const first = String(title || '').toLowerCase().trim().split(/\s+/)[0] || '';
+  return Object.keys(VERBS).find((k) => VERBS[k].test(first) && VERBS[k].test(line)) || null;
+}
 /**
  * How clearly a line of the letter is about this task: identifying words count double, a matching action
  * verb adds one. A verb-only match ("Pay by December 20") counts only when the verb's object does not name
@@ -167,10 +280,13 @@ function verbObject(type, line) {
 export function taskLineScore(a, line) {
   const l = String(line || '').toLowerCase();
   const hits = taskWordHits(a, l);
-  const verb = VERBS[a.type] && VERBS[a.type].test(l) ? 1 : 0;
+  // The model's task type can be wrong ("Pick up prescription" typed as a payment), so the verb the title
+  // itself starts with counts too.
+  const type = VERBS[a.type] && VERBS[a.type].test(l) ? a.type : titleVerbType(a.title, l);
+  const verb = type ? 1 : 0;
   if (!hits && verb) {
     const own = idStems(a.title);
-    if (verbObject(a.type, l).some((w) => !own.includes(w))) return 0;
+    if (verbObject(type, l).some((w) => !own.includes(w))) return 0;
   }
   return hits * 2 + verb;
 }
@@ -206,16 +322,22 @@ export function tieDatesToTasks(reading, text) {
  * "antes del 8 de diciembre") about the same task and uses that exact date. Never a guess: the date is
  * copied from the letter, and only when the line and the task clearly match.
  */
-export function deadlinesFromLetter(reading, text) {
+export function deadlinesFromLetter(reading, text, today = new Date()) {
   if (!reading || typeof text !== 'string') return reading;
-  const year = (text.match(/\b(20\d\d)\b/) || [])[1] || '';
+  const year = letterYear(text, today);
+  const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  // A date the letter writes without its own year borrows the letter's year only when that puts it within
+  // about 6 months back or 10 months ahead ("Enroll by December 15 ... coverage starting January 2027" must
+  // not become Dec 15, 2027). Otherwise nothing is copied: a missing date is safe, a wrong one is not.
+  const plausible = (iso, line) => findDates(line, '', today).includes(iso)
+    || ((d) => d >= -183 && d <= 305)((Date.parse(`${iso}T00:00:00Z`) - t0) / 86400000);
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const deadlines = lines.map((line, i) => {
     // a deadline word directly followed by a date ("by December 12", "by 12/15/2026", "deadline: Dec 4", "antes del 8")
     if (!/\b(by|before|due(?: on| by)?|deadline|antes del?|a m[aá]s tardar(?: el)?|para el|vence(?: el)?|fecha l[ií]mite)\s*:?\s+(?:[a-zá-ú]+\.?,?\s+)?\d/i.test(line)) return null;
-    const dates = findDates(`${line} ${year}`);
-    if (dates.length !== 1) return null;
-    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(`${c} ${year}`).length) || line;
+    const dates = findDates(line, year, today);
+    if (dates.length !== 1 || !plausible(dates[0], line)) return null;
+    const clause = clausesOf(line).find((c) => DEADLINE_WORD.test(c) && findDates(c, year, today).length) || line;
     return { iso: dates[0], line: dateContext(line, clause), prev: (/^\d+\./.test(line) ? '' : (lines[i - 1] || '')).toLowerCase() };
   }).filter(Boolean);
   // Each deadline goes to at most ONE task: the one whose words best match the deadline's own line
@@ -242,25 +364,35 @@ export function deadlinesFromLetter(reading, text) {
   return { ...reading, actions, datesFilled: filled };
 }
 
+/** Shared pasted-text path: run the prior checks, then conservative recall recovery. */
+export function checkPastedDeadlines(reading, text, today = new Date()) {
+  const model = inferYears(reading, text, today);
+  const checked = deadlinesFromLetter(tieDatesToTasks(verifyDates(model, text), text), text, today);
+  return recallDeadlines(checked, text, model.actions || [], today, contextScore);
+}
+
 /** Every date written in the document, found by code (not AI), for the "Dates in this letter" strip. */
-export function findDates(text) {
+export function findDates(text, year, today = new Date()) {
   if (typeof text !== 'string') return [];
   const t = text.toLowerCase();
   const out = new Set();
-  const yearHint = (t.match(/\b(20\d\d)\b/) || [])[1];
+  // A date written without a year takes the whole letter's year when the caller gives it (even '' for none),
+  // never a year that only appears elsewhere on the same line ("Enroll by December 15 ... January 2027").
+  const yearHint = year !== undefined ? year : letterYear(t, today);
   const add = (y, m, d) => {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (cleanDate(iso)) out.add(iso);
   };
   for (const [i, name] of MONTHS.en.entries()) {
-    const re = new RegExp(`\\b(?:${name}|${name.slice(0, 3)}\\.?)\\s+(\\d{1,2})(?:,?\\s+(20\\d\\d))?`, 'g');
+    const re = new RegExp(`\\b(?:${name}|${name.slice(0, 3)}\\.?)\\s+(\\d{1,2})(?!\\d)(?:,?\\s+(20\\d\\d))?`, 'g');
     for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
   }
   for (const [i, name] of MONTHS.es.entries()) {
-    const re = new RegExp(`(\\d{1,2})\\s+de\\s+${name}(?:\\s+de\\s+(20\\d\\d))?`, 'g');
+    const re = new RegExp(`(?<!\\d)(\\d{1,2})\\s+de\\s+${name}(?:\\s+de\\s+(20\\d\\d))?`, 'g');
     for (const mm of t.matchAll(re)) if (mm[2] || yearHint) add(mm[2] || yearHint, i + 1, Number(mm[1]));
   }
   for (const mm of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/g)) add(mm[3], Number(mm[1]), Number(mm[2]));
+  for (const mm of t.matchAll(/(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d\d)(?![\d/])/g)) { const y = twoDigit(mm[3], today); if (y) add(y, Number(mm[1]), Number(mm[2])); }
   return [...out].sort();
 }
 
@@ -493,4 +625,92 @@ export function toSuggestions(reading) {
   if (!reading) return reading;
   const actions = reading.actions.map((a) => (a.due ? { ...a, suggested: a.due, due: null, dateCheck: a.dateCheck === 'photo' ? 'photo' : 'suggested' } : a));
   return { ...reading, actions };
+}
+
+/** Split pasted letter text into sentences, keeping original offsets for highlighting. */
+export function sentencesOf(text) {
+  const s = String(text || '');
+  const out = [];
+  let lineStart = 0;
+  for (const line of s.split('\n')) {
+    const cuts = [0];
+    for (const m of line.matchAll(/[.!?]+(?=\s|$)/g)) cuts.push(m.index + m[0].length);
+    if (cuts[cuts.length - 1] !== line.length) cuts.push(line.length);
+    for (let i = 0; i < cuts.length - 1; i += 1) {
+      const raw = line.slice(cuts[i], cuts[i + 1]);
+      const sentence = raw.trim();
+      if (!sentence) continue;
+      const lead = raw.indexOf(sentence[0]);
+      const start = lineStart + cuts[i] + Math.max(0, lead);
+      out.push({ sentence, start, end: start + sentence.length });
+    }
+    lineStart += line.length + 1;
+  }
+  return out;
+}
+
+/**
+ * Find the letter sentence that carries this deadline, preferring the sentence
+ * that also names the task. Used only on the device; never stored with the family plan.
+ */
+export function locateDeadlineSource(text, iso, action) {
+  if (typeof text !== 'string' || !cleanDate(iso)) return null;
+  const hits = sentencesOf(text).filter((x) => dateAppearsIn(x.sentence, iso) || (/\b(?:within|dentro de|days|d[ií]as)\b/i.test(x.sentence) && relativeDeadlineAppears(`${x.sentence}\n${text}`, iso)));
+  if (!hits.length) {
+    let lineStart = 0;
+    for (const line of String(text).split('\n')) {
+      if (dateAppearsIn(line, iso)) {
+        const sentence = line.trim();
+        const start = lineStart + line.indexOf(sentence);
+        return { sentence, start, end: start + sentence.length };
+      }
+      lineStart += line.length + 1;
+    }
+    return null;
+  }
+  if (action) {
+    const ranked = hits.map((h) => ({ h, s: taskLineScore(action, h.sentence) })).sort((a, b) => b.s - a.s);
+    if (ranked[0].s > 0) return ranked[0].h;
+  }
+  return hits.find((h) => DEADLINE_WORD.test(h.sentence)) || hits[0];
+}
+
+/** Attach the source sentence and its offsets to each suggested or confirmed deadline. */
+export function attachDeadlineSources(reading, text) {
+  if (!reading) return reading;
+  if (typeof text !== 'string' || !text.trim()) return { ...reading, letterText: text || '' };
+  const actions = (reading.actions || []).map((a) => {
+    const iso = a.suggested || a.due;
+    if (!iso) return a;
+    const src = locateDeadlineSource(text, iso, a);
+    return src ? { ...a, sourceSentence: src.sentence, sourceStart: src.start, sourceEnd: src.end } : a;
+  });
+  return { ...reading, actions, letterText: text };
+}
+
+/**
+ * Warnings so a missing extraction is never read as "the letter has no deadline".
+ * Low confidence covers photos, inferred years, removed dates, ambiguous numbers,
+ * and letter dates that were not tied to a task.
+ */
+export function deadlineWarnings(reading, text, opts = {}) {
+  const actions = reading?.actions || [];
+  const dated = actions.filter((a) => a.suggested || a.due);
+  const letterDates = typeof text === 'string' && text.trim() ? findDates(text) : [];
+  const photo = !!opts.photo;
+  const inferredYear = actions.some((a) => a.dateFix === 'year');
+  const removed = (reading?.datesRemoved || 0) > 0 || actions.some((a) => a.dateCheck === 'removed');
+  const ambiguous = typeof text === 'string' && literalDates(text).some((d) => d.ambiguous);
+  const noneFound = dated.length === 0;
+  const untied = letterDates.length > 0 && actions.some((a) => !a.suggested && !a.due);
+  const low = photo || inferredYear || removed || ambiguous || untied;
+  return { noneFound, low, photo, inferredYear, removed, ambiguous, untied, letterDates };
+}
+
+/** Record who confirmed a task done, and when. Returns null if a name is required and missing. */
+export function completionPatch(done, name, now = new Date()) {
+  if (!done) return { done: false, doneBy: '', doneAt: null };
+  const who = cleanName(name);
+  if (!who) return null;
+  return { done: true, doneBy: who, doneAt: now.toISOString() };
 }
